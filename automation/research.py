@@ -174,6 +174,32 @@ def expand_query(query, today=None):
                  .replace("{month}", today.strftime("%B")))
 
 
+def expand_queries(queries, start, end):
+    """
+    Expand {Y}/{month} for the period searched. A query with a date token
+    is repeated for each month the period touches, so a weekly run on
+    Dec 3 also searches November. Undated queries return the newest news
+    first, which a strict date range then discards (2026-12-08 Oct 3-26
+    model-release sweep returned nothing).
+    """
+    months = []
+    day = start.replace(day=1)
+    while day <= end:
+        months.append(day)
+        day = (day.replace(year=day.year + 1, month=1) if day.month == 12
+               else day.replace(month=day.month + 1))
+    expanded = []
+    for query in queries:
+        if "{Y}" in query or "{month}" in query:
+            for month in months:
+                item = expand_query(query, month)
+                if item not in expanded:
+                    expanded.append(item)
+        else:
+            expanded.append(query)
+    return expanded
+
+
 def load_queries(path=QUERIES_PATH):
     """Load and validate the query bank; returns {category: [queries]}."""
     import yaml
@@ -577,7 +603,10 @@ def build_digest(per_category_stats, run_date, staging_link=None):
                                     "gate_failed": n, "manual_capture": [..]}}
     """
     total_new = sum(len(s["new"]) for s in per_category_stats.values())
-    subject = f"AI Shift staging — {total_new} new candidates ({run_date})"
+    # AI Advances runs as its own workflow: name it in the subject.
+    name = ("AI Advances staging" if list(per_category_stats) == ["advances"]
+            else "AI Shift staging")
+    subject = f"{name} — {total_new} new candidates ({run_date})"
 
     lines = []
     if total_new == 0:
@@ -653,7 +682,11 @@ CATEGORY_TASK = {
                         "OpenAI, Anthropic, Google, Meta, xAI, Mistral, "
                         "DeepSeek, Alibaba Qwen, Microsoft, Amazon, Nvidia, "
                         "plus notable open-weight releases. Every candidate "
-                        "has type model-release"),
+                        "has type model-release. Use the lab's own "
+                        "announcement (its blog, news page or release "
+                        "notes) as source_url wherever one exists, and the "
+                        "release date it states; aggregator and tracker "
+                        "sites are leads only"),
 }
 
 # AI Advances runs as two sweeps, each with its own web-search budget:
@@ -779,10 +812,13 @@ def run_research_category(client, category, queries, window_days,
     workflow_dispatch run (build-order step 2).
     """
     today = datetime.date.today()
-    # Catch-up ranges search the range's month/year, not today's.
-    query_date = (datetime.date.fromisoformat(date_range[1]) if date_range
-                  else today)
-    expanded = [expand_query(q, query_date) for q in queries]
+    # Search terms name the month(s) actually being searched.
+    if date_range:
+        period = (datetime.date.fromisoformat(date_range[0]),
+                  datetime.date.fromisoformat(date_range[1]))
+    else:
+        period = (today - datetime.timedelta(days=window_days), today)
+    expanded = expand_queries(queries, *period)
     query_block = "\n".join(f"- {q}" for q in expanded)
     extra = CATEGORY_EXTRA_FIELDS.get(category, "")
 
@@ -856,7 +892,15 @@ the block."""
         return []
     if not isinstance(candidates, list):
         candidates = [candidates]
-    return [c for c in candidates if isinstance(c, dict)]
+    candidates = [c for c in candidates if isinstance(c, dict)]
+    label = task_key or category
+    print(f"  [{label}] returned {len(candidates)} candidate(s)", flush=True)
+    if not candidates:
+        # Keep the model's own explanation so an empty sweep can be
+        # diagnosed from the run log.
+        print(f"  [{label}] empty result; model said: "
+              f"{' '.join(text.split())[:1500]}", flush=True)
+    return candidates
 
 
 # ============================================================
@@ -1113,7 +1157,7 @@ def main():
         description="Workflow A: research AI workforce events into the "
                     "staging sheet.")
     parser.add_argument("--categories",
-                        default="losses,planned,created,never,advances",
+                        default="losses,planned,created,never",
                         help="Comma-separated categories to sweep this run "
                              "(default: all five; 'advances' is Workflow C, "
                              "added to the weekly run 2026-12-08)")

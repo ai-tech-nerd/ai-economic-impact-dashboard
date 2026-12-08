@@ -26,9 +26,9 @@ on:
         required: false
         default: ""
       categories:
-        description: "Categories to sweep (comma-separated)"
+        description: "Categories to sweep (comma-separated; AI Advances has its own workflow)"
         required: false
-        default: "losses,planned,created,never,advances"
+        default: "losses,planned,created,never"
   # Weekly, Mondays 06:00 America/Chicago (= 11:00 UTC during CDT):
   schedule:
     - cron: "0 11 * * 1"
@@ -68,7 +68,7 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
         run: |
           WINDOW="${{ github.event.inputs.window || '7' }}"
-          CATS="${{ github.event.inputs.categories || 'losses,planned,created,never,advances' }}"
+          CATS="${{ github.event.inputs.categories || 'losses,planned,created,never' }}"
           ARGS="--window $WINDOW --categories $CATS"
           if [ -n "${{ github.event.inputs.date_from }}" ]; then
             ARGS="$ARGS --from ${{ github.event.inputs.date_from }} --to ${{ github.event.inputs.date_to }}"

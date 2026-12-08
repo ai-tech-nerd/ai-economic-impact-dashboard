@@ -498,3 +498,33 @@ def test_date_range_rule_and_filter():
     assert not research.in_date_range({"date": "2026-11-01"}, span)
     assert not research.in_date_range({"date": ""}, span)
     assert research.in_date_range({"date": "anything"}, None)
+
+
+def test_expand_queries_covers_each_month_searched():
+    import datetime
+    import research
+    out = research.expand_queries(
+        ["OpenAI new model {month} {Y}", "plain term"],
+        datetime.date(2026, 11, 26), datetime.date(2026, 12, 3))
+    assert out == ["OpenAI new model November 2026",
+                   "OpenAI new model December 2026", "plain term"]
+    out = research.expand_queries(["x {month} {Y}"],
+                                  datetime.date(2026, 10, 3),
+                                  datetime.date(2026, 10, 26))
+    assert out == ["x October 2026"]
+
+
+def test_model_release_queries_are_dated():
+    import research
+    for query in research.load_queries()["advances_models"]:
+        assert "{month}" in query and "{Y}" in query
+
+
+def test_advances_digest_named_separately():
+    import research
+    subject, _ = research.build_digest({"advances": empty_stats()},
+                                       "2026-12-08")
+    assert subject.startswith("AI Advances staging")
+    subject, _ = research.build_digest({"losses": empty_stats()},
+                                       "2026-12-08")
+    assert subject.startswith("AI Shift staging")

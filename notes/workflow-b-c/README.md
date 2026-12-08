@@ -30,6 +30,12 @@ Already-in-JSON rows (same date + URL) are stamped only. `finalize` appends trac
 ## Approaches Attempted
 - Integration harness on a scratch clone with a fake staging sheet (2026-12-08). First run found: (1) no model = wrong fallbacks ("Technology", "Global", blank country) published silently; (2) new pages rendered with empty nav so neighbour links were never written into them; (3) AmEx excerpt repeated (source repeats standfirst). All three fixed; re-run clean: AmEx evt-102, Barclays evt-103, Kroger plan-021, test milestone ms-332; Vodafone + SAP held with correct notes; no stray archive dirs on holds. `validate-job-categories.mjs` passes on the output.
 
+## AI Advances catch-up (2026-12-08)
+- 70-day run (one mixed sweep): 12 staged, all dated Oct 26 to Dec 8, no model releases. Dates showed as serials (INSERT_ROWS); fixed with OVERWRITE + Sheet Prep rerun.
+- Weekly dry run: advances hit max_tokens at 10,000 and returned nothing; budget raised to 24,000.
+- Oct 3-26 run with a separate model-release sweep: model sweep returned [] in 162s; other sweep staged 5, 13 dropped (all confidence < 70, aggregator sources). Release trackers list 7-27 October releases, so the sweep failed. Likely cause: undated queries return the newest (December) news, which the date range discards. Fix: dated queries aimed at lab sites + logging of empty sweeps. Result of rerun: see CHANGELOG / next entry.
+- Owner asked to split job and advances research into separate workflows (done: advances.yml).
+
 ## Known Constraints (Verified)
 - Planned tab column order differs (Approval, Archive Link, Archive Status): all code maps by header name.
 - Jobs Never Created entries have no region/country/industry fields.

@@ -24,7 +24,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for wf in research.yml publish.yml keepalive.yml; do
+          for wf in research.yml advances.yml publish.yml keepalive.yml; do
             if gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable"; then
               echo "enabled $wf"
             else

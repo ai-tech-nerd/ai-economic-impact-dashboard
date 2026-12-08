@@ -10,7 +10,11 @@ All notable changes to this project will be documented in this file.
 - Staging headline columns via `staging_schema.py` / `sheet_prep.py`: Category + Mode (losses, planned), Creation Type (created), Future Estimate (never); Date column formatted yyyy-mm-dd.
 - `.github/workflows/keepalive.yml`: monthly API re-enable of scheduled workflows (UNTESTED).
 
-### Changed
+### Changed (later 2026-12-08, owner-approved)
+- AI Advances is its own workflow (`advances.yml`, Mondays 11:30 UTC, own digest "AI Advances staging"); Research to Staging now sweeps job categories only.
+- AI Advances runs two sweeps: model releases (dated, aimed at each lab's own announcements) and all other types. All advances search terms now name the month(s) searched; undated terms returned only the newest news, so the Oct 3–26 catch-up found no model releases.
+- Category is no longer filled or published for AI Advances (the site never shows it); funding rounds are type `partnership`.
+- `--from/--to` (workflow `date_from`/`date_to`) catch-up ranges; staging appends keep the date format (OVERWRITE); advances output budget 24,000 tokens; every gate drop is logged and listed in the digest; empty sweeps log the model's reply.
 - Research gate (owner rulings): rows with no jobs number are held out of staging and listed in the digest; only company-specific rows stage; journalist analyses never stage for created/never.
 
 ### Verified
