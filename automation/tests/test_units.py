@@ -473,3 +473,77 @@ class TestIndexUrls:
         assert apply_advances_gate(advance).action == "drop"
         advance["source_url"] = "https://mistral.ai/news/timestral"
         assert apply_advances_gate(advance).action == "pass"
+
+
+# ------------------------------------------------------------
+# Real response shape (probe run 48139099139, 2026-12-08)
+# ------------------------------------------------------------
+
+def load_probe():
+    import json
+    path = os.path.join(os.path.dirname(__file__), "fixtures",
+                        "probe-losses-unit.json")
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def test_real_probe_response_reads_as_five_good_searches():
+    probe = load_probe()
+    totals = usage_totals(probe["usage"])
+    found = summarize_search_blocks(probe["content"], totals["searches"])
+    assert found == {"queries": found["queries"], "ok": 5, "errors": []}
+    assert len(found["queries"]) == 5
+    assert totals["input"] == 83049 and totals["searches"] == 5
+    # Every search was a direct call, not one made from a code run.
+    callers = {block["caller"]["type"] for block in probe["content"]
+               if block["type"] == "server_tool_use"}
+    assert callers == {"direct"}
+
+
+def test_real_probe_response_runs_through_a_unit():
+    probe = load_probe()
+    result = run_unit(FakeClient([probe]), make_unit(), TODAY,
+                      sleep=no_sleep)
+    assert result["status"] == "ok" and result["searches_ok"] == 5
+    assert result["totals"]["output"] == 5683
+
+
+# ------------------------------------------------------------
+# Repeats across batches (full dry run 48139562780 staged TSMC twice)
+# ------------------------------------------------------------
+
+def job(company, date="2026-12-04", confidence=90, kind="press_release"):
+    return {"company": company, "date": date, "count": "40,000",
+            "company_specific": True, "denial_found": False,
+            "attribution_type": kind, "confidence": confidence,
+            "source_url": "https://example.com/news/item"}
+
+
+class TestRepeats:
+    def test_same_event_from_two_batches_is_kept_once(self):
+        kept = research.collapse_repeats(
+            [job("TSMC", confidence=70),
+             job("Taiwan Semiconductor Manufacturing Company (TSMC)",
+                 confidence=88)], "created")
+        assert len(kept) == 1 and kept[0]["confidence"] == 88
+
+    def test_gate_passing_copy_beats_a_higher_confidence_drop(self):
+        kept = research.collapse_repeats(
+            [job("Allstate", confidence=95, kind="third_party_inference"),
+             job("Allstate", confidence=80)], "losses")
+        assert kept[0]["attribution_type"] == "press_release"
+
+    def test_different_dates_or_companies_are_kept_apart(self):
+        kept = research.collapse_repeats(
+            [job("Spinny", "2026-12-02"), job("Spinny", "2026-12-03"),
+             job("Allstate"), job("Procter & Gamble")], "losses")
+        assert len(kept) == 4
+        assert research.same_company("Meta", "Meta Platforms, Inc.")
+        assert not research.same_company("", "Meta")
+
+    def test_prompt_names_the_month_searched(self):
+        assert "December 2026" in build_unit_prompt(make_unit(), TODAY)
+        unit = Unit("losses", "losses", ["a"], None,
+                    ("2026-10-29", "2026-11-03"), 7, "x")
+        assert "October 2026 or November 2026" in build_unit_prompt(unit,
+                                                                    TODAY)

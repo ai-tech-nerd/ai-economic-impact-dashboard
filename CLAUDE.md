@@ -272,6 +272,12 @@ GitHub disables cron workflows in public repos after 60 days with no repository 
 ### Staging only gets reviewable, company-specific rows (2026-12-08)
 Owner rulings: a row with no jobs number is held out of staging (listed in the digest); industry-wide or third-party estimates (Goldman Sachs "319,000 data center jobs") and journalists' job-postings analyses never stage. Encoded in `apply_gate` / `process_category` in automation/research.py.
 
+### Research runs in small search batches (2026-12-08)
+One API call per category came back empty with "Server tool use limit exceeded during code execution" and the run reported it as "nothing found". `research.py` now runs up to 3 queries per call with direct search calls, decides in code whether searches ran, retries once, and marks the digest INCOMPLETE otherwise. Do NOT go back to one call per category or to the dynamic-filtering search tool without a probe (`max_units` = 1, dry run).
+
+### Quote API cost from run logs, never from a guess (2026-12-08)
+A "$1–3 per run" estimate was wrong by 3–8x; the logs showed about $8–9. Every run logs tokens, searches and an estimated cost and the digest carries the same line. Re-read those numbers before quoting a cost, and say it is an estimate (the Anthropic Console has the billed figure).
+
 ### Data Verification Standards
 Every displacement event must link to primary sources. Cross-reference with research to distinguish AI-driven displacement from other factors.
 

@@ -132,8 +132,12 @@ python3 automation/research.py --window 30
 ### Via GitHub Actions (workflow_dispatch)
 
 Repo → **Actions → "Research to Staging" → Run workflow**. Inputs:
-`window` (7 default / 30 catch-up) and `dry_run` (checkbox). Dry-run
-output is uploaded as a workflow artifact (`dry-run-candidates`).
+`window` (7 default / 30 catch-up), `dry_run` (checkbox), `date_from` /
+`date_to` (catch-up range), `categories`, and `max_units` (run at most N
+search batches; `1` is a cheap probe). Dry-run output is uploaded as a
+workflow artifact (`dry-run-candidates`: the candidates plus
+`raw-responses.json`, each raw model reply with long strings shortened).
+"AI Advances to Staging" takes the same inputs.
 
 The every-2-days cron (06:00 America/Chicago = `0 11 */2 * *` UTC) is
 present in `research.yml` but **commented out**. Enable it only at
@@ -141,11 +145,48 @@ build-order step 3, after 2–3 manual runs pass the acceptance checks:
 correctly mapped rows, hedged numbers intact, quotes genuine, dupes
 skipped, digest accurate, and an immediate re-run stages zero.
 
+### How a research run works (search batches, 2026-12-08)
+
+Each category's queries are run in small batches: up to 3 queries per
+API call (`UNIT_QUERIES`), with 2 spare searches for follow-ups
+(`UNIT_EXTRA_SEARCHES`). Searches are direct calls with the basic search
+tool (`web_search_20250305`), so going over the cap fails only the
+extra search. The code, not the model's wording, decides what happened:
+
+| Outcome | What the run does | Digest says |
+|---------|-------------------|-------------|
+| Searches ran, reply complete | keeps the rows | "Searched: X of Y queries" |
+| No search completed, or API error (429/5xx/connection) | waits 20s, retries once | "SEARCH FAILED (this is not 'nothing found')" with the queries |
+| Reply cut off | keeps finished rows, retries once at double the reply budget | "Reply cut off" if still cut |
+| Turn paused by the server | resumes it (up to 3 times) | nothing |
+| Bad request (400), refusal | no retry | "SEARCH FAILED" |
+| Rejected API key (401/403) | stops the run | workflow fails |
+
+Run limits (the run stops *starting* batches, then still stages what it
+found and emails the digest, with the subject marked INCOMPLETE):
+45 minutes (`RUN_DEADLINE_MINUTES`), $10 estimated spend
+(`RUN_COST_CAP_USD`), or 3 failed batches in a row. The digest ends with
+the run's token totals and estimated cost at list prices
+(`PRICE_*` env vars; the Anthropic Console has the billed figure).
+
+A catch-up range (`--from/--to`) is cut into weeks, oldest first; weeks
+that did not fit are named in the digest so the rest can be rerun.
+
+In `queries.yml` a plain string searches the whole web; a mapping with
+`domains:` and `queries:` limits those searches to the listed sites
+(used for the labs' own pages in `advances_models`).
+
+Sources that are a homepage, a news/blog index or a social profile fail
+the gate in every category (`is_index_url`).
+
+Research to Staging and AI Advances to Staging share the concurrency
+group `research-pipeline`, so one waits for the other.
+
 ### Unit tests (offline)
 
 ```bash
 pip install pytest pyyaml
-pytest automation/tests/test_gate.py -q
+pytest automation/tests -q
 ```
 
 ---

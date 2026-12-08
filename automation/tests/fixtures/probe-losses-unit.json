@@ -1,0 +1,240 @@
+{
+  "_note": "Real response from dry run 48139099139 (2026-12-08, claude-sonnet-5, web_search_20250305). Thinking, page content and the answer text removed; search results cut to 3 per search.",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 83049,
+    "output_tokens": 5683,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "server_tool_use": {
+      "web_search_requests": 5
+    }
+  },
+  "content": [
+    {
+      "type": "thinking",
+      "thinking": "(removed)",
+      "signature": "(removed)"
+    },
+    {
+      "id": "srvtoolu_01Qo5tbQRVHdXqC8vKzWYsbx",
+      "caller": {
+        "type": "direct"
+      },
+      "input": {
+        "query": "\"laid off\" AI OR \"artificial intelligence\" layoffs"
+      },
+      "name": "web_search",
+      "type": "server_tool_use"
+    },
+    {
+      "id": "srvtoolu_01HJsqfjXFCcD3VipmLUrzTE",
+      "caller": {
+        "type": "direct"
+      },
+      "input": {
+        "query": "\"layoffs\" AI OR \"artificial intelligence\" December 2026"
+      },
+      "name": "web_search",
+      "type": "server_tool_use"
+    },
+    {
+      "id": "srvtoolu_01WXC3pGu7xeCzso5hthz8dY",
+      "caller": {
+        "type": "direct"
+      },
+      "input": {
+        "query": "\"jobs cut\" AI OR \"artificial intelligence\""
+      },
+      "name": "web_search",
+      "type": "server_tool_use"
+    },
+    {
+      "caller": {
+        "type": "direct"
+      },
+      "content": [
+        {
+          "type": "web_search_result",
+          "title": "Employers who laid off workers citing AI are already starting to regret it",
+          "url": "https://www.cnbc.com/2026/07/01/employers-who-laid-off-workers-for-ai-are-reversing-their-decisions.html",
+          "page_age": "160 days ago",
+          "encrypted_content": "(removed)"
+        },
+        {
+          "type": "web_search_result",
+          "title": "AI Layoffs by Company: A Tracker of Every Major Layoff Tied to AI (2026) - Founder Reports",
+          "url": "https://founderreports.com/ai-layoffs-tracker/",
+          "page_age": "3 days ago",
+          "encrypted_content": "(removed)"
+        },
+        {
+          "type": "web_search_result",
+          "title": "AI-driven layoffs are creating a new class of boomerang employees—companies are realizing they 'pulled the plug too quickly'",
+          "url": "https://www.cnbc.com/make-it/2026/10/30/ai-rebounding-employees.html",
+          "page_age": "39 days ago",
+          "encrypted_content": "(removed)"
+        }
+      ],
+      "tool_use_id": "srvtoolu_01Qo5tbQRVHdXqC8vKzWYsbx",
+      "type": "web_search_tool_result"
+    },
+    {
+      "caller": {
+        "type": "direct"
+      },
+      "content": [
+        {
+          "type": "web_search_result",
+          "title": "ICIMS",
+          "url": "https://en.wikipedia.org/wiki/ICIMS",
+          "page_age": null,
+          "encrypted_content": "(removed)"
+        },
+        {
+          "type": "web_search_result",
+          "title": "2026 United States corporate mass layoffs",
+          "url": "https://en.wikipedia.org/wiki/2026_United_States_corporate_mass_layoffs",
+          "page_age": null,
+          "encrypted_content": "(removed)"
+        },
+        {
+          "type": "web_search_result",
+          "title": "Artisan AI",
+          "url": "https://en.wikipedia.org/wiki/Artisan_AI",
+          "page_age": null,
+          "encrypted_content": "(removed)"
+        }
+      ],
+      "tool_use_id": "srvtoolu_01HJsqfjXFCcD3VipmLUrzTE",
+      "type": "web_search_tool_result"
+    },
+    {
+      "caller": {
+        "type": "direct"
+      },
+      "content": [
+        {
+          "type": "web_search_result",
+          "title": "AI was blamed for nearly 21,000 layoffs in November as job cuts spread beyond tech",
+          "url": "https://www.newsnationnow.com/business/tech/ai/ai-top-reason-job-layoffs-november/",
+          "page_age": "2 days ago",
+          "encrypted_content": "(removed)"
+        },
+        {
+          "type": "web_search_result",
+          "title": "AI was behind over 50,000 layoffs in 2025 — here are the top firms to cite it for job cuts",
+          "url": "https://www.cnbc.com/2025/12/21/ai-job-cuts-amazon-microsoft-and-more-cite-ai-for-2025-layoffs.html",
+          "page_age": "352 days ago",
+          "encrypted_content": "(removed)"
+        },
+        {
+          "type": "web_search_result",
+          "title": "AI blamed for nearly 21,000 job cuts in November",
+          "url": "https://finance.yahoo.com/economy/articles/ai-blamed-nearly-21-000-151345165.html",
+          "page_age": "2 days ago",
+          "encrypted_content": "(removed)"
+        }
+      ],
+      "tool_use_id": "srvtoolu_01WXC3pGu7xeCzso5hthz8dY",
+      "type": "web_search_tool_result"
+    },
+    {
+      "type": "thinking",
+      "thinking": "(removed)",
+      "signature": "(removed)"
+    },
+    {
+      "id": "srvtoolu_01CuJwbiTG1fhVkS6psMdKvt",
+      "caller": {
+        "type": "direct"
+      },
+      "input": {
+        "query": "Santander 2,308 jobs layoffs automatización inteligencia artificial diciembre 2026"
+      },
+      "name": "web_search",
+      "type": "server_tool_use"
+    },
+    {
+      "id": "srvtoolu_015R7x6cgLt9aavdHvzmdXiQ",
+      "caller": {
+        "type": "direct"
+      },
+      "input": {
+        "query": "Playtika layoffs 476 AI reshapes operations December 2026"
+      },
+      "name": "web_search",
+      "type": "server_tool_use"
+    },
+    {
+      "caller": {
+        "type": "direct"
+      },
+      "content": [
+        {
+          "type": "web_search_result",
+          "title": "Santander Plans to Cut Up to 1,176 Jobs in Spain on Automation - Bloomberg",
+          "url": "https://bloomberg.com/news/articles/2026-12-02/santander-plans-to-cut-up-to-1-176-jobs-in-spain-on-automation",
+          "page_age": "6 days ago",
+          "encrypted_content": "(removed)"
+        },
+        {
+          "type": "web_search_result",
+          "title": "La Jornada: Planea Santander despedir a 2 mil 308 trabajadores debido a los avances tecnológicos",
+          "url": "https://jornada.com.mx/2026/12/03/economia/022n2eco?partner=rss",
+          "page_age": "5 days ago",
+          "encrypted_content": "(removed)"
+        },
+        {
+          "type": "web_search_result",
+          "title": "Banco Santander plantea 2.308 despidos y la inteligencia artificial amenaza hasta 55.000 empleos en la banca - EL BOLETIN",
+          "url": "https://www.elboletin.com/banco-santander-plantea-2-308-despidos-y-la-inteligencia-artificial-amenaza-hasta-55-000-empleos-en-la-banca/",
+          "page_age": "4 days ago",
+          "encrypted_content": "(removed)"
+        }
+      ],
+      "tool_use_id": "srvtoolu_01CuJwbiTG1fhVkS6psMdKvt",
+      "type": "web_search_tool_result"
+    },
+    {
+      "caller": {
+        "type": "direct"
+      },
+      "content": [
+        {
+          "type": "web_search_result",
+          "title": "Playtika",
+          "url": "https://en.wikipedia.org/wiki/Playtika",
+          "page_age": null,
+          "encrypted_content": "(removed)"
+        },
+        {
+          "type": "web_search_result",
+          "title": "Playtika to cut another 400 jobs, says report",
+          "url": "https://mobilegamer.biz/playtika-to-cut-another-400-jobs-says-report",
+          "page_age": "4 days ago",
+          "encrypted_content": "(removed)"
+        },
+        {
+          "type": "web_search_result",
+          "title": "Playtika Layoffs: 375 Jobs Hit Gaming Cuts- theworkersrights",
+          "url": "https://www.theworkersrights.com/playtika-layoffs-375-jobs-gaming-industry/",
+          "page_age": "1 days ago",
+          "encrypted_content": "(removed)"
+        }
+      ],
+      "tool_use_id": "srvtoolu_015R7x6cgLt9aavdHvzmdXiQ",
+      "type": "web_search_tool_result"
+    },
+    {
+      "type": "thinking",
+      "thinking": "(removed)",
+      "signature": "(removed)"
+    },
+    {
+      "citations": null,
+      "text": "```json\n[]\n```",
+      "type": "text"
+    }
+  ]
+}

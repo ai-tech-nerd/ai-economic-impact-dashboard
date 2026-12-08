@@ -520,6 +520,62 @@ def merge_candidates(first, second):
     return merged
 
 
+def company_tokens(name):
+    """Word tokens of a normalized company name."""
+    return re.sub(r"[^a-z0-9 ]", " ", normalize_company(name)).split()
+
+
+def same_company(first, second):
+    """
+    True when one name's words are all in the other: "TSMC" and "Taiwan
+    Semiconductor Manufacturing Company (TSMC)", "Meta" and "Meta
+    Platforms".
+    """
+    one, two = set(company_tokens(first)), set(company_tokens(second))
+    return bool(one and two) and (one <= two or two <= one)
+
+
+def collapse_repeats(candidates, category):
+    """
+    Several small searches often report the same event. Keep one
+    candidate per company + date: the one that passes the gate, then the
+    one with the higher confidence. Job categories only (milestones have
+    their own name-based duplicate check).
+    """
+    def rank(candidate):
+        try:
+            confidence = int(candidate.get("confidence", 0))
+        except (TypeError, ValueError):
+            confidence = 0
+        return (apply_gate(candidate, category).action != "drop",
+                confidence)
+
+    kept = []
+    for candidate in candidates:
+        for index, other in enumerate(kept):
+            if (str(candidate.get("date", "")) == str(other.get("date", ""))
+                    and same_company(candidate.get("company"),
+                                     other.get("company"))):
+                if rank(candidate) > rank(other):
+                    kept[index] = candidate
+                break
+        else:
+            kept.append(candidate)
+    return kept
+
+
+def searched_months(unit, today):
+    """Month names a unit covers, e.g. "November 2026 or December 2026"."""
+    if unit.date_range:
+        start = datetime.date.fromisoformat(unit.date_range[0])
+        end = datetime.date.fromisoformat(unit.date_range[1])
+    else:
+        start = today - datetime.timedelta(days=unit.window_days)
+        end = today
+    names = expand_queries(["{month} {Y}"], start, end)
+    return " or ".join(names)
+
+
 class RunBudget:
     """
     Run-wide limits. Once any is hit the run stops STARTING units; work
@@ -1291,8 +1347,10 @@ Task: using web search, find
 
 {recency_rule(unit.window_days, unit.date_range)}
 
-Search queries for this request (run each one once, as written or
-lightly adapted; record which query surfaced each candidate):
+Search queries for this request (run each one once; record which query
+surfaced each candidate). Search results favour evergreen tracker and
+explainer pages: when a query names no date, add the month and year
+being searched ({searched_months(unit, today)}) to it.
 {query_block}
 
 Search budget: at most {unit.max_uses} searches in this request. Run the
@@ -1857,6 +1915,12 @@ def main():
             print(f"  dropped {len(outside)} outside the date range")
             candidates = [c for c in candidates
                           if in_date_range(c, date_range)]
+        if not is_advances:
+            before = len(candidates)
+            candidates = collapse_repeats(candidates, category)
+            if len(candidates) < before:
+                print(f"  merged {before - len(candidates)} repeat(s) of "
+                      "the same company and date")
         rows = process_category(category, candidates, existing_keys, stats)
         print(f"  {len(rows)} new, {stats['skipped']} duplicates, "
               f"{stats['gate_failed']} gate-failed")
