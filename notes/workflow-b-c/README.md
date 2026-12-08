@@ -71,7 +71,8 @@ The full dry run would have staged 31 rows in one week. Owner ruling: stage high
 - Live run 48151884489: bot commit 78db142; deploy dispatched from the workflow token and succeeded (48152188021); staging row stamped "Published 2026-12-08" with the archive link (read back from the sheet).
 - Live site checked by curl: 99 events, evt-102 Barclays 2026-10-22, 5,000 jobs; events total 333,166; meta.json 2026-12-08; archive page and screenshot return 200; HoneyBook page links to Barclays.
 - Tracker: finalize logged "Barclays already present, not appended". The skip path is verified; a real tracker append is still UNTESTED live.
-- The screenshot is the top of the page only (headline, byline, a black video box).
+- The screenshot is the top of the page only (headline, byline, a black video box); 1280x720, the same size as the existing archive screenshots. The 5,000 figure is not in the image.
+- Bot commit data diff: +29 lines in job-displacement-events.json, +13 in the manifest, 1 line in meta.json; no reformatting.
 
 ## Known Constraints (Verified)
 - Planned tab column order differs (Approval, Archive Link, Archive Status): all code maps by header name.
@@ -87,7 +88,7 @@ The full dry run would have staged 31 rows in one week. Owner ruling: stage high
 
 ## Next Steps
 1. Monday 2026-12-14: first scheduled runs on the new code (Research 11:00 UTC, AI Advances 12:00 UTC). Read both digests: coverage line, any INCOMPLETE marker, cost line.
-2. Owner decides whether to turn on Workflow B's daily schedule (uncomment `schedule` in publish.yml). Once on, every Approved row publishes without a further check: American Express and Vodafone Germany are Approved and unpublished now.
+2. Owner decides whether to turn on Workflow B's daily schedule (uncomment `schedule` in publish.yml). Once on, every Approved row is processed with no further check (published, or stamped Needs Edit / Needs Manual Capture). Approved and unpublished now: Vodafone Germany (passes the row checks in code: "about 2,300" reads as 2,300; would publish if the Invezz page captures) and American Express (Mode is blank, so it would be stamped Needs Edit). Neither outcome has been run.
 3. After Monday's AI Advances digest: check how many rows were rated low and whether the left-out list looks right.
 4. Optional: make the Sheets append retry read back before re-sending; trim queries.yml if weekly cost (~$8–9) should come down.
 
