@@ -483,7 +483,7 @@ def build_row(candidate, category, gate_result):
     elif category == "advances":
         base = [get("date"), get("company"), get("type"), get("name"),
                 get("description"),
-                pick(candidate.get("category"), ADVANCES_CATEGORIES),
+                "",  # Category: hidden tag, not reviewed (2026-12-08)
                 pick(candidate.get("significance"), SIGNIFICANCE_VALUES,
                      "medium"),
                 get("source_url")]
@@ -643,10 +643,25 @@ CATEGORY_TASK = {
               "qualify. Exclude layoffs of existing staff and plain hiring "
               "freezes with no number"),
     "advances": ("notable AI milestones within the window: breakthroughs, "
-                 "company launches, model releases, regulation, "
-                 "partnerships, acquisitions (majors always in; aim for "
-                 "genuinely notable items only)"),
+                 "company launches, regulation, partnerships and funding "
+                 "rounds, acquisitions (majors always in; aim for genuinely "
+                 "notable items only). Model releases are covered by a "
+                 "separate sweep: skip them here"),
+    "advances_models": ("AI MODEL RELEASES within the window: new or "
+                        "updated foundation models (language, image, "
+                        "video, audio, agents) from major labs such as "
+                        "OpenAI, Anthropic, Google, Meta, xAI, Mistral, "
+                        "DeepSeek, Alibaba Qwen, Microsoft, Amazon, Nvidia, "
+                        "plus notable open-weight releases. Every candidate "
+                        "has type model-release"),
 }
+
+# AI Advances runs as two sweeps, each with its own web-search budget:
+# model releases are the largest milestone type (113 of 421) and a single
+# mixed sweep returned none in the 2026-12-08 catch-up.
+# (task key in CATEGORY_TASK, query-bank key in queries.yml)
+ADVANCES_SWEEPS = [("advances_models", "advances_models"),
+                   ("advances", "advances")]
 
 CANDIDATE_FIELDS_COMMON = """
 Each candidate object MUST have these fields:
@@ -720,11 +735,12 @@ attribution_type "company_statement" for official announcements or
 "journalist_framing" for unconfirmed reports, and confidence = how sure
 you are the milestone happened as described on that date):
   "type": exactly one of breakthrough, company-launch, model-release,
-          regulation, partnership, acquisition
+          regulation, partnership, acquisition. Funding rounds and
+          investments are "partnership" (shown as "Partnerships &
+          funding"); "company-launch" is a new company or product launch
   "name": short name of the milestone (e.g. "GPT-6 Sol released")
   "description": 1-2 sentence factual description; quote official
                  figures exactly, label company claims as claims
-  "category": exactly one of {", ".join(ADVANCES_CATEGORIES)}
   "significance": exactly "high" (major lab release, landmark law,
                   multi-billion deal), "medium" or "low"
   "public_release": true if a model/product is available to the public
@@ -733,7 +749,28 @@ you are the milestone happened as described on that date):
 }
 
 
-def run_research_category(client, category, queries, window_days):
+def recency_rule(window_days, date_range=None):
+    """Prompt text for the time limit: a fixed date range or N days."""
+    if date_range:
+        start, end = date_range
+        return (f"STRICT DATE RANGE: only events that happened between "
+                f"{start} and {end} inclusive. Ignore anything outside it "
+                f"and undated speculation.")
+    return (f"STRICT RECENCY WINDOW: only events reported within the last\n"
+            f"{window_days} days. Ignore older events and undated "
+            f"speculation.")
+
+
+def in_date_range(candidate, date_range):
+    """True when no range is set or the candidate's ISO date is inside."""
+    if not date_range:
+        return True
+    date = str(candidate.get("date", ""))
+    return date_range[0] <= date <= date_range[1]
+
+
+def run_research_category(client, category, queries, window_days,
+                          task_key=None, date_range=None):
     """
     One Anthropic call per category: sweep the query bank with web
     search and return a list of structured candidate dicts.
@@ -742,7 +779,10 @@ def run_research_category(client, category, queries, window_days):
     workflow_dispatch run (build-order step 2).
     """
     today = datetime.date.today()
-    expanded = [expand_query(q, today) for q in queries]
+    # Catch-up ranges search the range's month/year, not today's.
+    query_date = (datetime.date.fromisoformat(date_range[1]) if date_range
+                  else today)
+    expanded = [expand_query(q, query_date) for q in queries]
     query_block = "\n".join(f"- {q}" for q in expanded)
     extra = CATEGORY_EXTRA_FIELDS.get(category, "")
 
@@ -750,10 +790,9 @@ def run_research_category(client, category, queries, window_days):
 tracker of AI's economic impact. Today is {today.isoformat()}.
 
 Task: using web search, sweep the query bank below and find
-{CATEGORY_TASK[category]}.
+{CATEGORY_TASK[task_key or category]}.
 
-STRICT RECENCY WINDOW: only events reported within the last
-{window_days} days. Ignore older events and undated speculation.
+{recency_rule(window_days, date_range)}
 
 Query bank (run the sweeps that are likely to surface distinct events;
 record which query surfaced each candidate):
@@ -1081,11 +1120,24 @@ def main():
     parser.add_argument("--window", type=int, default=7,
                         help="Recency window in days (default 7; use 30 "
                              "for catch-up runs).")
+    parser.add_argument("--from", dest="date_from", default="",
+                        help="Catch-up start date YYYY-MM-DD (with --to); "
+                             "overrides --window")
+    parser.add_argument("--to", dest="date_to", default="",
+                        help="Catch-up end date YYYY-MM-DD")
     parser.add_argument("--dry-run", action="store_true",
                         help="No Sheets access: dedup against local JSON "
                              "only, write candidates to automation/out/, "
                              "print the digest.")
     args = parser.parse_args()
+    date_range = None
+    if args.date_from or args.date_to:
+        if not (re.match(r"^\d{4}-\d{2}-\d{2}$", args.date_from)
+                and re.match(r"^\d{4}-\d{2}-\d{2}$", args.date_to)
+                and args.date_from <= args.date_to):
+            sys.exit("ERROR: --from and --to must both be YYYY-MM-DD, "
+                     "from <= to.")
+        date_range = (args.date_from, args.date_to)
 
     if not os.environ.get("ANTHROPIC_API_KEY"):
         sys.exit("ERROR: ANTHROPIC_API_KEY environment variable is not set.")
@@ -1120,8 +1172,9 @@ def main():
     for category, config in CATEGORIES.items():
         if category not in selected:
             continue
-        print(f"Category '{category}': researching "
-              f"(window {args.window} days)...")
+        span = (f"{date_range[0]} to {date_range[1]}" if date_range
+                else f"window {args.window} days")
+        print(f"Category '{category}': researching ({span})...")
         stats = {"new": [], "skipped": 0, "gate_failed": 0,
                  "manual_capture": []}
         per_category_stats[category] = stats
@@ -1161,9 +1214,19 @@ def main():
                 existing_keys |= keys_from_rows(
                     read_tab_rows(service, tracker_id, tracker_title))
 
-        candidates = run_research_category(client, category,
-                                           queries[category], args.window)
+        sweeps = (ADVANCES_SWEEPS if is_advances
+                  else [(category, category)])
+        candidates = []
+        for task_key, query_key in sweeps:
+            candidates += run_research_category(
+                client, category, queries[query_key], args.window,
+                task_key=task_key, date_range=date_range)
         print(f"  model returned {len(candidates)} raw candidate(s)")
+        outside = [c for c in candidates if not in_date_range(c, date_range)]
+        if outside:
+            print(f"  dropped {len(outside)} outside the date range")
+            candidates = [c for c in candidates
+                          if in_date_range(c, date_range)]
         rows = process_category(category, candidates, existing_keys, stats)
         print(f"  {len(rows)} new, {stats['skipped']} duplicates, "
               f"{stats['gate_failed']} gate-failed")

@@ -17,6 +17,14 @@ on:
         type: boolean
         required: false
         default: false
+      date_from:
+        description: "Catch-up start date YYYY-MM-DD (with date_to; overrides window)"
+        required: false
+        default: ""
+      date_to:
+        description: "Catch-up end date YYYY-MM-DD"
+        required: false
+        default: ""
       categories:
         description: "Categories to sweep (comma-separated)"
         required: false
@@ -61,11 +69,14 @@ jobs:
         run: |
           WINDOW="${{ github.event.inputs.window || '7' }}"
           CATS="${{ github.event.inputs.categories || 'losses,planned,created,never,advances' }}"
-          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
-            python3 automation/research.py --dry-run --window "$WINDOW" --categories "$CATS"
-          else
-            python3 automation/research.py --window "$WINDOW" --categories "$CATS"
+          ARGS="--window $WINDOW --categories $CATS"
+          if [ -n "${{ github.event.inputs.date_from }}" ]; then
+            ARGS="$ARGS --from ${{ github.event.inputs.date_from }} --to ${{ github.event.inputs.date_to }}"
           fi
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            ARGS="--dry-run $ARGS"
+          fi
+          python3 automation/research.py $ARGS
 
       - name: Upload dry-run output (if any)
         if: always()

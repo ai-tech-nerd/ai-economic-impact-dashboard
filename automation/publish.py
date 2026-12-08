@@ -820,7 +820,9 @@ def build_entry(kind, row, parsed, info, entry_id, company_slug, source):
             "id": entry_id, "company": company_slug, "date": parsed["date"],
             "type": row["Type"], "name": row["Name"],
             "description": row.get("Description", ""),
-            "category": row.get("Category", "") or "product",
+            # Hidden topic tag, never shown on the site; no longer
+            # reviewed in staging (owner decision 2026-12-08).
+            "category": "",
             "significance": row["Significance"].lower(),
             "sources": [source],
         }

@@ -97,7 +97,6 @@ never:
 # split per tracked type, plus per-lab sweeps
 advances:
   - 'AI breakthrough announced'
-  - 'AI model release {Y}'
   - 'AI product launch'
   - 'AI regulation {month} {Y}'
   - 'AI acquisition announced'
@@ -111,3 +110,18 @@ advances:
   - 'Mistral AI announcement'
   - 'DeepSeek announcement'
   - 'Nvidia AI announcement'
+
+# AI model releases: own sweep with its own search budget (2026-12-08)
+advances_models:
+  - 'new AI model released {month} {Y}'
+  - 'OpenAI new model'
+  - 'Anthropic Claude new model'
+  - 'Google Gemini new model'
+  - 'Meta Llama new model'
+  - 'xAI Grok new model'
+  - 'Mistral new model'
+  - 'DeepSeek new model'
+  - 'Qwen new model'
+  - 'open-weight model release'
+  - 'AI video model release'
+  - 'AI image model release'

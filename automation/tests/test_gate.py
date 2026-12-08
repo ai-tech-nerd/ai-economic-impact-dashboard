@@ -422,7 +422,7 @@ class TestAdvances:
                                       significance="HUGE")],
                         set(), stats)
         assert len(rows) == 1
-        assert rows[0][5] == ""        # category must be from the list
+        assert rows[0][5] == ""        # Category is no longer filled
         assert rows[0][6] == "medium"  # significance falls back to medium
 
 
@@ -464,3 +464,37 @@ def test_append_writes_into_existing_formatted_rows():
 def test_advances_gets_larger_output_budget():
     import research
     assert research.ADVANCES_MAX_OUTPUT_TOKENS > research.MAX_OUTPUT_TOKENS
+
+
+# ============================================================
+# 2026-12-08: split advances sweeps, date-range catch-up
+# ============================================================
+
+def test_advances_category_always_blank():
+    stats = empty_stats()
+    rows = _process("advances", [make_advance(category="language-model")],
+                    set(), stats)
+    assert rows[0][5] == ""
+
+
+def test_advances_runs_model_release_sweep_first():
+    import research
+    assert [t for t, _q in research.ADVANCES_SWEEPS] == [
+        "advances_models", "advances"]
+    queries = research.load_queries()
+    assert queries["advances_models"]
+    assert "model release" in research.CATEGORY_TASK["advances_models"] \
+        .lower() or "MODEL RELEASES" in research.CATEGORY_TASK[
+            "advances_models"]
+
+
+def test_date_range_rule_and_filter():
+    import research
+    rule = research.recency_rule(7, ("2026-10-03", "2026-10-26"))
+    assert "2026-10-03" in rule and "2026-10-26" in rule
+    assert "7 days" in research.recency_rule(7)
+    span = ("2026-10-03", "2026-10-26")
+    assert research.in_date_range({"date": "2026-10-10"}, span)
+    assert not research.in_date_range({"date": "2026-11-01"}, span)
+    assert not research.in_date_range({"date": ""}, span)
+    assert research.in_date_range({"date": "anything"}, None)
