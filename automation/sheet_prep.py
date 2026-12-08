@@ -277,11 +277,17 @@ def print_dry_run_plan():
     print(f"  - Type dropdown (rows 2+): {' / '.join(ADVANCES_TYPE_VALUES)}")
     print("  - Approval dropdown (rows 2+): blank / "
           + " / ".join(APPROVAL_VALUES))
+    print(f"  - Significance dropdown (rows 2+): "
+          f"{' / '.join(SIGNIFICANCE_VALUES)}")
     print(f"New tab '{NEVER_TAB_TITLE}' (created only if missing):")
     print(f"  - Header: {NEVER_BASE_COLUMNS + CONTROL_COLUMNS}")
     print(f"  - Mode dropdown (rows 2+): {' / '.join(NEVER_MODE_VALUES)}")
     print("  - Approval dropdown (rows 2+): blank / "
           + " / ".join(APPROVAL_VALUES))
+    for column in EXTRA_COLUMNS["never"]:
+        print(f"  - Ensure headline column '{column['name']}' + dropdown "
+              f"({' / '.join(column['values'])})")
+    print("\nAll tabs: Date column displayed as yyyy-mm-dd.")
     print("\nIdempotent: re-running makes no changes once everything exists.")
 
 
