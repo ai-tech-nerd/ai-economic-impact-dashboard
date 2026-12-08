@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-08 — Research redesign: small search batches (owner-approved)
+
+### Why
+- Sweeps returned nothing with "Server tool use limit exceeded during code execution" and the digest reported "nothing new". Likely cause (docs-supported, never captured in a failing response): the dynamic-filtering search tool runs searches from a code run, and a batch over the per-call cap ends the whole run. A job-losses sweep also returned zero rows after its reply was cut off at the token limit.
+- Earlier cost statements ("$1–3 per run") were wrong: logs show about $8–9 per full run before this change.
+
+### Changed
+- `research.py` runs each category as small batches: up to 3 queries per API call, 2 spare searches, direct search calls with the basic tool (`web_search_20250305`). Every query in `queries.yml` is now searched each run (before: at most 10 searches per category).
+- Outcome is decided in code from the response blocks: failed searches and API errors (429/5xx/connection) are retried once; cut-off replies keep finished rows and retry at double the reply budget; paused turns are resumed; one failing batch no longer stops the run.
+- Run limits: 45 minutes, $10 estimated spend, or 3 failed batches in a row stop new batches; the run still stages and emails. Digest shows queries searched, failed and not-run batches (subject marked INCOMPLETE), and the run's tokens and estimated cost.
+- Catch-up ranges are cut into weeks; lab model-release queries use the search tool's domain filter instead of `site:`; sources that are a homepage, index page or social profile fail the gate; the same company + date reported by two batches is kept once; the prompt adds the month searched to undated queries.
+- Research to Staging and AI Advances to Staging share one queue (`research-pipeline`); AI Advances moved to Mondays 12:00 UTC; `max_units` input for cheap probes; dry runs upload `raw-responses.json`.
+
+### Verified (2026-12-08)
+- 136 offline tests pass, including a fixture from a real response.
+- Live dry runs, no Sheets writes: one-batch probe 48139099139 (5 searches, all direct calls, $0.27); AI Advances three-batch probe 48139537932 (domain filter returned only the listed lab sites; 6 model releases; $1.08); full job run 48139562780 (19 of 19 batches, 52 of 52 queries, 94 searches, 0 search errors, 22 minutes, $5.12 estimated; one cut-off reply recovered by the retry); two-batch probe 48144319022 after the last two fixes ($0.59).
+- UNTESTED live: a failed search, API-error retry, paused-turn resume and the three run limits (offline tests only); a full AI Advances run (estimated $3–4 from the probe); a live (non-dry) run of the new code; a multi-week catch-up.
+
 ## [Unreleased] - 2026-12-08 — Workflow B + C (publish approved rows; AI Advances research)
 
 ### Added

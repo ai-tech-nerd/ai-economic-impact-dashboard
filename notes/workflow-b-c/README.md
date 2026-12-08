@@ -1,11 +1,11 @@
 # Workflow B (publish) + Workflow C (AI Advances research)
 
-**Started:** 2026-12-08 · **Status:** Built and tested offline. Not yet run live.
+**Started:** 2026-12-08 · **Status:** Research (A + C) redesigned and dry-run live 2026-12-08. Workflow B built, not yet run live.
 
 ## Quick Links
 - Code: `automation/publish.py`, `automation/staging_schema.py`, `automation/research.py` (advances + gate changes), `automation/sheet_prep.py`
 - Workflows: `.github/workflows/publish.yml` (manual only), `.github/workflows/keepalive.yml` (monthly)
-- Tests: `automation/tests/test_publish.py`, `test_schema.py`, `test_gate.py` (71 pass)
+- Tests: `automation/tests/` (`test_units.py`, `test_gate.py`, `test_publish.py`, `test_schema.py`, `test_retry.py`; 136 pass)
 - CHANGELOG: 2026-12-08 "Workflow B + C"
 - Earlier build notes: `notes/automation-build/README.md`
 
@@ -36,6 +36,29 @@ Already-in-JSON rows (same date + URL) are stamped only. `finalize` appends trac
 - Oct 3-26 run with a separate model-release sweep: model sweep returned [] in 162s; other sweep staged 5, 13 dropped (all confidence < 70, aggregator sources). Release trackers list 7-27 October releases, so the sweep failed. Likely cause: undated queries return the newest (December) news, which the date range discards. Fix: dated queries aimed at lab sites + logging of empty sweeps. Result of rerun: see CHANGELOG / next entry.
 - Owner asked to split job and advances research into separate workflows (done: advances.yml).
 
+## Research redesign: small search batches (2026-12-08, owner-approved)
+**Problem.** Run 48131809141: a sweep returned nothing and the model reported "Server tool use limit exceeded during code execution"; three earlier sweeps had the same low-token signature. Run 48123745596: job losses stopped at max_tokens and returned 0 rows. Both looked like "nothing new" in the digest.
+
+**Cause (likely, not confirmed).** Docs: `web_search_20260209` runs searches from a code run; calls over `max_uses` end that run with an error. The exact error string is undocumented and no failing response was captured.
+
+**What was built.** See automation/README.md "How a research run works". Up to 3 queries per call, direct calls (`web_search_20250305`), outcome judged in code (`summarize_search_blocks`, `judge_unit`), one retry, run limits (`RunBudget`), coverage + cost in the digest.
+
+**Live results (dry runs).**
+| Run | What | Result |
+|-----|------|--------|
+| 48139099139 | 1 batch, losses | 5 searches, callers all `direct`, 83k input, $0.27, 59s |
+| 48139537932 | 3 batches, advances_models | domain filter honoured (only lab sites returned), 6 model releases, $1.08 |
+| 48139562780 | full job run | 19/19 batches, 52/52 queries, 94 searches, 0 search errors, 22 min, $5.12; planned 1/3 cut off at 10k tokens, retry at 20k succeeded |
+| 48144319022 | 2 batches, losses, after fixes | Playtika found again, $0.59 |
+
+**Found in the full run and fixed.** (1) TSMC staged twice from two batches under two company spellings: `collapse_repeats` keeps one per company + date. (2) Undated queries run as written returned evergreen tracker pages and missed Playtika (found by the first probe when the model itself added "December 2026"): the prompt now adds the month searched. Evidence is 2 runs with a date (found) vs 1 without (missed): suggestive, not proven.
+
+**Cost (estimate at list prices, from logs).** About $0.27 per job batch and $0.36 per advances batch. Weekly: jobs 19 batches ≈ $5, advances 9 batches ≈ $3–4. Dated advances queries double in a week that spans two months. Roughly the same total as before (~$8–9), with every query searched instead of 10 searches per category. Levers if cost matters: fewer queries in queries.yml, `UNIT_EXTRA_SEARCHES` 2 → 1.
+
+**Not tested live.** Failed search, API-error retry, pause_turn resume, the time/spend/failure limits (offline tests only); full AI Advances run; live run with Sheets writes; multi-week catch-up (a 4-week advances catch-up is ~36 batches and will hit the 45-minute limit: rerun the weeks the digest names).
+
+**Still open.** Sheets append retry is not idempotent (a transport error after a successful write could duplicate rows; none seen: AI Advances has 24 rows as expected). Recall varies run to run with search results.
+
 ## Known Constraints (Verified)
 - Planned tab column order differs (Approval, Archive Link, Archive Status): all code maps by header name.
 - Jobs Never Created entries have no region/country/industry fields.
@@ -48,15 +71,17 @@ Already-in-JSON rows (same date + URL) are stamped only. `finalize` appends trac
 - Keep-alive: whether an API enable resets GitHub's 60-day timer.
 
 ## Next Steps
-1. Push; run Staging Sheet Prep dry, then live (adds the new columns + date format).
-2. Dispatch Research to Staging dry run before the Monday 2026-12-14 cron.
-3. Owner fills Category + Mode on ONE approved row (unfilled rows stay "Needs Edit").
-4. Dispatch Staging to Dashboard dry run, review artifact; then live with limit 1; verify deploy, tracker row, stamp.
-5. Uncomment the daily schedule in publish.yml.
+1. Monday 2026-12-14: first scheduled runs on the new code (Research 11:00 UTC, AI Advances 12:00 UTC). Read both digests: coverage line, any INCOMPLETE marker, cost line.
+2. Owner picks ONE approved row for the Workflow B live test (Barclays recommended; all four rows now have Category + Mode, so `limit 1` alone would publish American Express).
+3. Dispatch Staging to Dashboard dry run, review artifact; then live with limit 1; verify deploy, tracker row, stamp.
+4. Uncomment the daily schedule in publish.yml.
+5. Optional: make the Sheets append retry read back before re-sending; trim queries.yml if weekly cost (~$8–9) should come down.
 
 ## Lessons Learned
+- A run must tell "search failed" from "nothing found" in code; the model's wording is not a signal.
+- Probe with one batch (`max_units` 1, dry run) before any change to the search tool or batch size; quote cost from the run log.
 - A harness with the model removed exposed silent fallbacks: required facts must hold the row, not default.
 - Render placeholders for anything a later pass replaces by regex.
 
 ## Test Files
-None in tests/ (harness lived in the session scratchpad). Unit tests in `automation/tests/`.
+None in tests/ (harness lived in the session scratchpad). Unit tests in `automation/tests/`; real-response fixture `automation/tests/fixtures/probe-losses-unit.json`.
