@@ -50,14 +50,15 @@ Already-in-JSON rows (same date + URL) are stamped only. `finalize` appends trac
 | 48139537932 | 3 batches, advances_models | domain filter honoured (only lab sites returned), 6 model releases, $1.08 |
 | 48139562780 | full job run | 19/19 batches, 52/52 queries, 94 searches, 0 search errors, 22 min, $5.12; planned 1/3 cut off at 10k tokens, retry at 20k succeeded |
 | 48144319022 | 2 batches, losses, after fixes | Playtika found again, $0.59 |
+| 48145383533 | full AI Advances run, final code | 9/9 batches, 42 searches, 0 search errors, 11 min, $2.66; 38 candidates, 31 would stage (dry runs do not check the staging sheet, so rows already staged are not skipped); 3 index-page sources dropped by the gate |
 
 **Found in the full run and fixed.** (1) TSMC staged twice from two batches under two company spellings: `collapse_repeats` keeps one per company + date. (2) Undated queries run as written returned evergreen tracker pages and missed Playtika (found by the first probe when the model itself added "December 2026"): the prompt now adds the month searched. Evidence is 2 runs with a date (found) vs 1 without (missed): suggestive, not proven.
 
-**Cost (estimate at list prices, from logs).** About $0.27 per job batch and $0.36 per advances batch. Weekly: jobs 19 batches ≈ $5, advances 9 batches ≈ $3–4. Dated advances queries double in a week that spans two months. Roughly the same total as before (~$8–9), with every query searched instead of 10 searches per category. Levers if cost matters: fewer queries in queries.yml, `UNIT_EXTRA_SEARCHES` 2 → 1.
+**Cost (estimate at list prices, from logs).** About $0.27 per job batch and $0.30 per advances batch. Weekly: jobs 19 batches ≈ $5 (measured before the dated-query prompt change, which raised one batch from 73k to 109k input tokens, so possibly higher), advances 9 batches ≈ $2.70. Tests on 2026-12-08 cost about $9.70. Dated advances queries double in a week that spans two months. Roughly the same total as before (~$8–9), with every query searched instead of 10 searches per category. Levers if cost matters: fewer queries in queries.yml, `UNIT_EXTRA_SEARCHES` 2 → 1.
 
-**Not tested live.** Failed search, API-error retry, pause_turn resume, the time/spend/failure limits (offline tests only); full AI Advances run; live run with Sheets writes; multi-week catch-up (a 4-week advances catch-up is ~36 batches and will hit the 45-minute limit: rerun the weeks the digest names).
+**Not tested live.** Failed search, API-error retry, pause_turn resume, the time/spend/failure limits (offline tests only); live run with Sheets writes; multi-week catch-up (a 4-week advances catch-up is ~36 batches and will hit the 45-minute limit: rerun the weeks the digest names).
 
-**Still open.** Sheets append retry is not idempotent (a transport error after a successful write could duplicate rows; none seen: AI Advances has 24 rows as expected). Recall varies run to run with search results.
+**Still open.** AI Advances volume: 31 rows in one week is a lot to review and includes minor items (each batch judges "notable" on its own); owner to decide on a filter. Qwen4 staged twice under "Alibaba (Qwen)" and "Alibaba (Qwen Team)": the milestone duplicate check compares company names exactly. The job reply limit was raised to 16,000 after the full job run. Sheets append retry is not idempotent (a transport error after a successful write could duplicate rows; none seen: AI Advances has 24 rows as expected). Recall varies run to run with search results.
 
 ## Known Constraints (Verified)
 - Planned tab column order differs (Approval, Archive Link, Archive Status): all code maps by header name.
