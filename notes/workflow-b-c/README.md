@@ -103,7 +103,7 @@ The full dry run would have staged 31 rows in one week. Owner ruling: stage high
 - Each time `actions/deploy-pages@v4` looked for the `github-pages` artifact about 6 seconds after the upload step finished and found 0; the re-run then found 2. So the upload works and the publish step asks before the artifact is listed.
 - Re-running a failed attempt cannot work (it uploads a second artifact with the same name). A fresh dispatch can.
 - Not fixed. Candidate fix, needs owner approval: split deploy.yml into a build job and a deploy job (GitHub's standard layout). UNTESTED.
-- The next push deployed fine (run 48185940438, fbf1cf5), so the failure is intermittent: 5 of about 12 deploys failed on 2026-12-08. When it fails the live site stays on the last good deploy. Workflow B's publish depends on this deploy.
+- The next push deployed fine (run 48185940438, fbf1cf5), so the failure is intermittent: 3 of the last 14 deploy runs failed (counted 2026-12-08 23:30 UTC), plus one failed re-run. When it fails the live site stays on the last good deploy. Workflow B's publish depends on this deploy.
 
 ## Next Steps
 0. AI Advances catch-up for November and December (section above), then owner review of the staged rows so they can be published.
