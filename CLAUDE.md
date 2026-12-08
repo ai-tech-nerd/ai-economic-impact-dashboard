@@ -267,7 +267,10 @@ Every research pass also reviews Gmail "Google Alert – Daily Digest" emails si
 When a company states only a percentage, record the count as an estimate from a company-stated or reported headcount and write the method into the entry and the sheet row (FICO, BMW, Bird).
 
 ### Scheduled workflows die after 60 days without a push (2026-12-08)
-GitHub disables cron workflows in public repos after 60 days with no repository activity. If no data commit has landed in ~50 days, push one (or re-enable under Actions → Research to Staging). Workflow B, once built, keeps the repo active.
+GitHub disables cron workflows in public repos after 60 days with no repository activity. If no data commit has landed in ~50 days, push one (or re-enable under Actions → Research to Staging). Workflow B does NOT reliably prevent this: it only commits when rows are approved, and whether bot commits reset the timer is unverified.
+
+### Staging only gets reviewable, company-specific rows (2026-12-08)
+Owner rulings: a row with no jobs number is held out of staging (listed in the digest); industry-wide or third-party estimates (Goldman Sachs "319,000 data center jobs") and journalists' job-postings analyses never stage. Encoded in `apply_gate` / `process_category` in automation/research.py.
 
 ### Data Verification Standards
 Every displacement event must link to primary sources. Cross-reference with research to distinguish AI-driven displacement from other factors.

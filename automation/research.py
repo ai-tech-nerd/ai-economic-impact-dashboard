@@ -46,6 +46,10 @@ import re
 import sys
 from dataclasses import dataclass
 
+from staging_schema import (EXTRA_COLUMNS, JOB_CATEGORIES,
+                            SIGNIFICANCE_VALUES, extra_column_names,
+                            split_categories)
+
 # ============================================================
 # CONSTANTS AND CONFIGURATION
 # ============================================================
@@ -136,6 +140,17 @@ INVALID_ATTRIBUTION_TYPES = {
     "journalist_framing", "anonymous_sources", "third_party_inference",
 }
 
+# Job creation and Jobs Never Created must come from the company itself:
+# a journalist's analysis of job postings or headcount (even with
+# documents) does not qualify (owner ruling 2026-12-08, Semafor rows).
+COMPANY_ONLY_CATEGORIES = {"created", "never"}
+
+# Categories whose rows need a jobs number to be reviewable. A row with
+# no digit in "count" is held out of staging and listed in the digest
+# (owner ruling 2026-12-08; Micron precedent 2026-09-16). Percent-only
+# counts ("15% of staff") contain a digit and still stage.
+COUNT_REQUIRED_CATEGORIES = {"losses", "planned", "created", "never"}
+
 # Confidence thresholds (plan §4.3).
 CONFIDENCE_DROP_BELOW = 70
 CONFIDENCE_FLAG_BELOW = 85
@@ -178,7 +193,19 @@ class GateResult:
     reason: str            # human-readable explanation (for the digest)
 
 
-def apply_gate(candidate):
+def is_truthy(value):
+    """Model booleans can arrive as bools or strings; only explicit true."""
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().lower() in ("true", "yes", "1")
+
+
+def has_number(count_text):
+    """True when the count contains at least one digit (incl. percents)."""
+    return bool(re.search(r"\d", str(count_text or "")))
+
+
+def apply_gate(candidate, category=None):
     """
     Classify a structured candidate against the attribution gate.
 
@@ -186,11 +213,23 @@ def apply_gate(candidate):
       attribution_type   - one of the classes above
       attribution_source - short label, e.g. "CEO memo", "10-K"
       denial_found       - bool: the company explicitly denied AI drove it
+      company_specific   - bool: one named company's own action, stated
+                           by that company (False for industry-wide or
+                           multi-company estimates, analyst reports)
       confidence         - int 0-100
     """
-    denial = bool(candidate.get("denial_found"))
+    denial = is_truthy(candidate.get("denial_found"))
     if denial:
         return GateResult("drop", "", "company denial on record (hard fail)")
+
+    # Owner ruling 2026-12-08 (Goldman Sachs row): only a named company's
+    # own action counts; industry-wide/third-party estimates never stage.
+    # Missing field = not confirmed = drop.
+    if not is_truthy(candidate.get("company_specific")):
+        return GateResult(
+            "drop", "",
+            "not one named company's own stated action (industry-wide or "
+            "third-party estimate)")
 
     attribution_type = str(candidate.get("attribution_type", "")).strip()
     label = str(candidate.get("attribution_source", "")).strip() \
@@ -202,6 +241,13 @@ def apply_gate(candidate):
             f"attribution class '{attribution_type or 'missing'}' does not "
             "satisfy the gate (journalist framing / anonymous sources / "
             "third-party inference are invalid alone)")
+
+    if (category in COMPANY_ONLY_CATEGORIES
+            and attribution_type == "journalist_with_documentation"):
+        return GateResult(
+            "drop", "",
+            "job creation / never-created figures must come from the "
+            "company itself, not a journalist's analysis")
 
     try:
         confidence = int(candidate.get("confidence", 0))
@@ -280,6 +326,118 @@ def is_duplicate(key, existing_keys):
 
 
 # ============================================================
+# PURE FUNCTIONS - AI Advances (Workflow C)
+# ============================================================
+# Milestones are not job events: the layoff attribution gate and the
+# company + month + count dedup key do not fit them (the count key would
+# merge every milestone a company ships in a month into one).
+
+ADVANCES_TYPES = ["breakthrough", "company-launch", "model-release",
+                  "regulation", "partnership", "acquisition"]
+
+# Topical categories already used in ai-milestones.json; the model picks
+# from these so filters stay consistent.
+ADVANCES_CATEGORIES = [
+    "research", "product", "language-model", "regulation", "platform",
+    "funding", "government", "developer-tools", "image", "video",
+    "company", "safety", "cloud", "audio", "enterprise", "media",
+    "acquisition", "compute", "hardware", "robotics", "legal",
+]
+
+
+def apply_advances_gate(candidate):
+    """
+    Gate for milestone candidates: a valid type, an ISO date, a source
+    URL, and confidence >= 70 that the milestone happened as described
+    (official announcement or credible primary reporting). 70-84 flagged.
+    """
+    if str(candidate.get("type", "")).strip() not in ADVANCES_TYPES:
+        return GateResult("drop", "", "milestone type not one of the six")
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(candidate.get("date", ""))):
+        return GateResult("drop", "", "no exact ISO date")
+    if not str(candidate.get("source_url", "")).startswith("http"):
+        return GateResult("drop", "", "no source URL")
+    try:
+        confidence = int(candidate.get("confidence", 0))
+    except (TypeError, ValueError):
+        confidence = 0
+    label = str(candidate.get("attribution_source", "")).strip() or "source"
+    if confidence < CONFIDENCE_DROP_BELOW:
+        return GateResult("drop", "",
+                          f"confidence {confidence} < {CONFIDENCE_DROP_BELOW}")
+    if confidence < CONFIDENCE_FLAG_BELOW:
+        return GateResult("flag", f"⚠ {label}",
+                          f"confidence {confidence} in flag band")
+    return GateResult("pass", label, f"confidence {confidence}")
+
+
+def name_tokens(text):
+    """Lowercase word tokens of a milestone name, minus filler words."""
+    stop = {"the", "a", "an", "of", "and", "for", "to", "in", "on", "with",
+            "its", "new", "launches", "releases", "announces", "ai"}
+    return {t for t in re.findall(r"[a-z0-9.]+", str(text or "").lower())
+            if t not in stop}
+
+
+def advances_key(company, date_text, name):
+    """(normalized company, YYYY-MM, name tokens) for milestone dedup."""
+    company_norm = normalize_company(str(company or "").replace("-", " "))
+    return (company_norm, event_month(date_text),
+            frozenset(name_tokens(name)))
+
+
+def is_duplicate_advance(key, existing_keys):
+    """
+    Same company and month, and names overlap by at least half of the
+    smaller name's tokens (catches "GPT-6 Sol" vs "OpenAI releases
+    GPT-6 Sol"). Different milestones from one company in a month stay
+    distinct.
+    """
+    company, month, tokens = key
+    if not company or not tokens:
+        return False
+    for other_company, other_month, other_tokens in existing_keys:
+        if other_company != company or other_month != month:
+            continue
+        if not other_tokens:
+            continue
+        overlap = len(tokens & other_tokens)
+        if overlap >= max(1, min(len(tokens), len(other_tokens)) / 2):
+            return True
+    return False
+
+
+def advances_keys_from_rows(rows):
+    """Milestone dedup keys from staging AI Advances rows (by header)."""
+    if not rows:
+        return set()
+    header = [h.strip().lower() for h in rows[0]]
+    try:
+        d_i, c_i, n_i = (header.index("date"), header.index("company"),
+                         header.index("name"))
+    except ValueError:
+        return set()
+    keys = set()
+    for row in rows[1:]:
+        cell = lambda i: row[i] if i < len(row) else ""
+        if cell(c_i):
+            keys.add(advances_key(cell(c_i), cell(d_i), cell(n_i)))
+    return keys
+
+
+def advances_keys_from_local_json():
+    """Milestone dedup keys from ai-milestones.json."""
+    path = os.path.join(VERIFIED_JSON_DIR, "ai-milestones.json")
+    if not os.path.exists(path):
+        return set()
+    with open(path, encoding="utf-8") as handle:
+        entries = json.load(handle)
+    return {advances_key(e.get("company"), e.get("date"),
+                         e.get("name") or e.get("title"))
+            for e in entries if isinstance(e, dict)}
+
+
+# ============================================================
 # PURE FUNCTIONS - structuring (brief §6)
 # ============================================================
 
@@ -320,14 +478,69 @@ def build_row(candidate, category, gate_result):
                 get("source_url")]
     elif category == "advances":
         base = [get("date"), get("company"), get("type"), get("name"),
-                get("description"), get("category"), get("significance"),
+                get("description"),
+                pick(candidate.get("category"), ADVANCES_CATEGORIES),
+                pick(candidate.get("significance"), SIGNIFICANCE_VALUES,
+                     "medium"),
                 get("source_url")]
     else:
         raise ValueError(f"unknown category: {category}")
 
     controls = [str(candidate.get("confidence", "")), gate_result.attribution,
                 get("quote"), "", "", ""]  # Approval/Status/Archive Link blank
-    return base + controls
+    return base + controls + build_extras(candidate, category)
+
+
+def pick(value, allowed, default=""):
+    """Return `value` if it is one of `allowed` (case-insensitive)."""
+    text = str(value or "").strip().lower()
+    return text if text in allowed else default
+
+
+def build_extras(candidate, category):
+    """
+    Values for the headline-driving extra columns (staging_schema.py).
+    Invalid model values become blank so the reviewer must fill them;
+    publish.py refuses rows with blanks here.
+    """
+    if category in ("losses", "planned"):
+        slugs = [s for s in split_categories(candidate.get("job_category"))
+                 if s in JOB_CATEGORIES]
+        return [", ".join(slugs),
+                pick(candidate.get("mode"), ("software", "robotics"),
+                     "software")]
+    if category == "created":
+        return [pick(candidate.get("creation_type"),
+                     ("ai-adoption-roles", "support"))]
+    if category == "never":
+        value = candidate.get("is_projection")
+        if isinstance(value, bool):
+            return ["yes" if value else "no"]
+        return [pick(value, ("yes", "no"))]
+    return []
+
+
+def expected_columns(category):
+    """Full staging column order research.py writes for a category."""
+    return (CATEGORIES[category]["base_columns"] + CONTROL_COLUMNS
+            + extra_column_names(category))
+
+
+def align_to_header(row, category, header):
+    """
+    Re-order a build_row() list to match the tab's actual header, so a
+    tab whose columns differ from the expected order still gets each
+    value in the right column. Unknown header cells get "".
+    """
+    if not header:
+        return row
+    by_name = dict(zip(expected_columns(category), row))
+    aligned = [by_name.get(name.strip(), "") for name in header]
+    # Keep values for expected columns the sheet doesn't have yet at the
+    # end rather than dropping them silently.
+    missing = [name for name in expected_columns(category)
+               if name not in [h.strip() for h in header]]
+    return aligned + [by_name[name] for name in missing]
 
 
 def extract_json(text):
@@ -369,7 +582,9 @@ def build_digest(per_category_stats, run_date, staging_link=None):
         label = CATEGORIES[category]["tab_label"]
         lines.append(f"\n{label}: {len(stats['new'])} new, "
                      f"{stats['skipped']} skipped as duplicates, "
-                     f"{stats['gate_failed']} failed the gate")
+                     f"{stats['gate_failed']} failed the gate, "
+                     f"{len(stats.get('held_no_number', []))} held "
+                     "(no jobs number)")
         for candidate in stats["new"]:
             lines.append(
                 "  - "
@@ -378,6 +593,12 @@ def build_digest(per_category_stats, run_date, staging_link=None):
                 f"{candidate.get('count') or candidate.get('name', 'n/a')} · "
                 f"confidence {candidate.get('confidence', '?')} · "
                 f"via query: {candidate.get('matched_query', '?')}")
+        for candidate in stats.get("held_no_number", []):
+            lines.append(
+                "  ~ Held, no jobs number: "
+                f"{candidate.get('date', '?')} · "
+                f"{candidate.get('company', '?')} · "
+                f"{candidate.get('source_url', '')}")
         for item in stats.get("manual_capture", []):
             lines.append(f"  ! Needs Manual Capture: {item}")
     if staging_link:
@@ -438,6 +659,12 @@ Each candidate object MUST have these fields:
       third_party_inference
   "attribution_source": short label of who said it (e.g. "CEO memo", "10-K",
       "spokesperson")
+  "company_specific": true/false - true ONLY if this is one named
+      company's own action (its layoffs, plan, hiring or automation) and
+      the company itself is the source of the facts. false for
+      industry-wide or multi-company estimates, analyst/bank research
+      (e.g. "data center construction added 319,000 jobs"), surveys,
+      and journalists' analyses of job postings
   "denial_found": true/false - run a targeted check for "<company> denies AI
       layoffs" / spokesperson denials before answering; true if the company
       explicitly denied AI drove the decision
@@ -445,9 +672,25 @@ Each candidate object MUST have these fields:
       driver of this event
 """
 
+JOB_CATEGORY_FIELDS = f"""
+  "job_category": comma-separated categories of the jobs affected, each
+                  EXACTLY one of: {", ".join(JOB_CATEGORIES)}
+                  (use company-wide only when cuts span the whole company)
+  "mode": exactly "robotics" if the work goes to AI-powered robots or
+          autonomous systems, otherwise "software"
+"""
+
 CATEGORY_EXTRA_FIELDS = {
-    "planned": """
+    "losses": """
+Additionally for this category:""" + JOB_CATEGORY_FIELDS,
+    "created": """
 Additionally for this category:
+  "creation_type": exactly "ai-adoption-roles" (roles doing or building AI
+                   work) or "support" (jobs supporting the AI buildout:
+                   data centers, chip fabs, construction, energy)
+""",
+    "planned": """
+Additionally for this category:""" + JOB_CATEGORY_FIELDS + """
   "status": exactly one of "Hiring Freeze", "In Progress", "Announced",
             "Announced (early stage)"
   "jobs_already_cut": verbatim count already executed, "" if none
@@ -458,15 +701,26 @@ Additionally for this category:
   "estimate_basis": the exact math behind "count" in plain words, e.g.
                     "CEO-stated 30% of ~26,000 roles = 7,800"
   "mode": exactly "software" or "robotics"
+  "is_projection": true if the number is a future estimate (work not yet
+                   withheld, e.g. "over the next 5 years"), false if the
+                   jobs have already gone unfilled
 """,
-    "advances": """
-Additionally for this category:
+    "advances": f"""
+Additionally for this category (the jobs fields above do not apply: use
+"" for count/roles/quote, company_specific true, denial_found false,
+attribution_type "company_statement" for official announcements or
+"journalist_framing" for unconfirmed reports, and confidence = how sure
+you are the milestone happened as described on that date):
   "type": exactly one of breakthrough, company-launch, model-release,
           regulation, partnership, acquisition
-  "name": short name of the milestone
-  "description": 1-2 sentence factual description
-  "category": topical category (e.g. "LLM", "robotics", "policy")
-  "significance": one sentence on why it matters
+  "name": short name of the milestone (e.g. "GPT-6 Sol released")
+  "description": 1-2 sentence factual description; quote official
+                 figures exactly, label company claims as claims
+  "category": exactly one of {", ".join(ADVANCES_CATEGORIES)}
+  "significance": exactly "high" (major lab release, landmark law,
+                  multi-billion deal), "medium" or "low"
+  "public_release": true if a model/product is available to the public
+                    now (not a preview, waitlist or paper only)
 """,
 }
 
@@ -748,10 +1002,18 @@ def process_category(category, candidates, existing_keys, stats):
     and `stats` for the digest. Pure given its inputs (no network).
     """
     rows = []
+    if category == "advances":
+        return process_advances(candidates, existing_keys, stats)
     for candidate in candidates:
-        gate = apply_gate(candidate)
+        gate = apply_gate(candidate, category)
         if gate.action == "drop":
             stats["gate_failed"] += 1
+            continue
+        # A row with no jobs number can't be reviewed: hold it out of
+        # staging and name it in the digest instead.
+        if (category in COUNT_REQUIRED_CATEGORIES
+                and not has_number(candidate.get("count"))):
+            stats.setdefault("held_no_number", []).append(candidate)
             continue
         key = dedup_key(candidate.get("company"), candidate.get("date"),
                         candidate.get("count"))
@@ -764,15 +1026,34 @@ def process_category(category, candidates, existing_keys, stats):
     return rows
 
 
+def process_advances(candidates, existing_keys, stats):
+    """Workflow C: milestone gate + milestone dedup; rows to append."""
+    rows = []
+    for candidate in candidates:
+        gate = apply_advances_gate(candidate)
+        if gate.action == "drop":
+            stats["gate_failed"] += 1
+            continue
+        key = advances_key(candidate.get("company"), candidate.get("date"),
+                           candidate.get("name"))
+        if is_duplicate_advance(key, existing_keys):
+            stats["skipped"] += 1
+            continue
+        existing_keys.add(key)
+        rows.append(build_row(candidate, "advances", gate))
+        stats["new"].append(candidate)
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Workflow A: research AI workforce events into the "
                     "staging sheet.")
-    parser.add_argument("--categories", default="losses,planned,created,never",
+    parser.add_argument("--categories",
+                        default="losses,planned,created,never,advances",
                         help="Comma-separated categories to sweep this run "
-                             "(default: the three job categories; the "
-                             "'advances' sweep runs on its own weekly "
-                             "schedule - plan Workflow C)")
+                             "(default: all five; 'advances' is Workflow C, "
+                             "added to the weekly run 2026-12-08)")
     parser.add_argument("--window", type=int, default=7,
                         help="Recency window in days (default 7; use 30 "
                              "for catch-up runs).")
@@ -823,7 +1104,10 @@ def main():
 
         # Dedup sources: local dashboard JSON always; staging + tracker
         # tabs on live runs (plan §4.4).
-        existing_keys = keys_from_local_json(config["json_files"])
+        is_advances = category == "advances"
+        existing_keys = (advances_keys_from_local_json() if is_advances
+                         else keys_from_local_json(config["json_files"]))
+        staging_header = []
         if service is not None:
             staging_id = os.environ["SHEET_STAGING_ID"]
             tracker_id = os.environ["SHEET_TRACKER_ID"]
@@ -837,13 +1121,19 @@ def main():
             if title is None and config["gid"] is not None:
                 title = staging_tabs.get(config["gid"])
             if title:
-                existing_keys |= keys_from_rows(
-                    read_tab_rows(service, staging_id, title))
+                staging_rows = read_tab_rows(service, staging_id, title)
+                staging_header = staging_rows[0] if staging_rows else []
+                existing_keys |= (advances_keys_from_rows(staging_rows)
+                                  if is_advances
+                                  else keys_from_rows(staging_rows))
             else:
                 print(f"  WARNING: staging tab for '{category}' not found "
                       "(run sheet_prep.py first?)")
-            # Live tracker: dedup against every tab.
-            for tracker_title in list_tabs(service, tracker_id).values():
+            # Live tracker: dedup against every tab (job categories only;
+            # the tracker has no milestones tab).
+            tracker_titles = ([] if is_advances
+                              else list_tabs(service, tracker_id).values())
+            for tracker_title in tracker_titles:
                 existing_keys |= keys_from_rows(
                     read_tab_rows(service, tracker_id, tracker_title))
 
@@ -860,6 +1150,7 @@ def main():
                 "new_candidates": stats["new"],
                 "skipped_duplicates": stats["skipped"],
                 "gate_failed": stats["gate_failed"],
+                "held_no_number": stats.get("held_no_number", []),
             }
         elif rows:
             append_title = None
@@ -870,6 +1161,8 @@ def main():
             if append_title is None:
                 append_title = staging_tabs.get(config["gid"],
                                                 config["tab_label"])
+            rows = [align_to_header(row, category, staging_header)
+                    for row in rows]
             append_rows(service, os.environ["SHEET_STAGING_ID"],
                         append_title, rows)
 

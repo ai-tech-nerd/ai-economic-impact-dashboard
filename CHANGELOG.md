@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-08 — Workflow B + C (publish approved rows; AI Advances research)
+
+### Added
+- Workflow B: `automation/publish.py` + `.github/workflows/publish.yml` (manual; daily cron off until a one-row live test). Approved rows become dashboard JSON, archive page + screenshot, manifest/nav and meta.json; then commit, deploy dispatch, tracker append, staging stamps ("Published", "Needs Edit", "Needs Manual Capture", "Retry next run").
+- Workflow C: AI Advances sweep in `research.py` (own gate, same-month duplicate check against staging and ai-milestones.json); now in the weekly default categories.
+- Staging headline columns via `staging_schema.py` / `sheet_prep.py`: Category + Mode (losses, planned), Creation Type (created), Future Estimate (never); Date column formatted yyyy-mm-dd.
+- `.github/workflows/keepalive.yml`: monthly API re-enable of scheduled workflows (UNTESTED).
+
+### Changed
+- Research gate (owner rulings): rows with no jobs number are held out of staging and listed in the digest; only company-specific rows stage; journalist analyses never stage for created/never.
+
+### Verified
+- 71 offline unit tests pass. Integration harness on a scratch clone (fake sheet, stubbed model) published 4 rows correctly and held 2 with the right notes; category validation passes on the output. Live Sheets, Playwright on Actions, the real model call and the deploy dispatch are UNTESTED.
+
 ## [Unreleased] - 2026-12-08 — Keep weekly research alive; staging review notes
 
 ### Fixed

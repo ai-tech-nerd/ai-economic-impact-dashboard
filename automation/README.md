@@ -16,7 +16,12 @@ tracker spreadsheet IDs are referenced exclusively through the
 |---|---|
 | `queries.yml` | Query bank (edit freely; `{Y}` = current year, `{month}` = current month name) |
 | `sheet_prep.py` | One-shot staging sheet prep: control columns, dropdowns, AI Advances tab (idempotent) |
-| `research.py` | Workflow A: research → gate → dedup → staging append → digest email |
+| `research.py` | Workflow A: research → gate → dedup → staging append → digest email; Workflow C: AI Advances sweep (`--categories advances`) |
+| `publish.py` | Workflow B: `build` (approved rows → JSON, archive page, manifest, meta) then `finalize` (tracker append, staging stamps) |
+| `staging_schema.py` | Headline columns per tab (Category, Mode, Creation Type, Future Estimate) shared by research, sheet prep and publish |
+| `manual-captures/` | Owner uploads `<dir_name>.png` here when a source blocks capture |
+| `../.github/workflows/publish.yml` | Workflow B runner (manual; daily cron commented out until the one-row live test) |
+| `../.github/workflows/keepalive.yml` | Monthly re-enable of scheduled workflows (UNTESTED against the 60-day rule) |
 | `requirements.txt` | Pinned Python deps |
 | `tests/test_gate.py` | Offline unit tests for the gate, dedup, and structuring logic |
 | `../.github/workflows/research.yml` | GitHub Actions runner (manual dispatch; cron commented out until step 3) |
@@ -187,3 +192,23 @@ Audit the first 2–3 dispatch runs against the acceptance criteria in
 5. Trigger the "Research to Staging" workflow manually with
    `dry_run = true`, inspect the artifact, then run live and audit the
    staged rows.
+
+---
+
+## Workflow B: Staging to Dashboard (publish.py)
+
+Publishes rows marked **Approved** whose Archive Status is not "Published".
+Status notes it writes back to Archive Status:
+
+| Note | Meaning / owner action |
+|---|---|
+| `Published YYYY-MM-DD` | Live; Archive Link filled |
+| `Needs Edit: ...` | Fix the listed cells (e.g. Category, Mode, one whole number); retried next run |
+| `Needs Manual Capture (...)` | Source blocked capture: upload `automation/manual-captures/<dir>.png`; retried next run |
+| `Retry next run: ...` | Description model step failed; retried automatically |
+
+Run order: Actions → **Staging to Dashboard** → dry run (default) → download
+`publish-output` artifact → re-run with dry run off. Requires the same
+secrets as Workflow A. Deploy is dispatched automatically after the commit.
+Full design and verification status: `notes/workflow-b-c/README.md`.
+

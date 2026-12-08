@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from research import (  # noqa: E402
     apply_gate,
     build_digest,
+    align_to_header,
     build_row,
     clean_planned_status,
     count_bucket,
@@ -24,7 +25,9 @@ from research import (  # noqa: E402
     expand_query,
     extract_json,
     is_duplicate,
+    has_number,
     normalize_company,
+    process_category,
 )
 
 
@@ -42,6 +45,7 @@ def make_candidate(**overrides):
         "attribution_type": "exec_quote",
         "attribution_source": "CEO memo",
         "denial_found": False,
+        "company_specific": True,
         "confidence": 92,
     }
     candidate.update(overrides)
@@ -182,7 +186,7 @@ class TestBuildRow:
         candidate = make_candidate()
         gate = apply_gate(candidate)
         row = build_row(candidate, "losses", gate)
-        assert len(row) == 7 + 6  # base columns + control columns
+        assert len(row) == 7 + 6 + 2  # base + control + Category/Mode
         assert row[0] == "2026-08-05"
         assert row[1] == "Acme Corp"
         assert row[7] == "92"              # Confidence
@@ -212,7 +216,7 @@ class TestBuildRow:
                                    category="LLM", significance="Big jump.")
         row = build_row(candidate, "advances", apply_gate(candidate))
         assert row[:3] == ["2026-08-05", "Acme Corp", "model-release"]
-        assert len(row) == 8 + 6
+        assert len(row) == 8 + 6  # advances has no extra columns
 
     def test_unknown_category_raises(self):
         with pytest.raises(ValueError):
@@ -253,3 +257,170 @@ class TestHelpers:
         assert "3 skipped as duplicates" in body
         assert "Acme Corp" in body
         assert "https://example.com/sheet" in body
+
+
+# ============================================================
+# Owner rulings 2026-12-08: no-number hold, company-specific only
+# ============================================================
+
+def empty_stats():
+    return {"new": [], "skipped": 0, "gate_failed": 0, "manual_capture": []}
+
+
+class TestCompanySpecific:
+    def test_industry_wide_estimate_dropped(self):
+        # Goldman Sachs "319,000 data center construction jobs" pattern.
+        result = apply_gate(make_candidate(company_specific=False))
+        assert result.action == "drop"
+        assert "named company" in result.reason
+
+    def test_missing_field_dropped(self):
+        candidate = make_candidate()
+        del candidate["company_specific"]
+        assert apply_gate(candidate).action == "drop"
+
+    def test_string_true_accepted(self):
+        assert apply_gate(make_candidate(company_specific="true")).action \
+            == "pass"
+
+    def test_string_false_denial_not_treated_as_denial(self):
+        assert apply_gate(make_candidate(denial_found="false")).action \
+            == "pass"
+
+    def test_journalist_documentation_fails_for_creation(self):
+        # Semafor job-postings analysis pattern.
+        candidate = make_candidate(
+            attribution_type="journalist_with_documentation")
+        assert apply_gate(candidate, "created").action == "drop"
+        assert apply_gate(candidate, "never").action == "drop"
+        assert apply_gate(candidate, "losses").action == "pass"
+
+
+class TestNoNumberHold:
+    def test_has_number(self):
+        assert has_number("~600 (5%)")
+        assert has_number("15% of workforce")
+        assert not has_number("")
+        assert not has_number("several hundred")
+        assert not has_number(None)
+
+    def test_blank_count_held_not_staged(self):
+        stats = empty_stats()
+        rows = process_category("created", [make_candidate(count="")],
+                                set(), stats)
+        assert rows == []
+        assert len(stats["held_no_number"]) == 1
+        assert stats["gate_failed"] == 0
+
+    def test_percent_only_still_staged(self):
+        stats = empty_stats()
+        rows = process_category("planned",
+                                [make_candidate(count="15% of staff")],
+                                set(), stats)
+        assert len(rows) == 1
+
+    def test_held_rows_listed_in_digest(self):
+        stats = {"created": empty_stats()}
+        stats["created"]["held_no_number"] = [make_candidate(count="")]
+        _, body = build_digest(stats, "2026-12-08")
+        assert "1 held (no jobs number)" in body
+        assert "Held, no jobs number" in body
+        assert "Acme Corp" in body
+
+
+class TestExtraColumns:
+    def test_losses_category_and_mode(self):
+        candidate = make_candidate(job_category="customer-support, nonsense",
+                                   mode="Robotics")
+        row = build_row(candidate, "losses", apply_gate(candidate))
+        assert row[-2:] == ["customer-support", "robotics"]
+
+    def test_mode_defaults_to_software(self):
+        candidate = make_candidate(job_category="operations")
+        row = build_row(candidate, "planned", apply_gate(candidate))
+        assert row[-1] == "software"
+
+    def test_creation_type_invalid_left_blank(self):
+        candidate = make_candidate(creation_type="whatever")
+        row = build_row(candidate, "created", apply_gate(candidate, "created"))
+        assert row[-1] == ""
+        candidate = make_candidate(creation_type="support")
+        row = build_row(candidate, "created", apply_gate(candidate, "created"))
+        assert row[-1] == "support"
+
+    def test_never_future_estimate(self):
+        candidate = make_candidate(is_projection=True)
+        row = build_row(candidate, "never", apply_gate(candidate, "never"))
+        assert row[-1] == "yes"
+
+    def test_align_to_header_reorders_and_keeps_missing(self):
+        candidate = make_candidate(creation_type="support")
+        row = build_row(candidate, "created", apply_gate(candidate, "created"))
+        header = ["Date", "Company", "Number of Jobs", "Job Roles Created",
+                  "Context", "Source Link", "Confidence", "Attribution",
+                  "Quote", "Approval", "Archive Status", "Archive Link"]
+        aligned = align_to_header(row, "created", header)
+        assert aligned[0] == "2026-08-05"
+        assert aligned[2] == "~600 (5%)"
+        assert aligned[-1] == "support"  # appended after the header's end
+        assert align_to_header(row, "created", []) == row
+
+
+# ============================================================
+# Workflow C: AI Advances gate + dedup
+# ============================================================
+
+from research import (  # noqa: E402
+    advances_key,
+    apply_advances_gate,
+    is_duplicate_advance,
+    process_category as _process,
+)
+
+
+def make_advance(**overrides):
+    candidate = {"company": "OpenAI", "date": "2026-11-20",
+                 "type": "model-release", "name": "GPT-6.2 Sol released",
+                 "description": "OpenAI released GPT-6.2 Sol.",
+                 "category": "language-model", "significance": "high",
+                 "source_url": "https://openai.com/index/gpt-6-2",
+                 "attribution_source": "OpenAI blog", "confidence": 90}
+    candidate.update(overrides)
+    return candidate
+
+
+class TestAdvances:
+    def test_valid_milestone_passes(self):
+        assert apply_advances_gate(make_advance()).action == "pass"
+
+    def test_bad_type_date_or_url_dropped(self):
+        assert apply_advances_gate(make_advance(type="rumor")).action == "drop"
+        assert apply_advances_gate(make_advance(date="2026-11")).action \
+            == "drop"
+        assert apply_advances_gate(make_advance(source_url="")).action \
+            == "drop"
+        assert apply_advances_gate(make_advance(confidence=60)).action \
+            == "drop"
+
+    def test_same_company_month_different_milestones_not_merged(self):
+        existing = {advances_key("openai", "2026-11-02",
+                                 "OpenAI Dots company launch")}
+        key = advances_key("OpenAI", "2026-11-20", "GPT-6.2 Sol released")
+        assert not is_duplicate_advance(key, existing)
+
+    def test_reworded_same_milestone_is_duplicate(self):
+        existing = {advances_key("openai", "2026-11-20", "GPT-6.2 Sol")}
+        key = advances_key("OpenAI", "2026-11-21",
+                           "OpenAI releases GPT-6.2 Sol to all users")
+        assert is_duplicate_advance(key, existing)
+
+    def test_no_count_needed_and_values_normalized(self):
+        stats = {"new": [], "skipped": 0, "gate_failed": 0,
+                 "manual_capture": []}
+        rows = _process("advances",
+                        [make_advance(category="Nonsense",
+                                      significance="HUGE")],
+                        set(), stats)
+        assert len(rows) == 1
+        assert rows[0][5] == ""        # category must be from the list
+        assert rows[0][6] == "medium"  # significance falls back to medium

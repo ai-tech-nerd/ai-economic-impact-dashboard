@@ -34,6 +34,8 @@ import json
 import os
 import sys
 
+from staging_schema import EXTRA_COLUMNS, SIGNIFICANCE_VALUES
+
 # ============================================================
 # CONFIGURATION
 # ============================================================
@@ -44,6 +46,7 @@ import sys
 STAGING_TABS = {
     1938860059: {
         "label": "AI Job Losses Tracker",
+        "category": "losses",
         "aliases": ["AI Job Losses Tracker", "AI Job Losses"],
         "base_columns": [
             "Date", "Company", "Number of Jobs", "Job Position/Category",
@@ -52,6 +55,7 @@ STAGING_TABS = {
     },
     451583307: {
         "label": "Planned/Announced",
+        "category": "planned",
         "aliases": ["Planned/Announced", "Planned_Announced"],
         "base_columns": [
             "Date Announced", "Company", "Jobs Announced/Planned",
@@ -61,6 +65,7 @@ STAGING_TABS = {
     },
     1283716345: {
         "label": "AI Job Creation",
+        "category": "created",
         "aliases": ["AI Job Creation"],
         "base_columns": [
             "Date", "Company", "Number of Jobs", "Job Roles Created",
@@ -128,19 +133,21 @@ def a1_tab(title):
     return "'" + title.replace("'", "''") + "'"
 
 
-def one_of_list_rule(values):
-    """Build a Sheets ONE_OF_LIST data-validation rule (non-strict on blanks)."""
+def one_of_list_rule(values, strict=True):
+    """Build a Sheets ONE_OF_LIST data-validation rule (blank always valid)."""
     return {
         "condition": {
             "type": "ONE_OF_LIST",
             "values": [{"userEnteredValue": v} for v in values],
         },
         "showCustomUi": True,   # render as a dropdown
-        "strict": True,         # reject typed values outside the list; blank stays valid
+        # strict: reject typed values outside the list. Non-strict keeps the
+        # dropdown but allows e.g. several comma-separated categories.
+        "strict": strict,
     }
 
 
-def validation_request(sheet_id, column_index, values):
+def validation_request(sheet_id, column_index, values, strict=True):
     """Build a setDataValidation request for one column, rows 2..N."""
     return {
         "setDataValidation": {
@@ -151,9 +158,39 @@ def validation_request(sheet_id, column_index, values):
                 "startColumnIndex": column_index,
                 "endColumnIndex": column_index + 1,
             },
-            "rule": one_of_list_rule(values),
+            "rule": one_of_list_rule(values, strict),
         }
     }
+
+
+def date_format_request(sheet_id, column_index):
+    """
+    Show the Date column as yyyy-mm-dd on rows 2+. Sheets stores dates
+    as serial numbers; a cell without a date format displays e.g. 46325
+    (seen 2026-12-08 on AI Job Creation A2 and Planned_Announced).
+    """
+    return {
+        "repeatCell": {
+            "range": {
+                "sheetId": sheet_id,
+                "startRowIndex": 1,
+                "endRowIndex": VALIDATION_MAX_ROWS,
+                "startColumnIndex": column_index,
+                "endColumnIndex": column_index + 1,
+            },
+            "cell": {"userEnteredFormat": {"numberFormat": {
+                "type": "DATE", "pattern": "yyyy-mm-dd"}}},
+            "fields": "userEnteredFormat.numberFormat",
+        }
+    }
+
+
+def add_date_format(gid, header, batch_requests):
+    """Queue the date format for the tab's first Date column, if any."""
+    for index, name in enumerate(header):
+        if name.strip().lower().startswith("date"):
+            batch_requests.append(date_format_request(gid, index))
+            return
 
 
 # ============================================================
@@ -230,7 +267,11 @@ def print_dry_run_plan():
         for col in CONTROL_COLUMNS:
             print(f"      + {col} (appended only if missing)")
         print("  - Set Approval dropdown validation (rows 2+): "
-              f"blank / {' / '.join(APPROVAL_VALUES)}\n")
+              f"blank / {' / '.join(APPROVAL_VALUES)}")
+        for column in EXTRA_COLUMNS[tab["category"]]:
+            print(f"  - Ensure headline column '{column['name']}' + dropdown "
+                  f"({' / '.join(column['values'])})")
+        print()
     print(f"New tab '{ADVANCES_TAB_TITLE}' (created only if missing):")
     print(f"  - Header: {ADVANCES_BASE_COLUMNS + CONTROL_COLUMNS}")
     print(f"  - Type dropdown (rows 2+): {' / '.join(ADVANCES_TYPE_VALUES)}")
@@ -263,6 +304,27 @@ def migrate_status_header(service, spreadsheet_id, title, header):
             print(f"  ('{title}'): renamed control column "
                   "'Status' -> 'Archive Status'")
             break
+    return header
+
+
+def ensure_extra_columns(service, spreadsheet_id, title, gid, header,
+                         category, batch_requests):
+    """
+    Append the headline-driving extra columns (staging_schema.py) after
+    the existing columns if missing, and set their dropdowns. Returns
+    the updated header.
+    """
+    missing = [c["name"] for c in EXTRA_COLUMNS.get(category, [])
+               if c["name"] not in header]
+    if missing:
+        write_header_cells(service, spreadsheet_id, title, len(header),
+                           missing)
+        header = header + missing
+        print(f"  ('{title}'): appended headline columns {missing}")
+    for column in EXTRA_COLUMNS.get(category, []):
+        batch_requests.append(validation_request(
+            gid, header.index(column["name"]), column["values"],
+            column["strict"]))
     return header
 
 
@@ -299,6 +361,9 @@ def prepare_existing_tab(service, spreadsheet_id, gid, tab_config, batch_request
 
     approval_index = header.index("Approval")
     batch_requests.append(validation_request(gid, approval_index, APPROVAL_VALUES))
+    ensure_extra_columns(service, spreadsheet_id, title, gid, header,
+                         tab_config["category"], batch_requests)
+    add_date_format(gid, header, batch_requests)
 
 
 def ensure_advances_tab(service, spreadsheet_id, batch_requests):
@@ -334,6 +399,11 @@ def ensure_advances_tab(service, spreadsheet_id, batch_requests):
     header = read_header(service, spreadsheet_id, ADVANCES_TAB_TITLE)
     batch_requests.append(
         validation_request(gid, header.index("Type"), ADVANCES_TYPE_VALUES))
+    add_date_format(gid, header, batch_requests)
+    # Significance matches ai-milestones.json (high / medium / low).
+    batch_requests.append(
+        validation_request(gid, header.index("Significance"),
+                           SIGNIFICANCE_VALUES))
     batch_requests.append(
         validation_request(gid, header.index("Approval"), APPROVAL_VALUES))
 
@@ -369,6 +439,9 @@ def ensure_never_tab(service, spreadsheet_id, batch_requests):
     header = read_header(service, spreadsheet_id, NEVER_TAB_TITLE)
     batch_requests.append(
         validation_request(gid, header.index("Mode"), NEVER_MODE_VALUES))
+    ensure_extra_columns(service, spreadsheet_id, NEVER_TAB_TITLE, gid,
+                         header, "never", batch_requests)
+    add_date_format(gid, header, batch_requests)
     batch_requests.append(
         validation_request(gid, header.index("Approval"), APPROVAL_VALUES))
 
@@ -396,7 +469,7 @@ def run_live():
             spreadsheetId=spreadsheet_id,
             body={"requests": batch_requests},
         ).execute()
-        print(f"Applied {len(batch_requests)} data-validation rule(s).")
+        print(f"Applied {len(batch_requests)} validation/format rule(s).")
 
     print("Done. Re-running this script is safe (idempotent).")
 
