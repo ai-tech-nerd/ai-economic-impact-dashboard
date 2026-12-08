@@ -87,7 +87,10 @@ UNIT_QUERIES = int(os.environ.get("UNIT_QUERIES", "3"))
 UNIT_EXTRA_SEARCHES = int(os.environ.get("UNIT_EXTRA_SEARCHES", "2"))
 # Reply budget per unit. A cut-off reply keeps its finished rows and the
 # unit is retried once at double the budget (up to the ceiling).
-MAX_OUTPUT_TOKENS = int(os.environ.get("MAX_OUTPUT_TOKENS", "10000"))
+# 10,000 was too tight (dry run 48139562780: one batch cut off at 10,718
+# with nothing finished, another ended at 9,717); a cut-off re-runs the
+# batch's searches. This is a ceiling, not a spend target.
+MAX_OUTPUT_TOKENS = int(os.environ.get("MAX_OUTPUT_TOKENS", "16000"))
 # AI Advances lists many items per unit (a month of model releases).
 ADVANCES_MAX_OUTPUT_TOKENS = int(os.environ.get(
     "ADVANCES_MAX_OUTPUT_TOKENS", "24000"))

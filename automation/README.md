@@ -205,17 +205,15 @@ pytest automation/tests -q
 - `research.py --help` and `sheet_prep.py --dry-run` run without
   credentials.
 
-**UNTESTED — requires manual verification on first live runs:**
+**Verified live (dry runs, 2026-12-08, model `claude-sonnet-5` + search
+tool `web_search_20250305`):** the batch research path, the lab-domain
+filter, recovery from a cut-off reply, artifact upload, and the shared
+run queue. Run ids and numbers: `notes/workflow-b-c/README.md`.
+Earlier live runs (2026-09-19 onward) verified Sheets reads/writes and
+the SMTP digest.
 
-- The Anthropic API call path (model `claude-fable-5` + web search tool
-  `web_search_20260209`, refusal handling, JSON parsing of real model
-  output). If the account rejects that tool version, set the
-  `WEB_SEARCH_TOOL_TYPE` env var to `web_search_20250305` as a fallback.
-- All Google Sheets read/write paths (sheet_prep live mode, staging
-  dedup reads, tracker reads, staging appends, dropdown rendering).
-- SMTP digest delivery.
-- The GitHub Actions workflow end-to-end (secrets mapping, artifact
-  upload).
+**UNTESTED live (offline tests only):** a failed search, the API-error
+retry, paused-turn resume, and the time / spend / failure run limits.
 
 Audit the first 2–3 dispatch runs against the acceptance criteria in
 `docs/ai-shift-automation-brief.md` §18 before enabling the schedule.
