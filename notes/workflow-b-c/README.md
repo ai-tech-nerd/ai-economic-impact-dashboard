@@ -91,7 +91,19 @@ The full dry run would have staged 31 rows in one week. Owner ruling: stage high
 - Dashboard: ai-milestones.json ends 2026-10-02 (421 entries); no staged AI Advances row is Approved or published yet.
 - Catch-up needed: 2026-10-27 to 2026-12-07, live. Planned offline with `plan_units`: 62 batches in 6 weekly slices, too many for one run (45 minutes, $10). Split into three runs: 10-27 to 11-09 (26 batches), 11-10 to 11-23 (18), 11-24 to 12-07 (18). Monday's scheduled run covers 12-08 onward.
 - Cost: about $18 in total at about $0.30 per batch (estimate from run 48145383533; each digest has the run's own figure).
-- Not run yet: waiting for owner approval.
+- Slice 1 run live 2026-12-08 (owner-approved), run 48181062192, 2026-10-27 to 2026-11-09: 26 of 26 batches ok on the first attempt, 75 of 75 queries, 123 searches, 0 search errors, 26.5 minutes, $7.29 estimated ($0.28 per batch). 67 candidates: 30 staged, 10 duplicates skipped, 24 failed the gate (23 confidence under 70, 1 index page), 3 left out as low significance. Staging read back: 54 rows (24 + 30), no repeated block.
+- First live run of the new research code, and first live evidence for the low-significance filter: the model rated 3 of 67 low (GPT-6 Rosalind research preview, xAI Data Bot, Muse on smartwatches). Whether those calls are right is the owner's judgement.
+- A Sheets transport error (BrokenPipeError) was retried once during this run; the log does not say on which call. The sheet has each new row once.
+- For owner review in the new rows: Gemini 4 Carbon staged twice ("Google DeepMind" and "Google": the exact-name duplicate gap again); Cohere staged twice for one event (equity stake, Series E close); about 12 rows cite roundup or tracker pages (most flagged ⚠; FuriosaAI and Upwind are not flagged, Anthropic's Japan filing cites Wikipedia); the OpenAI funding-cut quote reads "$1.25 trillion from $1.4 billion", as written at the source.
+- Slices 2 and 3 (18 batches each, about $5 each) not run yet: waiting for owner approval.
+- Owner has already marked the first 24 rows: 23 Approved, 1 Rejected. None published. Some Approved rows cite index pages (anthropic.com/news/announcements, x.com/OpenAINewsroom, ai.meta.com/research/, mistral.ai/news/), so Workflow B would archive the index page, not the announcement. Workflow B has not published an AI Advances row live yet.
+
+## Deploy to GitHub Pages failing (2026-12-08, open)
+- Three failures in a row after 22:00 UTC (run 48173625836 and its re-run, then 48183440426), on top of two earlier today. githubstatus.com showed Actions, Pages and API operational at the time.
+- Each time `actions/deploy-pages@v4` looked for the `github-pages` artifact about 6 seconds after the upload step finished and found 0; the re-run then found 2. So the upload works and the publish step asks before the artifact is listed.
+- Re-running a failed attempt cannot work (it uploads a second artifact with the same name). A fresh dispatch can.
+- Not fixed. Candidate fix, needs owner approval: split deploy.yml into a build job and a deploy job (GitHub's standard layout). UNTESTED.
+- Effect: the live site stays on the last good deploy (8e6d933). Commits since then changed notes only. Workflow B's publish depends on this deploy.
 
 ## Next Steps
 0. AI Advances catch-up for November and December (section above), then owner review of the staged rows so they can be published.
