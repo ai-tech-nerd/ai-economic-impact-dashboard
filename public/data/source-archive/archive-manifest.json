@@ -1,5 +1,18 @@
 [
   {
+    "dir_name": "2026-10-22-barclays",
+    "date": "2026-10-22",
+    "company": "Barclays",
+    "jobs": "5,000",
+    "category": "Mostly developer and support positions (about 60% of actions in support functions)",
+    "tab": "main",
+    "type": "layoff",
+    "reason": "Barclays is cutting 5,000 jobs by the end of 2026, which the company said is a result of increased investment in AI to improve operational efficiency; in its Oct. 22 investor presentation Barclays cited efficiency gains from AI-enabled tech",
+    "source_url": "https://www.bnnbloomberg.ca/business/2026/10/23/barclays-is-latest-to-redirect-spending-toward-ai-as-it-trims-its-workforce/",
+    "screenshot_file": "2026-10-22-barclays-screenshot.png",
+    "article_file": ""
+  },
+  {
     "dir_name": "2026-10-08-honeybook",
     "date": "2026-10-08",
     "company": "HoneyBook",

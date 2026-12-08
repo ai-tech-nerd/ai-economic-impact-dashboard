@@ -2923,5 +2923,34 @@
       }
     ],
     "verificationStatus": "verified"
+  },
+  {
+    "id": "evt-102",
+    "company": "barclays",
+    "companyName": "Barclays",
+    "date": "2026-10-22",
+    "jobsCut": 5000,
+    "jobTypes": [
+      "engineering-technology",
+      "customer-support"
+    ],
+    "jobTypesDetail": [
+      "Mostly developer and support positions (about 60% of actions in support functions)"
+    ],
+    "industry": "Financial Services",
+    "region": "Europe",
+    "country": "UK",
+    "aiReplacement": true,
+    "reasonGiven": "Barclays is cutting 5,000 jobs by the end of 2026, which the company said is a result of increased investment in AI to improve operational efficiency; in its Oct. 22 investor presentation Barclays cited efficiency gains from AI-enabled technology changes as an aim, though it did not quantify how many reductions AI directly drove.",
+    "description": "Barclays is cutting 5,000 jobs by the end of 2026, which the company said is a result of increased investment in AI to improve operational efficiency; in its Oct. 22 investor presentation Barclays cited efficiency gains from AI-enabled technology changes as an aim, though it did not quantify how many reductions AI directly drove.",
+    "sources": [
+      {
+        "url": "https://www.bnnbloomberg.ca/business/2026/10/23/barclays-is-latest-to-redirect-spending-toward-ai-as-it-trims-its-workforce/",
+        "title": "Barclays is latest to redirect spending toward AI as it trims its workforce",
+        "publisher": "BNN Bloomberg (The Associated Press)",
+        "date": "2026-10-23"
+      }
+    ],
+    "verificationStatus": "verified"
   }
 ]
