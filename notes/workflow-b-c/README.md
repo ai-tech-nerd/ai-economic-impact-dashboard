@@ -86,7 +86,15 @@ The full dry run would have staged 31 rows in one week. Owner ruling: stage high
 - Keep-alive: whether an API enable resets GitHub's 60-day timer.
 - Verified live 2026-12-08 by run 48151884489: the Sonnet description call, Playwright on the Actions runner, Sheets read + stamp, deploy dispatch from the workflow token.
 
+## AI Advances is not caught up for November and December (owner, 2026-12-08)
+- Staging (24 rows): model releases stop at 2026-10-20. November and December have 11 rows, none a model release, all from the old single sweep (at most 10 searches). The new batch code has only dry-run 2026-12-01 to 12-08.
+- Dashboard: ai-milestones.json ends 2026-10-02 (421 entries); no staged AI Advances row is Approved or published yet.
+- Catch-up needed: 2026-10-27 to 2026-12-07, live. Planned offline with `plan_units`: 62 batches in 6 weekly slices, too many for one run (45 minutes, $10). Split into three runs: 10-27 to 11-09 (26 batches), 11-10 to 11-23 (18), 11-24 to 12-07 (18). Monday's scheduled run covers 12-08 onward.
+- Cost: about $18 in total at about $0.30 per batch (estimate from run 48145383533; each digest has the run's own figure).
+- Not run yet: waiting for owner approval.
+
 ## Next Steps
+0. AI Advances catch-up for November and December (section above), then owner review of the staged rows so they can be published.
 1. Monday 2026-12-14: first scheduled runs on the new code (Research 11:00 UTC, AI Advances 12:00 UTC). Read both digests: coverage line, any INCOMPLETE marker, cost line.
 2. Owner decides whether to turn on Workflow B's daily schedule (uncomment `schedule` in publish.yml). Once on, every Approved row is processed with no further check (published, or stamped Needs Edit / Needs Manual Capture). Approved and unpublished now: Vodafone Germany (passes the row checks in code: "about 2,300" reads as 2,300; would publish if the Invezz page captures) and American Express (Mode is blank, so it would be stamped Needs Edit). Neither outcome has been run.
 3. After Monday's AI Advances digest: check how many rows were rated low and whether the left-out list looks right.
