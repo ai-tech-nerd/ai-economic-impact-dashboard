@@ -424,3 +424,43 @@ class TestAdvances:
         assert len(rows) == 1
         assert rows[0][5] == ""        # category must be from the list
         assert rows[0][6] == "medium"  # significance falls back to medium
+
+
+# ============================================================
+# 2026-12-08 fixes: gate-failure reasons, append mode, output budget
+# ============================================================
+
+class TestGateFailureReasons:
+    def test_dropped_candidates_keep_company_and_reason(self):
+        stats = empty_stats()
+        _process("losses", [make_candidate(company_specific=False)],
+                 set(), stats)
+        assert stats["gate_failed"] == 1
+        failure = stats["gate_failures"][0]
+        assert failure["company"] == "Acme Corp"
+        assert "named company" in failure["reason"]
+
+    def test_advances_drops_recorded_too(self):
+        stats = empty_stats()
+        _process("advances", [make_advance(type="rumor")], set(), stats)
+        assert stats["gate_failures"][0]["reason"]
+
+    def test_digest_lists_failures(self):
+        stats = {"losses": empty_stats()}
+        _process("losses", [make_candidate(company_specific=False)],
+                 set(), stats["losses"])
+        _subject, body = build_digest(stats, "2026-12-08")
+        assert "Failed the gate: " in body
+        assert "Acme Corp" in body
+
+
+def test_append_writes_into_existing_formatted_rows():
+    source = open(os.path.join(os.path.dirname(__file__), "..",
+                               "research.py"), encoding="utf-8").read()
+    assert 'insertDataOption="OVERWRITE"' in source
+    assert 'insertDataOption="INSERT_ROWS"' not in source
+
+
+def test_advances_gets_larger_output_budget():
+    import research
+    assert research.ADVANCES_MAX_OUTPUT_TOKENS > research.MAX_OUTPUT_TOKENS

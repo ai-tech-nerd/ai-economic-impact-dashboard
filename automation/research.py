@@ -74,6 +74,10 @@ WEB_SEARCH_TOOL_TYPE = os.environ.get("WEB_SEARCH_TOOL_TYPE",
 # tokens total; every run logs actual usage per category.
 WEB_SEARCH_MAX_USES = int(os.environ.get("WEB_SEARCH_MAX_USES", "10"))
 MAX_OUTPUT_TOKENS = int(os.environ.get("MAX_OUTPUT_TOKENS", "10000"))
+# AI Advances lists many items per sweep; at 10,000 the 2026-12-08 weekly
+# dry run stopped at max_tokens mid-list and returned nothing.
+ADVANCES_MAX_OUTPUT_TOKENS = int(os.environ.get(
+    "ADVANCES_MAX_OUTPUT_TOKENS", "24000"))
 
 # Staging tabs by gid (brief §5) inside SHEET_STAGING_ID. The AI Advances
 # tab is created by sheet_prep.py and referenced by title.
@@ -599,6 +603,10 @@ def build_digest(per_category_stats, run_date, staging_link=None):
                 f"{candidate.get('date', '?')} · "
                 f"{candidate.get('company', '?')} · "
                 f"{candidate.get('source_url', '')}")
+        for item in stats.get("gate_failures", []):
+            lines.append(
+                f"  x Failed the gate: {item['date']} · {item['company']} "
+                f"· {item['reason']} · {item['source_url']}")
         for item in stats.get("manual_capture", []):
             lines.append(f"  ! Needs Manual Capture: {item}")
     if staging_link:
@@ -771,7 +779,8 @@ the block."""
     print(f"  [{category}] starting research sweep...", flush=True)
     with client.messages.stream(
         model=ANTHROPIC_MODEL,
-        max_tokens=MAX_OUTPUT_TOKENS,
+        max_tokens=(ADVANCES_MAX_OUTPUT_TOKENS if category == "advances"
+                    else MAX_OUTPUT_TOKENS),
         tools=[{"type": WEB_SEARCH_TOOL_TYPE, "name": "web_search",
                 "max_uses": WEB_SEARCH_MAX_USES}],
         messages=[{"role": "user", "content": prompt}],
@@ -951,7 +960,10 @@ def append_rows(service, spreadsheet_id, title, rows):
             spreadsheetId=spreadsheet_id,
             range=f"{a1_tab(title)}!A1",
             valueInputOption="USER_ENTERED",
-            insertDataOption="INSERT_ROWS",
+            # OVERWRITE writes into the empty rows below the table, which
+            # carry sheet_prep's formats; INSERT_ROWS adds fresh unformatted
+            # rows, so dates showed as serial numbers (2026-12-08).
+            insertDataOption="OVERWRITE",
             body={"values": rows}).execute()
     retry_transport(service, call)
 
@@ -1007,7 +1019,7 @@ def process_category(category, candidates, existing_keys, stats):
     for candidate in candidates:
         gate = apply_gate(candidate, category)
         if gate.action == "drop":
-            stats["gate_failed"] += 1
+            record_gate_failure(stats, candidate, gate)
             continue
         # A row with no jobs number can't be reviewed: hold it out of
         # staging and name it in the digest instead.
@@ -1026,13 +1038,25 @@ def process_category(category, candidates, existing_keys, stats):
     return rows
 
 
+def record_gate_failure(stats, candidate, gate):
+    """Count a dropped candidate and keep who/why for the log and digest."""
+    stats["gate_failed"] += 1
+    item = {"date": candidate.get("date", "?"),
+            "company": candidate.get("company", "?"),
+            "reason": gate.reason,
+            "source_url": candidate.get("source_url", "")}
+    stats.setdefault("gate_failures", []).append(item)
+    print(f"    gate drop: {item['date']} · {item['company']} · "
+          f"{item['reason']}", flush=True)
+
+
 def process_advances(candidates, existing_keys, stats):
     """Workflow C: milestone gate + milestone dedup; rows to append."""
     rows = []
     for candidate in candidates:
         gate = apply_advances_gate(candidate)
         if gate.action == "drop":
-            stats["gate_failed"] += 1
+            record_gate_failure(stats, candidate, gate)
             continue
         key = advances_key(candidate.get("company"), candidate.get("date"),
                            candidate.get("name"))
@@ -1151,6 +1175,7 @@ def main():
                 "skipped_duplicates": stats["skipped"],
                 "gate_failed": stats["gate_failed"],
                 "held_no_number": stats.get("held_no_number", []),
+                "gate_failures": stats.get("gate_failures", []),
             }
         elif rows:
             append_title = None
