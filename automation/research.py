@@ -1155,6 +1155,13 @@ def build_digest(per_category_stats, run_date, staging_link=None,
                 f"{candidate.get('date', '?')} · "
                 f"{candidate.get('company', '?')} · "
                 f"{candidate.get('source_url', '')}")
+        for candidate in stats.get("low_significance", []):
+            lines.append(
+                "  ~ Left out, low significance: "
+                f"{candidate.get('date', '?')} · "
+                f"{candidate.get('company', '?')} · "
+                f"{candidate.get('name', '')} · "
+                f"{candidate.get('source_url', '')}")
         for item in stats.get("gate_failures", []):
             lines.append(
                 f"  x Failed the gate: {item['date']} · {item['company']} "
@@ -1306,8 +1313,16 @@ you are the milestone happened as described on that date):
   "name": short name of the milestone (e.g. "GPT-6 Sol released")
   "description": 1-2 sentence factual description; quote official
                  figures exactly, label company claims as claims
-  "significance": exactly "high" (major lab release, landmark law,
-                  multi-billion deal), "medium" or "low"
+  "significance": exactly one of:
+      "high"   - a major lab's flagship model release, a landmark law or
+                 ruling taking effect, a deal or funding round of $1
+                 billion or more, a major acquisition
+      "medium" - a notable new model, product, law, deal or partnership
+                 that a reader following AI would expect on a timeline
+      "low"    - everything else: routine or incremental updates, a
+                 regional rollout of an existing product, statements,
+                 speeches, calls for regulation, testimony, reports,
+                 requests, rumours, follow-up coverage of an earlier event
   "public_release": true if a model/product is available to the public
                     now (not a preview, waitlist or paper only)
 """,
@@ -1782,6 +1797,12 @@ def process_advances(candidates, existing_keys, stats):
         if gate.action == "drop":
             record_gate_failure(stats, candidate, gate)
             continue
+        # Owner ruling 2026-12-08: only high and medium significance
+        # stage (a week's dry run produced 31 rows). Low ones are listed
+        # in the digest, not staged. A missing rating still stages.
+        if str(candidate.get("significance", "")).strip().lower() == "low":
+            stats.setdefault("low_significance", []).append(candidate)
+            continue
         key = advances_key(candidate.get("company"), candidate.get("date"),
                            candidate.get("name"))
         if is_duplicate_advance(key, existing_keys):
@@ -1936,6 +1957,7 @@ def main():
                 "gate_failed": stats["gate_failed"],
                 "held_no_number": stats.get("held_no_number", []),
                 "gate_failures": stats.get("gate_failures", []),
+                "low_significance": stats.get("low_significance", []),
                 "coverage": stats["coverage"],
             }
         elif rows:

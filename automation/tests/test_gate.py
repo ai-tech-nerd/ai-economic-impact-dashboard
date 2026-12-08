@@ -532,3 +532,32 @@ def test_advances_digest_named_separately():
     subject, _ = research.build_digest({"losses": empty_stats()},
                                        "2026-12-08")
     assert subject.startswith("AI Shift staging")
+
+
+# ============================================================
+# Owner ruling 2026-12-08: AI Advances stages high + medium only
+# ============================================================
+
+def test_low_significance_advances_are_listed_not_staged():
+    import research
+    stats = empty_stats()
+    rows = research.process_category(
+        "advances",
+        [make_advance(significance="low", name="Minor regional rollout"),
+         make_advance(significance="medium", name="Notable new model",
+                      company="Mistral AI"),
+         make_advance(significance="", name="Unrated milestone",
+                      company="xAI")],
+        set(), stats)
+    assert len(rows) == 2
+    assert [c["name"] for c in stats["low_significance"]] == [
+        "Minor regional rollout"]
+    _, body = research.build_digest({"advances": stats}, "2026-12-08")
+    assert "Left out, low significance" in body
+    assert "Minor regional rollout" in body
+
+
+def test_significance_prompt_defines_low():
+    import research
+    text = research.CATEGORY_EXTRA_FIELDS["advances"]
+    assert '"low"' in text and "calls for regulation" in text

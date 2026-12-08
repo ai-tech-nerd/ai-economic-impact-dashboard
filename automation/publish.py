@@ -31,7 +31,7 @@ Environment (never hardcode):
   PUBLISH_MODEL (default claude-sonnet-5)
 
 Usage:
-  python3 automation/publish.py build [--dry-run] [--limit N]
+  python3 automation/publish.py build [--dry-run] [--limit N] [--only TEXT]
   python3 automation/publish.py finalize
 """
 
@@ -915,8 +915,14 @@ def already_in_json(entries, parsed, row):
     return False
 
 
-def build(dry_run=False, limit=None):
-    """Phase 1: write files for every publishable Approved row."""
+def build(dry_run=False, limit=None, only=None):
+    """
+    Phase 1: write files for every publishable Approved row.
+
+    `only` limits the run to rows whose Company contains that text
+    (case-insensitive); every other row is left completely untouched,
+    with no stamp. Used for the one-row live test.
+    """
     staging_id = os.environ.get("SHEET_STAGING_ID")
     if not staging_id:
         sys.exit("ERROR: SHEET_STAGING_ID is not set.")
@@ -954,6 +960,8 @@ def build(dry_run=False, limit=None):
             if row.get("Approval", "").lower() != "approved":
                 continue
             if is_published(row.get("Archive Status")):
+                continue
+            if only and only.lower() not in row.get("Company", "").lower():
                 continue
             if limit is not None and published_count >= limit:
                 break
@@ -1258,9 +1266,12 @@ def main():
                              "the workflow will not commit or stamp")
     parser.add_argument("--limit", type=int, default=None,
                         help="build at most N new rows (test runs)")
+    parser.add_argument("--only", default=None,
+                        help="build only rows whose Company contains this "
+                             "text; other rows are not touched or stamped")
     args = parser.parse_args()
     if args.phase == "build":
-        build(dry_run=args.dry_run, limit=args.limit)
+        build(dry_run=args.dry_run, limit=args.limit, only=args.only)
     else:
         finalize()
 

@@ -21,6 +21,10 @@ on:
         description: "Publish at most N rows (blank = all)"
         required: false
         default: ""
+      only:
+        description: "Only rows whose Company contains this text (blank = all)"
+        required: false
+        default: ""
   # Daily, 07:00 America/Chicago (= 13:00 UTC during CDT). Enable only
   # after the one-row live test passes.
   # schedule:
@@ -47,6 +51,7 @@ jobs:
       # Scheduled runs have no inputs: they are live with no limit.
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
       LIMIT: ${{ inputs.limit }}
+      ONLY: ${{ inputs.only }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -74,7 +79,11 @@ jobs:
           ARGS=""
           if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           if [ -n "$LIMIT" ]; then ARGS="$ARGS --limit $LIMIT"; fi
-          python3 automation/publish.py build $ARGS
+          if [ -n "$ONLY" ]; then
+            python3 automation/publish.py build $ARGS --only "$ONLY"
+          else
+            python3 automation/publish.py build $ARGS
+          fi
 
       - name: Validate job categories
         run: node scripts/validate-job-categories.mjs
