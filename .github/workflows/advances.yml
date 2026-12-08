@@ -25,12 +25,23 @@ on:
         description: "Catch-up end date YYYY-MM-DD"
         required: false
         default: ""
-  # Weekly, Mondays 06:00 America/Chicago (= 11:00 UTC during CDT):
+      max_units:
+        description: "Run at most N search batches (blank = all; 1 = cheap probe)"
+        required: false
+        default: ""
+  # Weekly, Mondays 12:00 UTC, an hour after Research to Staging so the
+  # two normally do not queue behind each other:
   schedule:
-    - cron: "30 11 * * 1"
+    - cron: "0 12 * * 1"
 
 permissions:
   contents: read
+
+# Research and AI Advances share one queue so their API calls never
+# overlap (2026-12-08). A run that starts while another is going waits.
+concurrency:
+  group: research-pipeline
+  cancel-in-progress: false
 
 jobs:
   advances:
@@ -69,6 +80,9 @@ jobs:
           if [ -n "${{ github.event.inputs.date_from }}" ]; then
             ARGS="$ARGS --from ${{ github.event.inputs.date_from }} --to ${{ github.event.inputs.date_to }}"
           fi
+          if [ -n "${{ github.event.inputs.max_units }}" ]; then
+            ARGS="$ARGS --max-units ${{ github.event.inputs.max_units }}"
+          fi
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             ARGS="--dry-run $ARGS"
           fi
@@ -79,5 +93,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: advances-dry-run-candidates
-          path: automation/out/dry-run-candidates.json
+          path: |
+            automation/out/dry-run-candidates.json
+            automation/out/raw-responses.json
           if-no-files-found: ignore

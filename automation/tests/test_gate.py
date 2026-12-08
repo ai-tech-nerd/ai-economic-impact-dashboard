@@ -516,8 +516,12 @@ def test_expand_queries_covers_each_month_searched():
 
 def test_model_release_queries_are_dated():
     import research
-    for query in research.load_queries()["advances_models"]:
-        assert "{month}" in query and "{Y}" in query
+    groups = research.query_groups(research.load_queries()["advances_models"])
+    assert any(domains for _queries, domains in groups)
+    for queries, _domains in groups:
+        for query in queries:
+            assert "{month}" in query and "{Y}" in query
+            assert "site:" not in query  # the tool's domain filter does this
 
 
 def test_advances_digest_named_separately():

@@ -14,6 +14,10 @@
 # catch-up runs) enforced by the research prompt, so undated queries
 # still only surface recent events.
 #
+# research.py runs these in small batches (3 queries per API call by
+# default), so every query here is actually searched each run. More
+# queries = more batches = more time and cost; the digest reports both.
+#
 # Edit freely - no code changes needed. research.py loads this file
 # and logs which query surfaced each candidate so dead phrases can
 # be pruned over time.
@@ -111,16 +115,23 @@ advances:
   - 'DeepSeek announcement {month} {Y}'
   - 'Nvidia AI announcement {month} {Y}'
 
-# AI model releases: own sweep with its own search budget (2026-12-08).
-# Dated and aimed at each lab's own announcements: undated terms return
+# AI model releases: own sweep (2026-12-08). Dated: undated terms return
 # the newest news first (the Oct 3-26 catch-up found nothing that way).
+#
+# A mapping with `domains` is a group whose searches the search tool
+# limits to those sites (subdomains included), so results come from the
+# labs' own pages. Plain strings search the whole web.
 advances_models:
-  - 'site:openai.com new model {month} {Y}'
-  - 'site:anthropic.com Claude new model {month} {Y}'
-  - 'site:blog.google Gemini new model {month} {Y}'
-  - 'site:ai.meta.com new model {month} {Y}'
-  - 'site:x.ai Grok release {month} {Y}'
-  - 'site:mistral.ai new model {month} {Y}'
+  - domains: [openai.com, anthropic.com, blog.google, deepmind.google]
+    queries:
+      - 'OpenAI new model release {month} {Y}'
+      - 'Anthropic Claude new model {month} {Y}'
+      - 'Google Gemini new model {month} {Y}'
+  - domains: [ai.meta.com, about.fb.com, x.ai, mistral.ai]
+    queries:
+      - 'Meta AI new model release {month} {Y}'
+      - 'xAI Grok release {month} {Y}'
+      - 'Mistral new model release {month} {Y}'
   - 'DeepSeek model release {month} {Y}'
   - 'Qwen model release {month} {Y}'
   - 'Microsoft AI new model {month} {Y}'
