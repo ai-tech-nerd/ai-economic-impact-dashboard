@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-08 — First Workflow B publish; AI Advances filter (owner-approved)
+
+### Changed
+- AI Advances stages high and medium significance rows only. Low rows are left out of staging and listed in the digest. The research prompt now defines the three levels (under the old wording the model rated 0 of 31 dry-run rows low).
+- Workflow B: `only` input / `publish.py --only TEXT` publishes only rows whose Company contains the text; other rows are skipped untouched.
+- `automation/out/` (dry-run output) is git-ignored.
+
+### Data
+- Barclays (evt-102, 2026-10-22, 5,000 jobs, UK, Financial Services) published by Workflow B: first live publish. Events total 333,166 across 99 events; meta.json 2026-12-08.
+
+### Verified (2026-12-08)
+- 138 offline tests pass.
+- Workflow B dry run 48151411862, then live run 48151884489: bot commit 78db142, deploy dispatched and succeeded (48152188021), staging row stamped "Published 2026-12-08" with archive link, live site shows the entry, archive page and screenshot.
+- UNTESTED live: a real tracker append (Barclays was already in the tracker, so the run skipped it); the other Workflow B status notes and tabs; whether the new significance definitions change the model's ratings.
+
 ## [Unreleased] - 2026-12-08 — Research redesign: small search batches (owner-approved)
 
 ### Why

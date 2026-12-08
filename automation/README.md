@@ -20,7 +20,7 @@ tracker spreadsheet IDs are referenced exclusively through the
 | `publish.py` | Workflow B: `build` (approved rows → JSON, archive page, manifest, meta) then `finalize` (tracker append, staging stamps) |
 | `staging_schema.py` | Headline columns per tab (Category, Mode, Creation Type, Future Estimate) shared by research, sheet prep and publish |
 | `manual-captures/` | Owner uploads `<dir_name>.png` here when a source blocks capture |
-| `../.github/workflows/publish.yml` | Workflow B runner (manual; daily cron commented out until the one-row live test) |
+| `../.github/workflows/publish.yml` | Workflow B runner (manual; daily cron commented out; first live run 2026-12-08) |
 | `../.github/workflows/keepalive.yml` | Monthly re-enable of scheduled workflows (UNTESTED against the 60-day rule) |
 | `requirements.txt` | Pinned Python deps |
 | `tests/test_gate.py` | Offline unit tests for the gate, dedup, and structuring logic |
@@ -249,5 +249,13 @@ Status notes it writes back to Archive Status:
 Run order: Actions → **Staging to Dashboard** → dry run (default) → download
 `publish-output` artifact → re-run with dry run off. Requires the same
 secrets as Workflow A. Deploy is dispatched automatically after the commit.
+
+Inputs: `dry_run`, `limit` (publish at most N rows) and `only` (publish only
+rows whose Company contains this text, e.g. `Barclays`; other rows are left
+untouched). Use `only` to publish one chosen row: `limit 1` takes the first
+Approved row in sheet order.
+
+AI Advances rows the research run rates low significance never reach
+staging; the digest lists them under "Left out, low significance".
 Full design and verification status: `notes/workflow-b-c/README.md`.
 

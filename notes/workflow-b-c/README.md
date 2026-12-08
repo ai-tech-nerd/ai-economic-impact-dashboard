@@ -1,11 +1,11 @@
 # Workflow B (publish) + Workflow C (AI Advances research)
 
-**Started:** 2026-12-08 · **Status:** Research (A + C) redesigned and dry-run live 2026-12-08. Workflow B built, not yet run live.
+**Started:** 2026-12-08 · **Status:** Research (A + C) redesigned and dry-run live 2026-12-08. Workflow B run live once 2026-12-08 (Barclays, evt-102); daily schedule still off.
 
 ## Quick Links
 - Code: `automation/publish.py`, `automation/staging_schema.py`, `automation/research.py` (advances + gate changes), `automation/sheet_prep.py`
 - Workflows: `.github/workflows/publish.yml` (manual only), `.github/workflows/keepalive.yml` (monthly)
-- Tests: `automation/tests/` (`test_units.py`, `test_gate.py`, `test_publish.py`, `test_schema.py`, `test_retry.py`; 136 pass)
+- Tests: `automation/tests/` (`test_units.py`, `test_gate.py`, `test_publish.py`, `test_schema.py`, `test_retry.py`; 138 pass)
 - CHANGELOG: 2026-12-08 "Workflow B + C"
 - Earlier build notes: `notes/automation-build/README.md`
 
@@ -58,7 +58,20 @@ Already-in-JSON rows (same date + URL) are stamped only. `finalize` appends trac
 
 **Not tested live.** Failed search, API-error retry, pause_turn resume, the time/spend/failure limits (offline tests only); live run with Sheets writes; multi-week catch-up (a 4-week advances catch-up is ~36 batches and will hit the 45-minute limit: rerun the weeks the digest names).
 
-**Still open.** AI Advances volume: 31 rows in one week is a lot to review and includes minor items (each batch judges "notable" on its own); owner to decide on a filter. Qwen4 staged twice under "Alibaba (Qwen)" and "Alibaba (Qwen Team)": the milestone duplicate check compares company names exactly. The job reply limit was raised to 16,000 after the full job run. Sheets append retry is not idempotent (a transport error after a successful write could duplicate rows; none seen: AI Advances has 24 rows as expected). Recall varies run to run with search results.
+**Still open.** Qwen4 staged twice under "Alibaba (Qwen)" and "Alibaba (Qwen Team)": the milestone duplicate check compares company names exactly. The job reply limit was raised to 16,000 after the full job run. Sheets append retry is not idempotent (a transport error after a successful write could duplicate rows; none seen: AI Advances has 24 rows as expected). Recall varies run to run with search results.
+
+## AI Advances: high + medium only (2026-12-08, owner-approved)
+The full dry run would have staged 31 rows in one week. Owner ruling: stage high and medium significance only. `process_advances` leaves "low" rows out of staging and lists them in the digest ("Left out, low significance").
+- Finding: under the old wording the model rated 0 of those 31 rows low (15 high, 16 medium), so the filter alone would have removed nothing. The prompt now defines the three levels; "low" covers routine updates, regional rollouts, statements, speeches, calls for regulation, testimony, reports, requests, rumours and follow-up coverage.
+- UNTESTED live: whether the new definitions change the ratings. Offline tests cover the filter and the prompt text only. A full advances dry run costs about $2.66 (estimate); Monday 2026-12-14 is the first real run.
+
+## Workflow B first live run (2026-12-08, owner chose Barclays)
+- New `only` input (`publish.py --only TEXT`): rows whose Company does not contain the text are skipped untouched (no stamp). Needed because `limit 1` alone would have published American Express.
+- Dry run 48151411862 (`only` = Barclays): one row, evt-102; artifact reviewed.
+- Live run 48151884489: bot commit 78db142; deploy dispatched from the workflow token and succeeded (48152188021); staging row stamped "Published 2026-12-08" with the archive link (read back from the sheet).
+- Live site checked by curl: 99 events, evt-102 Barclays 2026-10-22, 5,000 jobs; events total 333,166; meta.json 2026-12-08; archive page and screenshot return 200; HoneyBook page links to Barclays.
+- Tracker: finalize logged "Barclays already present, not appended". The skip path is verified; a real tracker append is still UNTESTED live.
+- The screenshot is the top of the page only (headline, byline, a black video box).
 
 ## Known Constraints (Verified)
 - Planned tab column order differs (Approval, Archive Link, Archive Status): all code maps by header name.
@@ -67,16 +80,16 @@ Already-in-JSON rows (same date + URL) are stamped only. `finalize` appends trac
 - `validate-job-categories.mjs` runs without `npm ci`.
 
 ## UNTESTED - requires live verification
-- Real Sonnet description call (stubbed in harness), Playwright on the Actions runner, Sheets reads/writes, tracker append.
-- `gh workflow run deploy.yml` from the workflow token (warns, does not block finalize, if it fails).
+- Tracker append of a new row (the one live run hit the "already present" skip).
+- Workflow B status notes on a real run: "Needs Edit", "Needs Manual Capture", "Retry next run" (harness only); planned, created, never and AI Advances rows (only a losses row has been published live).
 - Keep-alive: whether an API enable resets GitHub's 60-day timer.
+- Verified live 2026-12-08 by run 48151884489: the Sonnet description call, Playwright on the Actions runner, Sheets read + stamp, deploy dispatch from the workflow token.
 
 ## Next Steps
 1. Monday 2026-12-14: first scheduled runs on the new code (Research 11:00 UTC, AI Advances 12:00 UTC). Read both digests: coverage line, any INCOMPLETE marker, cost line.
-2. Owner picks ONE approved row for the Workflow B live test (Barclays recommended; all four rows now have Category + Mode, so `limit 1` alone would publish American Express).
-3. Dispatch Staging to Dashboard dry run, review artifact; then live with limit 1; verify deploy, tracker row, stamp.
-4. Uncomment the daily schedule in publish.yml.
-5. Optional: make the Sheets append retry read back before re-sending; trim queries.yml if weekly cost (~$8–9) should come down.
+2. Owner decides whether to turn on Workflow B's daily schedule (uncomment `schedule` in publish.yml). Once on, every Approved row publishes without a further check: American Express and Vodafone Germany are Approved and unpublished now.
+3. After Monday's AI Advances digest: check how many rows were rated low and whether the left-out list looks right.
+4. Optional: make the Sheets append retry read back before re-sending; trim queries.yml if weekly cost (~$8–9) should come down.
 
 ## Lessons Learned
 - A run must tell "search failed" from "nothing found" in code; the model's wording is not a signal.
@@ -85,4 +98,4 @@ Already-in-JSON rows (same date + URL) are stamped only. `finalize` appends trac
 - Render placeholders for anything a later pass replaces by regex.
 
 ## Test Files
-None in tests/ (harness lived in the session scratchpad). Unit tests in `automation/tests/`; real-response fixture `automation/tests/fixtures/probe-losses-unit.json`.
+None in tests/ (harness lived in the session scratchpad). `automation/out/` is now git-ignored (dry-run output only). Unit tests in `automation/tests/`; real-response fixture `automation/tests/fixtures/probe-losses-unit.json`.

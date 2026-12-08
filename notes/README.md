@@ -4,7 +4,7 @@ Task-by-task documentation. Check here before starting work — past attempts an
 
 | Task | Folder | Status |
 |------|--------|--------|
-| Workflow B (publish) + C (AI Advances research), staging rules, keep-alive | [workflow-b-c/](workflow-b-c/README.md) | Research redesigned into small search batches and dry-run live 2026-12-08; Workflow B not yet run live |
+| Workflow B (publish) + C (AI Advances research), staging rules, keep-alive | [workflow-b-c/](workflow-b-c/README.md) | Research redesigned into small search batches and dry-run live 2026-12-08; Workflow B run live once (Barclays, evt-102), daily schedule off; AI Advances stages high + medium only |
 | Google Alerts digest review + Oct adds (DNB, HoneyBook, BMW, FICO, Bird, SB 951) | [google-alerts-2026-10/](google-alerts-2026-10/README.md) | Done 2026-10-12 |
 | Share images, page metadata, static company pages | [share-images/](share-images/README.md) | Shipped 2026-10-03 |
 | Jobs Never Created category (+ counted in headline, tracker tab) | [jobs-never-created/](jobs-never-created/README.md) | Shipped 2026-10-03 |
