@@ -69,7 +69,7 @@ The full dry run would have staged 31 rows in one week. Owner ruling: stage high
 - New `only` input (`publish.py --only TEXT`): rows whose Company does not contain the text are skipped untouched (no stamp). Needed because `limit 1` alone would have published American Express.
 - Dry run 48151411862 (`only` = Barclays): one row, evt-102; artifact reviewed.
 - Live run 48151884489: bot commit 78db142; deploy dispatched from the workflow token and succeeded (48152188021); staging row stamped "Published 2026-12-08" with the archive link (read back from the sheet).
-- Live site checked by curl: 99 events, evt-102 Barclays 2026-10-22, 5,000 jobs; events total 333,166; meta.json 2026-12-08; archive page and screenshot return 200; HoneyBook page links to Barclays.
+- Live site checked by curl: 99 events, evt-102 Barclays 2026-10-22, 5,000 jobs; events total 333,166; meta.json 2026-12-08; archive page and screenshot return 200; HoneyBook page links to Barclays. Rendered headline on /widget/stats: 334,366 (layoffs 333,166 + jobs never created 1,200), up 5,000 from 329,366.
 - Tracker: finalize logged "Barclays already present, not appended". The skip path is verified; a real tracker append is still UNTESTED live.
 - The screenshot is the top of the page only (headline, byline, a black video box); 1280x720, the same size as the existing archive screenshots. The 5,000 figure is not in the image.
 - Bot commit data diff: +29 lines in job-displacement-events.json, +13 in the manifest, 1 line in meta.json; no reformatting.

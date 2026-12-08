@@ -10,7 +10,7 @@ All notable changes to this project will be documented in this file.
 - `automation/out/` (dry-run output) is git-ignored.
 
 ### Data
-- Barclays (evt-102, 2026-10-22, 5,000 jobs, UK, Financial Services) published by Workflow B: first live publish. Events total 333,166 across 99 events; meta.json 2026-12-08.
+- Barclays (evt-102, 2026-10-22, 5,000 jobs, UK, Financial Services) published by Workflow B: first live publish. Headline 334,366 (layoffs 333,166 across 99 events + 1,200 jobs never created); meta.json 2026-12-08.
 
 ### Verified (2026-12-08)
 - 138 offline tests pass.
