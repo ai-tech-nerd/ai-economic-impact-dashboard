@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-08 — Keep weekly research alive; staging review notes
+
+### Fixed
+- GitHub warned that "Research to Staging" would be disabled: scheduled workflows in a public repo are turned off after 60 days with no push (last push 2026-10-12, cutoff ~2026-12-11). This commit resets the clock. Weekly runs Oct 19 to Dec 8 all succeeded (Nov 16 cancelled).
+
+### Found (staging sheet, no code change)
+- AI Job Creation row 2: the date value is correct (serial 46325 = 2026-10-30); the cell only lacks the date display format.
+- AI Job Creation rows 2-4 (Microsoft, Google, Anthropic, one Semafor job-postings article): Number of Jobs blank because no headcount was given; attribution is journalist analysis. Recommended Rejected (same as the Micron ruling).
+- Row 5 (Goldman Sachs 319,000 data-center construction jobs since 2022, via Fortune) is marked Approved; it is an industry-wide third-party estimate and may overlap existing data-center pledges. Flagged for owner review; nothing publishes until Workflow B exists.
+- AI Advances tab is empty by design: the weekly run sweeps losses, planned, created, never; the advances sweep is Workflow C (T-204, not built).
+
 ## [Unreleased] - 2026-10-12 — Google Alerts digest review; DNB, HoneyBook, CA SB 951
 
 ### Added

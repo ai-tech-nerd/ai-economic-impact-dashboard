@@ -266,6 +266,9 @@ Every research pass also reviews Gmail "Google Alert – Daily Digest" emails si
 ### Percentage-only announcements (2026-10-12)
 When a company states only a percentage, record the count as an estimate from a company-stated or reported headcount and write the method into the entry and the sheet row (FICO, BMW, Bird).
 
+### Scheduled workflows die after 60 days without a push (2026-12-08)
+GitHub disables cron workflows in public repos after 60 days with no repository activity. If no data commit has landed in ~50 days, push one (or re-enable under Actions → Research to Staging). Workflow B, once built, keeps the repo active.
+
 ### Data Verification Standards
 Every displacement event must link to primary sources. Cross-reference with research to distinguish AI-driven displacement from other factors.
 
