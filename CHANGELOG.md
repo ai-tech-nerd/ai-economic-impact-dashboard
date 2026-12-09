@@ -11,10 +11,13 @@ All notable changes to this project will be documented in this file.
 - Milestone duplicate check: companies match when one name's words are all in the other, with or without the bracketed part; dates match in the same month or within 3 days; the name rule is unchanged. Used against staging, published milestones and within a run.
 - Digest and log name every skipped repeat and the row it matched ("Skipped as a repeat").
 
+- Name rule: two names must share a word besides the company's name. For a model release the names must be the same model once the company and filler words are removed, so two models of one family in a month ("Claude Sonnet 4.6", "Claude Opus 4.6") are separate milestones. Other types keep the half-the-words rule.
+
 ### Verified (2026-12-09)
-- 148 offline tests pass. Replay of the 111 staged rows flags 10 (9 known repeats plus the Tencent Hy4 Flash open-weights follow-up); no additional pairs among the 421 published milestones.
+- After the name-rule change: 155 offline tests pass; wrong pairs among the 421 published milestones 25 -> 2; replay of the 111 staged rows flags 9 (the Tencent open-weights follow-up stages again).
+- Before it: 148 offline tests pass. Replay of the 111 staged rows flags 10 (9 known repeats plus the Tencent Hy4 Flash open-weights follow-up); no additional pairs among the 421 published milestones.
 - UNTESTED live until the scheduled run of 2026-12-14. Not caught: Cohere (two wordings of one event), DeepSeek (dates 29 days apart).
-- Open, not changed: the name rule can treat two models of one family released in the same month as a repeat (25 such pairs among published milestones).
+- Trade-off: a model release reported twice under names that differ by a real word now stages twice (owner rejects one).
 
 ## [Unreleased] - 2026-12-08 — First Workflow B publish; AI Advances filter (owner-approved)
 

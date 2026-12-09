@@ -259,7 +259,8 @@ AI Advances rows the research run rates low significance never reach
 staging; the digest lists them under "Left out, low significance".
 A row that repeats one already staged or published (one company name's
 words all appear in the other, e.g. "Google" and "Google DeepMind"; same
-month or within 3 days; similar name) is not staged either; the digest lists it under "Skipped as a repeat" with the
+month or within 3 days; similar name, and for a model release the same
+model name) is not staged either; the digest lists it under "Skipped as a repeat" with the
 row it matched.
 Full design and verification status: `notes/workflow-b-c/README.md`.
 

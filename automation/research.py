@@ -893,15 +893,65 @@ def name_tokens(text):
 ADVANCES_NEAR_DAYS = 3
 
 
-def advances_key(company, date_text, name):
+# Words in a model's name that say it shipped, not which model it is.
+MODEL_NAME_FILLER = {
+    "release", "released", "releases", "launch", "launched", "launches",
+    "announce", "announced", "announces", "introduce", "introduced",
+    "introduces", "unveil", "unveiled", "unveils", "debut", "debuts",
+    "general", "availability", "available", "ga", "all", "user", "users",
+    "model", "models", "now",
+}
+MODEL_RELEASE = "model-release"
+
+
+def advances_key(company, date_text, name, kind=""):
     """
-    (normalized company, date, name tokens, name as written) for
-    milestone dedup. The last item is only for naming a match in the
-    digest; it is never compared.
+    (normalized company, date, name tokens, name as written, milestone
+    type) for milestone dedup. The name as written is only for naming a
+    match in the digest; it is never compared.
     """
     company_norm = normalize_company(str(company or "").replace("-", " "))
     return (company_norm, str(date_text or "").strip()[:10],
-            frozenset(name_tokens(name)), str(name or "").strip())
+            frozenset(name_tokens(name)), str(name or "").strip(),
+            str(kind or "").strip().lower())
+
+
+def singular(token):
+    """"weights" -> "weight"; version tokens and short words unchanged."""
+    if (len(token) > 3 and token.endswith("s") and not token.endswith("ss")
+            and not any(char.isdigit() for char in token)):
+        return token[:-1]
+    return token
+
+
+def model_name_core(tokens, company_words):
+    """What is left of a model name without the company and filler words."""
+    return {singular(token) for token in tokens
+            if token not in company_words
+            and token not in MODEL_NAME_FILLER
+            and singular(token) not in MODEL_NAME_FILLER}
+
+
+def names_repeat(tokens, other_tokens, company_words, is_model):
+    """
+    True when two milestone names describe the same milestone.
+
+    The names must share a word besides the company's own name. A model
+    release must then name exactly the same model once the company and
+    filler words are removed, so "Claude Sonnet 4.6" and "Claude Opus
+    4.6", or "GPT-5.2" and "GPT-5.2-Codex", stay two milestones. Any
+    other milestone repeats when the names share at least half of the
+    shorter name's words (catches "GPT-6 Sol" vs "OpenAI releases GPT-6
+    Sol" when no type is known, and reworded news of one event).
+    """
+    overlap = tokens & other_tokens
+    if not overlap - company_words:
+        return False
+    if is_model:
+        one = model_name_core(tokens, company_words)
+        return bool(one) and one == model_name_core(other_tokens,
+                                                    company_words)
+    return len(overlap) >= max(1, min(len(tokens), len(other_tokens)) / 2)
 
 
 def company_core(name):
@@ -944,9 +994,8 @@ def find_duplicate_advance(key, existing_keys):
     """
     The existing key this one repeats, or None. A repeat is the same
     company (see same_milestone_company), dates near each other, and
-    names that overlap by at least half of the smaller name's tokens
-    (catches "GPT-6 Sol" vs "OpenAI releases GPT-6 Sol"). Different
-    milestones from one company in a month stay distinct.
+    names that describe the same milestone (see names_repeat). When
+    either side is a model release the stricter model rule applies.
     """
     company, date_text, tokens = key[:3]
     if not company or not tokens:
@@ -959,8 +1008,10 @@ def find_duplicate_advance(key, existing_keys):
             continue
         if not same_milestone_company(company, other_company):
             continue
-        overlap = len(tokens & other_tokens)
-        if overlap >= max(1, min(len(tokens), len(other_tokens)) / 2):
+        company_words = (set(company_tokens(company_core(company)))
+                         | set(company_tokens(company_core(other_company))))
+        is_model = MODEL_RELEASE in (key[4:5] + other[4:5])
+        if names_repeat(tokens, other_tokens, company_words, is_model):
             return other
     return None
 
@@ -980,11 +1031,13 @@ def advances_keys_from_rows(rows):
                          header.index("name"))
     except ValueError:
         return set()
+    t_i = header.index("type") if "type" in header else None
     keys = set()
     for row in rows[1:]:
-        cell = lambda i: row[i] if i < len(row) else ""
+        cell = lambda i: row[i] if i is not None and i < len(row) else ""
         if cell(c_i):
-            keys.add(advances_key(cell(c_i), cell(d_i), cell(n_i)))
+            keys.add(advances_key(cell(c_i), cell(d_i), cell(n_i),
+                                  cell(t_i)))
     return keys
 
 
@@ -996,8 +1049,15 @@ def advances_keys_from_local_json():
     with open(path, encoding="utf-8") as handle:
         entries = json.load(handle)
     return {advances_key(e.get("company"), e.get("date"),
-                         e.get("name") or e.get("title"))
+                         e.get("name") or e.get("title"),
+                         milestone_kind(e))
             for e in entries if isinstance(e, dict)}
+
+
+def milestone_kind(entry):
+    """An entry's type; a model release if any of its types is one."""
+    kinds = [entry.get("type")] + list(entry.get("types") or [])
+    return MODEL_RELEASE if MODEL_RELEASE in kinds else entry.get("type")
 
 
 # ============================================================
@@ -1869,7 +1929,7 @@ def process_advances(candidates, existing_keys, stats):
             stats.setdefault("low_significance", []).append(candidate)
             continue
         key = advances_key(candidate.get("company"), candidate.get("date"),
-                           candidate.get("name"))
+                           candidate.get("name"), candidate.get("type"))
         match = find_duplicate_advance(key, existing_keys)
         if match is not None:
             # Name the row it repeats so a wrong match can be spotted.

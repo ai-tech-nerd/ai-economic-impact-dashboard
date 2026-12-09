@@ -113,9 +113,24 @@ The full dry run would have staged 31 rows in one week. Owner ruling: stage high
 - Not caught, by design: Cohere's two rows (same company and day, different wording: no shared words) and DeepSeek's $15B round (dates 29 days apart). Follow-ups weeks apart (Genie 4, Muse Glimmer, AMD/World Labs) still stage.
 - Window choice: 7 days also merged two distinct pairs in the same rows (Anthropic S-1 filing vs Japan filing; OpenAI funding-target cut vs $11B tranche), so 3. The window was tuned on the same 111 rows it is tested on.
 - Check against the 421 published milestones (owner-approved as distinct): the new rule pairs no more of them than the old rule did (0 added).
-- Found while checking, NOT fixed (existing behaviour, needs an owner decision): the name rule itself pairs 25 published milestones that are different events from one company in one month, e.g. "Claude Sonnet 4.6 Released" vs "Claude Opus 4.6 Released", "GPT-5.2-Codex Released" vs "GPT-5.2 Released", "OpenAI Releases GPT-6.1 Sol" vs "OpenAI Releases GPT-6 Sol and GPT-6 Luna". So a second model in a family released the same month can be skipped as a repeat. The catch-up runs skipped 23 candidates as duplicates (10 + 11 + 2); the logs did not name them, so how many were wrong skips is unknown. From now on the digest names each one.
-- The looser company match widens that weakness: "Google" and "Google DeepMind" now count as one company, so a new Gemini 4 model in December could be skipped as a repeat of the staged "Gemini 4 Live" row. A skipped row is not staged; the digest line is the only trace.
+- Found while checking (fixed later the same day, see "AI Advances name rule" below): the name rule itself pairs 25 published milestones that are different events from one company in one month, e.g. "Claude Sonnet 4.6 Released" vs "Claude Opus 4.6 Released", "GPT-5.2-Codex Released" vs "GPT-5.2 Released", "OpenAI Releases GPT-6.1 Sol" vs "OpenAI Releases GPT-6 Sol and GPT-6 Luna". So a second model in a family released the same month can be skipped as a repeat. The catch-up runs skipped 23 candidates as duplicates (10 + 11 + 2); the logs did not name them, so how many were wrong skips is unknown. From now on the digest names each one.
+- The looser company match widens that weakness: "Google" and "Google DeepMind" now count as one company, so a new Gemini 4 model in December could have been skipped as a repeat of the staged "Gemini 4 Live" row (no longer true: superseded by the model rule in "AI Advances name rule" below). A skipped row is not staged; the digest line is the only trace.
 - 148 offline tests pass (10 new; 6 of the 10 fail on the old code). No workflow runs the tests. UNTESTED live: first real use is Monday 2026-12-14.
+
+## AI Advances name rule: sibling models are separate milestones (2026-12-09, owner-approved)
+- Problem: the name rule (share half of the shorter name's words) paired 25 published milestones that are different events, mostly two models of one family in one month.
+- Now (`names_repeat` in research.py):
+  - The names must share a word besides the company's own name ("Mistral Timestral" / "Mistral Voxtral" no longer match on "Mistral").
+  - When either side is a model release (Type column, `type` / `types` in ai-milestones.json), the two names must be the same once the company and filler words (released, launched, announced, general availability, all users, model...) are removed. "Claude Sonnet 4.6" / "Claude Opus 4.6", "GPT-5.2" / "GPT-5.2-Codex", "GPT-6 Sol and Luna" / "GPT-6.1 Sol" are now separate.
+  - Every other type keeps the half-the-words rule, so reworded news of one event (funding rounds, rules, statements) is still caught.
+- Two rules were tried on the real rows. Both left 2 wrong pairs among the 421 published and caught 9 of the staged repeats. The one not chosen applied the exact-name rule to any two names carrying a number; it would also separate funding news that writes an amount two ways ("$115 billion" / "$115B").
+- Result on the 421 published milestones: wrong pairs 25 -> 2. The 2 left are not model releases: "Stitch UI Design Tool Introduced" / "Flow AI Filmmaking Tool Introduced", and "US Lifts Export Controls on Fable 5 and Mythos 5" / "US Directive Suspends Fable 5 and Mythos 5 Access".
+- Result on the 111 staged rows: 9 flagged (was 10). Tencent Hy4 Flash open weights now stages as its own row again.
+- Cost of the stricter rule: a repeat of one model release stages twice when the two names differ by a real word ("Claude Fable 5.2 and Mythos 5.2" vs "Claude Fable 5.2"; "Voxtral 3 audio family" vs "Voxtral 3"). The owner rejects one. A row staged twice is visible; a row skipped is not, so the rule errs toward staging.
+- A model release the research run gives another type (for example company-launch) falls under the looser rule.
+- Cost not measured: the 23 candidates the old rule skipped in the catch-up runs were not saved (no run artifacts, names not in the logs), so how many repeats the stricter rule would now stage is unknown.
+- `advances_keys_from_local_json()` run for real: 421 keys, each with a type (114 model releases).
+- 155 offline tests pass (7 new). UNTESTED live until Monday 2026-12-14.
 
 ## Deploy to GitHub Pages failing (2026-12-08, open)
 - Three failures in a row after 22:00 UTC (run 48173625836 and its re-run, then 48183440426), on top of two earlier today. githubstatus.com showed Actions, Pages and API operational at the time.
@@ -129,7 +144,7 @@ The full dry run would have staged 31 rows in one week. Owner ruling: stage high
 1. Monday 2026-12-14: first scheduled runs on the new code (Research 11:00 UTC, AI Advances 12:00 UTC). Read both digests: coverage line, any INCOMPLETE marker, cost line.
 2. Owner decides whether to turn on Workflow B's daily schedule (uncomment `schedule` in publish.yml). Once on, every Approved row is processed with no further check (published, or stamped Needs Edit / Needs Manual Capture). Approved and unpublished now: Vodafone Germany (passes the row checks in code: "about 2,300" reads as 2,300; would publish if the Invezz page captures) and American Express (Mode is blank, so it would be stamped Needs Edit). Neither outcome has been run.
 3. After Monday's AI Advances digest: check how many rows were rated low and whether the left-out list looks right; read the "Skipped as a repeat" lines and note any that were a different event.
-3a. Owner decision: tighten the name rule so two models of one family in one month are not treated as a repeat (25 such pairs among published milestones). Not designed yet.
+3a. Done 2026-12-09 (section "AI Advances name rule"). Watch Monday's digest for model releases staged twice and for any "Skipped as a repeat" line that is a different event.
 4. Optional: make the Sheets append retry read back before re-sending; trim queries.yml if weekly cost (~$8–9) should come down.
 
 ## Lessons Learned

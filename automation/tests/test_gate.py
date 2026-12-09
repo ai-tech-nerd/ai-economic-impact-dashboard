@@ -676,12 +676,14 @@ class TestAdvanceRepeats:
             staged = json.load(handle)
         assert len(staged) == 111
         keys, flagged = set(), []
-        for date, company, name in staged:
-            key = advances_key(company, date, name)
+        for date, company, name, kind in staged:
+            key = advances_key(company, date, name, kind)
             if is_duplicate_advance(key, keys):
                 flagged.append((date, company, name))
             else:
                 keys.add(key)
+        # Tencent's open-weights release two days after the launch row
+        # is a second milestone under the model rule, so it is not here.
         assert [(d, c) for d, c, _n in flagged] == [
             ("2026-10-28", "Google"),
             ("2026-11-10", "Google"),
@@ -689,7 +691,6 @@ class TestAdvanceRepeats:
             ("2026-11-16",
              "U.S. Department of Commerce (Bureau of Industry and "
              "Security)"),
-            ("2026-11-18", "Tencent"),
             ("2026-12-04", "Alibaba (Qwen Team)"),
             ("2026-12-01", "Anthropic"),
             ("2026-12-02",
@@ -740,3 +741,122 @@ class TestAdvanceRepeats:
         assert "Skipped as a repeat: 2026-10-28 · Google · " in body
         assert "matches: 2026-10-28 · google deepmind · " in body
         assert "https://blog.google/gemini-4-carbon" in body
+
+
+# ============================================================
+# 2026-12-09: two models of one family in a month are two milestones
+# ============================================================
+# The name rule paired 25 published milestones that are different
+# events, e.g. Claude Sonnet 4.6 and Claude Opus 4.6. A later model of a
+# family could be skipped as a repeat of an earlier one.
+
+def _model(company, date, name):
+    return advances_key(company, date, name, "model-release")
+
+
+class TestModelFamilies:
+    def test_sibling_models_stay_apart(self):
+        pairs = [
+            ("anthropic", "Claude Opus 4.6 Released", "2026-02-05",
+             "Claude Sonnet 4.6 Released", "2026-02-17"),
+            ("openai", "GPT-5.2 Released", "2025-12-11",
+             "GPT-5.2-Codex Released", "2025-12-18"),
+            ("openai", "OpenAI Releases GPT-6 Sol and GPT-6 Luna",
+             "2026-09-22", "OpenAI Releases GPT-6.1 Sol", "2026-09-29"),
+            ("google", "Google Releases Gemini 3.8 Flash and Flash Cyber",
+             "2026-09-02", "Google Announces Gemini 4 Argon", "2026-09-30"),
+            ("Mistral AI", "Mistral Timestral", "2026-10-15",
+             "Mistral Voxtral", "2026-10-20"),
+            ("Meta", "Muse Glimmer", "2026-10-19", "Muse Charm",
+             "2026-10-21"),
+        ]
+        for company, first, first_date, second, second_date in pairs:
+            assert not is_duplicate_advance(
+                _model(company, second_date, second),
+                {_model(company, first_date, first)}), second
+            assert not is_duplicate_advance(
+                _model(company, first_date, first),
+                {_model(company, second_date, second)}), first
+
+    def test_same_model_reworded_is_still_a_repeat(self):
+        assert is_duplicate_advance(
+            _model("OpenAI", "2026-11-21",
+                   "OpenAI releases GPT-6.2 Sol to all users"),
+            {_model("openai", "2026-11-20", "GPT-6.2 Sol")})
+        assert is_duplicate_advance(
+            _model("Google", "2026-11-10", "Gemini 4 Carbon released"),
+            {_model("Google DeepMind", "2026-11-10",
+                    "Gemini 4 Carbon general availability")})
+        assert is_duplicate_advance(
+            _model("Alibaba (Qwen Team)", "2026-12-04",
+                   "Qwen4-35B-A3B released (open weights)"),
+            {_model("Alibaba (Qwen)", "2026-12-04",
+                    "Qwen4-35B-A3B open-weight release")})
+        assert is_duplicate_advance(
+            _model("Mistral AI", "2026-10-15", "Mistral releases Timestral"),
+            {_model("Mistral AI", "2026-10-15", "Timestral")})
+
+    def test_model_rule_applies_when_either_side_is_a_model(self):
+        launch = _model("anthropic", "2026-06-09",
+                        "Claude Fable 5 and Mythos 5 Launch")
+        directive = advances_key(
+            "anthropic", "2026-06-12",
+            "US Directive Suspends Fable 5 and Mythos 5 Access",
+            "regulation")
+        assert not is_duplicate_advance(directive, {launch})
+        assert not is_duplicate_advance(launch, {directive})
+
+    def test_only_the_company_name_in_common_is_not_a_repeat(self):
+        assert not is_duplicate_advance(
+            advances_key("Mistral AI", "2026-10-15", "Mistral Timestral"),
+            {advances_key("Mistral AI", "2026-10-20", "Mistral Voxtral")})
+
+    def test_other_milestones_keep_the_reworded_news_rule(self):
+        assert is_duplicate_advance(
+            advances_key("Cognition AI", "2026-12-03",
+                         "Cognition raises $3B+ at $78B valuation",
+                         "partnership"),
+            {advances_key("Cognition", "2026-12-05",
+                          "Cognition raises over $3B at $78B valuation",
+                          "partnership")})
+
+    def test_type_is_read_from_staging_rows_and_milestone_entries(self):
+        rows = [["Date", "Company", "Type", "Name"],
+                ["2026-02-05", "Anthropic", "model-release",
+                 "Claude Opus 4.6 Released"]]
+        keys = _research.advances_keys_from_rows(rows)
+        assert [key[4] for key in keys] == ["model-release"]
+        assert not is_duplicate_advance(
+            _model("Anthropic", "2026-02-17", "Claude Sonnet 4.6 Released"),
+            keys)
+        # No Type column: the row still loads, as an untyped milestone.
+        untyped = _research.advances_keys_from_rows(
+            [["Date", "Company", "Name"], ["2026-02-05", "Anthropic", "X"]])
+        assert [key[4] for key in untyped] == [""]
+        assert _research.milestone_kind(
+            {"type": "company-launch",
+             "types": ["company-launch", "model-release"]}) == "model-release"
+
+    def test_published_milestones_wrong_pairs_drop_from_25_to_2(self):
+        # Published milestones are owner-approved as distinct, so every
+        # pair the rule makes among them is a wrong match. Pinned to the
+        # entries that existed when this was checked (through
+        # 2026-10-02).
+        path = os.path.join(_research.VERIFIED_JSON_DIR, "ai-milestones.json")
+        with open(path, encoding="utf-8") as handle:
+            entries = [e for e in json.load(handle)
+                       if str(e.get("date", "")) <= "2026-10-02"]
+        keys = [advances_key(e.get("company"), e.get("date"),
+                             e.get("name") or e.get("title"),
+                             _research.milestone_kind(e))
+                for e in entries]
+        pairs = [(key[3], other[3])
+                 for index, key in enumerate(keys)
+                 for other in keys[:index]
+                 if is_duplicate_advance(key, {other})]
+        assert sorted(pairs) == [
+            ("Stitch UI Design Tool Introduced",
+             "Flow AI Filmmaking Tool Introduced"),
+            ("US Lifts Export Controls on Fable 5 and Mythos 5",
+             "US Directive Suspends Fable 5 and Mythos 5 Access"),
+        ]
