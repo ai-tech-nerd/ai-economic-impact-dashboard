@@ -114,7 +114,8 @@ The full dry run would have staged 31 rows in one week. Owner ruling: stage high
 - Window choice: 7 days also merged two distinct pairs in the same rows (Anthropic S-1 filing vs Japan filing; OpenAI funding-target cut vs $11B tranche), so 3. The window was tuned on the same 111 rows it is tested on.
 - Check against the 421 published milestones (owner-approved as distinct): the new rule pairs no more of them than the old rule did (0 added).
 - Found while checking, NOT fixed (existing behaviour, needs an owner decision): the name rule itself pairs 25 published milestones that are different events from one company in one month, e.g. "Claude Sonnet 4.6 Released" vs "Claude Opus 4.6 Released", "GPT-5.2-Codex Released" vs "GPT-5.2 Released", "OpenAI Releases GPT-6.1 Sol" vs "OpenAI Releases GPT-6 Sol and GPT-6 Luna". So a second model in a family released the same month can be skipped as a repeat. The catch-up runs skipped 23 candidates as duplicates (10 + 11 + 2); the logs did not name them, so how many were wrong skips is unknown. From now on the digest names each one.
-- 148 offline tests pass (10 new; 6 of the 10 fail on the old code). UNTESTED live: first real use is Monday 2026-12-14.
+- The looser company match widens that weakness: "Google" and "Google DeepMind" now count as one company, so a new Gemini 4 model in December could be skipped as a repeat of the staged "Gemini 4 Live" row. A skipped row is not staged; the digest line is the only trace.
+- 148 offline tests pass (10 new; 6 of the 10 fail on the old code). No workflow runs the tests. UNTESTED live: first real use is Monday 2026-12-14.
 
 ## Deploy to GitHub Pages failing (2026-12-08, open)
 - Three failures in a row after 22:00 UTC (run 48173625836 and its re-run, then 48183440426), on top of two earlier today. githubstatus.com showed Actions, Pages and API operational at the time.
