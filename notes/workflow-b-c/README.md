@@ -58,7 +58,7 @@ Already-in-JSON rows (same date + URL) are stamped only. `finalize` appends trac
 
 **Not tested live.** Failed search, API-error retry, pause_turn resume, the time/spend/failure limits (offline tests only); live run with Sheets writes; multi-week catch-up (a 4-week advances catch-up is ~36 batches and will hit the 45-minute limit: rerun the weeks the digest names).
 
-**Still open.** Qwen4 staged twice under "Alibaba (Qwen)" and "Alibaba (Qwen Team)": the milestone duplicate check compares company names exactly. The job reply limit was raised to 16,000 after the full job run. Sheets append retry is not idempotent (a transport error after a successful write could duplicate rows; none seen: AI Advances has 24 rows as expected). Recall varies run to run with search results.
+**Still open.** Qwen4 staged twice under "Alibaba (Qwen)" and "Alibaba (Qwen Team)": the milestone duplicate check compared company names exactly (fixed 2026-12-09, see "AI Advances duplicate check"). The job reply limit was raised to 16,000 after the full job run. Sheets append retry is not idempotent (a transport error after a successful write could duplicate rows; none seen: AI Advances has 24 rows as expected). Recall varies run to run with search results.
 
 ## AI Advances: high + medium only (2026-12-08, owner-approved)
 The full dry run would have staged 31 rows in one week. Owner ruling: stage high and medium significance only. `process_advances` leaves "low" rows out of staging and lists them in the digest ("Left out, low significance").
@@ -102,8 +102,19 @@ The full dry run would have staged 31 rows in one week. Owner ruling: stage high
   - Same event, two angles: Cohere (10-29).
   - Repeats of rows the owner already Approved: Anthropic cryptography disclosure (12-01 vs 11-30), EU AI Act marking duty (12-02), Cognition $3B round (12-03 vs 12-05), Anthropic/OpenAI joint statement (12-05), DeepSeek $15B round (staged 11-20, Approved row says 10-22: dates conflict, check the source).
   - Follow-ups of earlier rows, owner's call: Genie 4 rollout (11-18), Muse Glimmer 30B (11-18 vs Approved 10-19), AMD completes World Labs (11-16), Anthropic IPO pricing (11-18), Tencent Hy4 Flash launch and open weights (11-16, 11-18).
-- Candidate fix, needs owner approval: match companies with `same_company` and compare names within a few days, against staging, milestones and within the run. Not built.
+- Fixed in code 2026-12-09 (owner-approved), see "AI Advances duplicate check" below. The repeats already in staging stay there for the owner to reject; the sheet was not touched.
 - Owner has already marked the first 24 rows: 23 Approved, 1 Rejected. None published. Some Approved rows cite index pages (anthropic.com/news/announcements, x.com/OpenAINewsroom, ai.meta.com/research/, mistral.ai/news/), so Workflow B would archive the index page, not the announcement. Workflow B has not published an AI Advances row live yet.
+
+## AI Advances duplicate check: company spellings and near dates (2026-12-09, owner-approved)
+- Was: same company (exact text after normalizing), same calendar month, names sharing at least half of the shorter name's words. Replayed over the 111 staged rows it flagged 0.
+- Now (`find_duplicate_advance` in research.py): the company matches when one name's words are all in the other, with or without the bracketed part ("Google" / "Google DeepMind", "Alibaba (Qwen)" / "Alibaba (Qwen Team)", "European Union (AI Office)" / "European Union (... AI Act)"); the dates match when they share a month or are within 3 days (`ADVANCES_NEAR_DAYS`); the name rule is unchanged. Applies to staging rows, published milestones and rows within one run. A blank or odd date in the sheet cannot crash the run (it only ever matches by month).
+- Each skipped repeat is now printed in the log and listed in the digest as "Skipped as a repeat: ... (matches: ...)", so a wrong match can be seen. Before, the digest gave only a count.
+- Offline replay of the 111 staged rows (fixture `automation/tests/fixtures/advances_staged_2026-12-08.json`) flags 10: the 9 listed repeats (Gemini 4 Carbon x2, Qwen4-Max, BIS rule, Qwen4-35B-A3B, Anthropic cryptography, EU AI Act, Cognition, joint statement) plus Tencent Hy4 Flash open weights (11-18, two days after the launch row; listed above as the owner's call, now skipped automatically and shown in the digest).
+- Not caught, by design: Cohere's two rows (same company and day, different wording: no shared words) and DeepSeek's $15B round (dates 29 days apart). Follow-ups weeks apart (Genie 4, Muse Glimmer, AMD/World Labs) still stage.
+- Window choice: 7 days also merged two distinct pairs in the same rows (Anthropic S-1 filing vs Japan filing; OpenAI funding-target cut vs $11B tranche), so 3. The window was tuned on the same 111 rows it is tested on.
+- Check against the 421 published milestones (owner-approved as distinct): the new rule pairs no more of them than the old rule did (0 added).
+- Found while checking, NOT fixed (existing behaviour, needs an owner decision): the name rule itself pairs 25 published milestones that are different events from one company in one month, e.g. "Claude Sonnet 4.6 Released" vs "Claude Opus 4.6 Released", "GPT-5.2-Codex Released" vs "GPT-5.2 Released", "OpenAI Releases GPT-6.1 Sol" vs "OpenAI Releases GPT-6 Sol and GPT-6 Luna". So a second model in a family released the same month can be skipped as a repeat. The catch-up runs skipped 23 candidates as duplicates (10 + 11 + 2); the logs did not name them, so how many were wrong skips is unknown. From now on the digest names each one.
+- 148 offline tests pass (10 new; 6 of the 10 fail on the old code). UNTESTED live: first real use is Monday 2026-12-14.
 
 ## Deploy to GitHub Pages failing (2026-12-08, open)
 - Three failures in a row after 22:00 UTC (run 48173625836 and its re-run, then 48183440426), on top of two earlier today. githubstatus.com showed Actions, Pages and API operational at the time.
@@ -116,7 +127,8 @@ The full dry run would have staged 31 rows in one week. Owner ruling: stage high
 0. AI Advances catch-up for November and December (section above), then owner review of the staged rows so they can be published.
 1. Monday 2026-12-14: first scheduled runs on the new code (Research 11:00 UTC, AI Advances 12:00 UTC). Read both digests: coverage line, any INCOMPLETE marker, cost line.
 2. Owner decides whether to turn on Workflow B's daily schedule (uncomment `schedule` in publish.yml). Once on, every Approved row is processed with no further check (published, or stamped Needs Edit / Needs Manual Capture). Approved and unpublished now: Vodafone Germany (passes the row checks in code: "about 2,300" reads as 2,300; would publish if the Invezz page captures) and American Express (Mode is blank, so it would be stamped Needs Edit). Neither outcome has been run.
-3. After Monday's AI Advances digest: check how many rows were rated low and whether the left-out list looks right.
+3. After Monday's AI Advances digest: check how many rows were rated low and whether the left-out list looks right; read the "Skipped as a repeat" lines and note any that were a different event.
+3a. Owner decision: tighten the name rule so two models of one family in one month are not treated as a repeat (25 such pairs among published milestones). Not designed yet.
 4. Optional: make the Sheets append retry read back before re-sending; trim queries.yml if weekly cost (~$8–9) should come down.
 
 ## Lessons Learned

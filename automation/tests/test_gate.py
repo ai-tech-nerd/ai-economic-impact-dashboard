@@ -561,3 +561,182 @@ def test_significance_prompt_defines_low():
     import research
     text = research.CATEGORY_EXTRA_FIELDS["advances"]
     assert '"low"' in text and "calls for regulation" in text
+
+
+# ============================================================
+# 2026-12-09: AI Advances repeats under different company spellings
+# ============================================================
+# The catch-up runs staged about 11 repeats because company names were
+# compared exactly and dates by calendar month. The fixture is the 111
+# rows (date, company, name) that were in staging on 2026-12-08.
+
+import json  # noqa: E402
+
+import research as _research  # noqa: E402
+
+STAGED_FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures",
+                              "advances_staged_2026-12-08.json")
+
+
+def _adv(company, date, name):
+    return advances_key(company, date, name)
+
+
+class TestAdvanceRepeats:
+    def test_company_spellings_match(self):
+        same = _research.same_milestone_company
+        assert same("Google", "Google DeepMind")
+        assert same("Cognition AI", "Cognition")
+        assert same("Alibaba (Qwen team)", "Alibaba (Qwen)")
+        assert same("Tencent (Hunyuan)", "Tencent")
+        assert same("OpenAI and Anthropic", "Anthropic and OpenAI")
+        assert same("European Union (AI Office)",
+                    "European Union (Regulation (EU) 2026/1744 / AI Act)")
+        assert same("google deepmind", "google")  # ai-milestones.json slugs
+        assert not same("Mistral AI", "Cognition AI")
+        assert not same("U.S. Department of Commerce",
+                        "U.S. Congress (Senate Banking Committee)")
+        assert not same("", "Google")
+
+    def test_real_repeats_are_caught(self):
+        pairs = [
+            (("Google DeepMind", "2026-10-28", "Gemini 4 Carbon announced"),
+             ("Google", "2026-10-28", "Gemini 4 Carbon announced")),
+            (("Alibaba (Qwen team)", "2026-11-16", "Qwen4-Max released"),
+             ("Alibaba (Qwen)", "2026-11-16", "Qwen4-Max released")),
+            (("U.S. Department of Commerce / Bureau of Industry and "
+              "Security (BIS)", "2026-11-16",
+              "BIS rule restricting remote access to advanced AI chips"),
+             ("U.S. Department of Commerce (Bureau of Industry and "
+              "Security)", "2026-11-16",
+              "BIS interim final rule on remote access to advanced AI "
+              "chips")),
+            (("Cognition", "2026-12-05",
+              "Cognition raises over $3B at $78B valuation"),
+             ("Cognition AI", "2026-12-03",
+              "Cognition raises $3B+ at $78B valuation")),
+            (("OpenAI and Anthropic", "2026-12-05",
+              "OpenAI and Anthropic joint statement on cryptography "
+              "vulnerabilities"),
+             ("Anthropic and OpenAI", "2026-12-05",
+              "Anthropic-OpenAI joint statement on cryptography weaknesses "
+              "and post-quantum migration")),
+        ]
+        for first, second in pairs:
+            assert is_duplicate_advance(_adv(*second), {_adv(*first)}), second
+            assert is_duplicate_advance(_adv(*first), {_adv(*second)}), first
+
+    def test_repeat_across_a_month_boundary_is_caught(self):
+        existing = {_adv("Anthropic", "2026-11-30",
+                         "Anthropic discloses AI-found weakness in lattice "
+                         "cryptography")}
+        key = _adv("Anthropic", "2026-12-01",
+                   "Anthropic discloses post-quantum cryptography break, "
+                   "delays Claude training")
+        assert is_duplicate_advance(key, existing)
+
+    def test_distinct_events_a_week_apart_across_months_stay_apart(self):
+        # A 7-day window merged both of these pairs; they are different
+        # events.
+        assert not is_duplicate_advance(
+            _adv("Anthropic", "2026-11-02", "Anthropic files Japan "
+                 "securities registration ahead of IPO"),
+            {_adv("Anthropic", "2026-10-27", "Anthropic files S-1 for IPO")})
+        assert not is_duplicate_advance(
+            _adv("OpenAI", "2026-11-06", "OpenAI closes $11B tranche of new "
+                 "funding round at $1.25T valuation"),
+            {_adv("OpenAI", "2026-10-30",
+                  "OpenAI cuts funding round target to $20B")})
+
+    def test_announcement_and_later_release_stay_apart(self):
+        assert not is_duplicate_advance(
+            _adv("Google DeepMind", "2026-11-10",
+                 "Gemini 4 Carbon general availability"),
+            {_adv("Google", "2026-10-28", "Gemini 4 Carbon announced")})
+
+    def test_different_companies_never_match(self):
+        assert not is_duplicate_advance(
+            _adv("Baseten", "2026-12-05", "Baseten raises $3B Series G"),
+            {_adv("Cognition", "2026-12-05",
+                  "Cognition raises over $3B at $78B valuation")})
+
+    def test_bad_dates_do_not_crash(self):
+        # Staging cells are edited by hand: a blank or odd date must not
+        # stop the run, and can never match across months.
+        existing = {_adv("OpenAI", "", "GPT-6.2 Sol"),
+                    _adv("OpenAI", "Nov 20, 2026", "GPT-6.2 Sol"),
+                    _adv("OpenAI", "2026-13-45", "GPT-6.2 Sol")}
+        key = _adv("OpenAI", "2026-11-20", "GPT-6.2 Sol released")
+        assert not is_duplicate_advance(key, existing)
+        assert not is_duplicate_advance(_adv("OpenAI", "", "GPT-6.2 Sol"),
+                                        {key})
+
+    def test_replay_of_staged_rows_flags_only_the_known_repeats(self):
+        with open(STAGED_FIXTURE, encoding="utf-8") as handle:
+            staged = json.load(handle)
+        assert len(staged) == 111
+        keys, flagged = set(), []
+        for date, company, name in staged:
+            key = advances_key(company, date, name)
+            if is_duplicate_advance(key, keys):
+                flagged.append((date, company, name))
+            else:
+                keys.add(key)
+        assert [(d, c) for d, c, _n in flagged] == [
+            ("2026-10-28", "Google"),
+            ("2026-11-10", "Google"),
+            ("2026-11-16", "Alibaba (Qwen)"),
+            ("2026-11-16",
+             "U.S. Department of Commerce (Bureau of Industry and "
+             "Security)"),
+            ("2026-11-18", "Tencent"),
+            ("2026-12-04", "Alibaba (Qwen Team)"),
+            ("2026-12-01", "Anthropic"),
+            ("2026-12-02",
+             "European Union (Regulation (EU) 2026/1744 / AI Act)"),
+            ("2026-12-03", "Cognition AI"),
+            ("2026-12-05", "Anthropic and OpenAI"),
+        ]
+
+    def test_published_milestones_gain_no_new_matches(self):
+        # Published milestones are owner-approved as distinct, so the
+        # looser company and date rule must not pair any more of them
+        # than the old exact-company, same-month rule did. Pinned to the
+        # entries that existed when this was checked (through 2026-10-02),
+        # so later publishes cannot fail it.
+        path = os.path.join(_research.VERIFIED_JSON_DIR, "ai-milestones.json")
+        with open(path, encoding="utf-8") as handle:
+            entries = [e for e in json.load(handle)
+                       if str(e.get("date", "")) <= "2026-10-02"]
+        assert len(entries) >= 421
+        keys = [advances_key(e.get("company"), e.get("date"),
+                             e.get("name") or e.get("title"))
+                for e in entries]
+
+        def old_rule(one, two):
+            return (one[0] == two[0] and one[1][:7] == two[1][:7])
+
+        extra = []
+        for index, key in enumerate(keys):
+            for other in keys[:index]:
+                if (is_duplicate_advance(key, {other})
+                        and not old_rule(key, other)):
+                    extra.append((key[1], key[0], key[3], other[1], other[3]))
+        assert extra == []
+
+    def test_skipped_repeat_is_named_in_the_digest(self):
+        stats = empty_stats()
+        rows = _process(
+            "advances",
+            [make_advance(company="Google DeepMind", date="2026-10-28",
+                          name="Gemini 4 Carbon announced"),
+             make_advance(company="Google", date="2026-10-28",
+                          name="Gemini 4 Carbon announced",
+                          source_url="https://blog.google/gemini-4-carbon")],
+            set(), stats)
+        assert len(rows) == 1
+        assert stats["skipped"] == 1
+        _subject, body = build_digest({"advances": stats}, "2026-12-09")
+        assert "Skipped as a repeat: 2026-10-28 · Google · " in body
+        assert "matches: 2026-10-28 · google deepmind · " in body
+        assert "https://blog.google/gemini-4-carbon" in body

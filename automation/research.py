@@ -886,32 +886,88 @@ def name_tokens(text):
             if t not in stop}
 
 
+# A repeat of one milestone is often dated a day or two apart by
+# different sources, so dates this close count as the same time even
+# across a month boundary. Tuned on the 111 staged rows of 2026-12-08:
+# 3 days catches the real repeats; 7 also merged two distinct events.
+ADVANCES_NEAR_DAYS = 3
+
+
 def advances_key(company, date_text, name):
-    """(normalized company, YYYY-MM, name tokens) for milestone dedup."""
+    """
+    (normalized company, date, name tokens, name as written) for
+    milestone dedup. The last item is only for naming a match in the
+    digest; it is never compared.
+    """
     company_norm = normalize_company(str(company or "").replace("-", " "))
-    return (company_norm, event_month(date_text),
-            frozenset(name_tokens(name)))
+    return (company_norm, str(date_text or "").strip()[:10],
+            frozenset(name_tokens(name)), str(name or "").strip())
 
 
-def is_duplicate_advance(key, existing_keys):
+def company_core(name):
+    """Name without its bracketed aside: "alibaba (qwen team)" -> "alibaba"."""
+    head = str(name or "").split("(")[0].strip()
+    return head or str(name or "")
+
+
+def same_milestone_company(first, second):
     """
-    Same company and month, and names overlap by at least half of the
-    smaller name's tokens (catches "GPT-6 Sol" vs "OpenAI releases
-    GPT-6 Sol"). Different milestones from one company in a month stay
-    distinct.
+    True when two spellings name the same organisation: one name's words
+    are all in the other ("Google" / "Google DeepMind", "Cognition" /
+    "Cognition AI"), with or without a bracketed aside ("European Union
+    (AI Office)" / "European Union (AI Act)").
     """
-    company, month, tokens = key
-    if not company or not tokens:
+    return (same_company(first, second)
+            or same_company(company_core(first), company_core(second)))
+
+
+def parse_iso_date(text):
+    """A date from YYYY-MM-DD text; None when it is not a real date."""
+    try:
+        return datetime.date.fromisoformat(str(text or "").strip()[:10])
+    except ValueError:
+        return None
+
+
+def milestone_dates_near(first, second):
+    """Same calendar month, or within ADVANCES_NEAR_DAYS of each other."""
+    month = event_month(first)
+    if month and month == event_month(second):
+        return True
+    one, two = parse_iso_date(first), parse_iso_date(second)
+    if one is None or two is None:
         return False
-    for other_company, other_month, other_tokens in existing_keys:
-        if other_company != company or other_month != month:
-            continue
+    return abs((one - two).days) <= ADVANCES_NEAR_DAYS
+
+
+def find_duplicate_advance(key, existing_keys):
+    """
+    The existing key this one repeats, or None. A repeat is the same
+    company (see same_milestone_company), dates near each other, and
+    names that overlap by at least half of the smaller name's tokens
+    (catches "GPT-6 Sol" vs "OpenAI releases GPT-6 Sol"). Different
+    milestones from one company in a month stay distinct.
+    """
+    company, date_text, tokens = key[:3]
+    if not company or not tokens:
+        return None
+    for other in existing_keys:
+        other_company, other_date, other_tokens = other[:3]
         if not other_tokens:
+            continue
+        if not milestone_dates_near(date_text, other_date):
+            continue
+        if not same_milestone_company(company, other_company):
             continue
         overlap = len(tokens & other_tokens)
         if overlap >= max(1, min(len(tokens), len(other_tokens)) / 2):
-            return True
-    return False
+            return other
+    return None
+
+
+def is_duplicate_advance(key, existing_keys):
+    """True when `key` repeats a milestone already in `existing_keys`."""
+    return find_duplicate_advance(key, existing_keys) is not None
 
 
 def advances_keys_from_rows(rows):
@@ -1162,6 +1218,15 @@ def build_digest(per_category_stats, run_date, staging_link=None,
                 f"{candidate.get('company', '?')} · "
                 f"{candidate.get('name', '')} · "
                 f"{candidate.get('source_url', '')}")
+        for item in stats.get("skipped_repeats", []):
+            candidate = item["candidate"]
+            lines.append(
+                "  = Skipped as a repeat: "
+                f"{candidate.get('date', '?')} · "
+                f"{candidate.get('company', '?')} · "
+                f"{candidate.get('name', '')} · "
+                f"{candidate.get('source_url', '')} "
+                f"(matches: {item['matched']})")
         for item in stats.get("gate_failures", []):
             lines.append(
                 f"  x Failed the gate: {item['date']} · {item['company']} "
@@ -1805,8 +1870,16 @@ def process_advances(candidates, existing_keys, stats):
             continue
         key = advances_key(candidate.get("company"), candidate.get("date"),
                            candidate.get("name"))
-        if is_duplicate_advance(key, existing_keys):
+        match = find_duplicate_advance(key, existing_keys)
+        if match is not None:
+            # Name the row it repeats so a wrong match can be spotted.
             stats["skipped"] += 1
+            stats.setdefault("skipped_repeats", []).append(
+                {"candidate": candidate,
+                 "matched": f"{match[1]} · {match[0]} · {match[3]}"})
+            print(f"    repeat skipped: {candidate.get('date', '?')} · "
+                  f"{candidate.get('company', '?')} · "
+                  f"{candidate.get('name', '')}", flush=True)
             continue
         existing_keys.add(key)
         rows.append(build_row(candidate, "advances", gate))
@@ -1958,6 +2031,7 @@ def main():
                 "held_no_number": stats.get("held_no_number", []),
                 "gate_failures": stats.get("gate_failures", []),
                 "low_significance": stats.get("low_significance", []),
+                "skipped_repeats": stats.get("skipped_repeats", []),
                 "coverage": stats["coverage"],
             }
         elif rows:

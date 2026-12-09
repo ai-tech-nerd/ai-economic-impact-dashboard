@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-09 — AI Advances duplicate check (owner-approved)
+
+### Why
+- The AI Advances catch-up (2026-10-27 to 2026-12-07, three live runs, $17.49 estimated, 87 rows staged) staged about 11 repeats: the check compared company names exactly ("Google" vs "Google DeepMind") and dates by calendar month (11-30 vs 12-01).
+
+### Changed
+- Milestone duplicate check: companies match when one name's words are all in the other, with or without the bracketed part; dates match in the same month or within 3 days; the name rule is unchanged. Used against staging, published milestones and within a run.
+- Digest and log name every skipped repeat and the row it matched ("Skipped as a repeat").
+
+### Verified (2026-12-09)
+- 148 offline tests pass. Replay of the 111 staged rows flags 10 (9 known repeats plus the Tencent Hy4 Flash open-weights follow-up); no additional pairs among the 421 published milestones.
+- UNTESTED live until the scheduled run of 2026-12-14. Not caught: Cohere (two wordings of one event), DeepSeek (dates 29 days apart).
+- Open, not changed: the name rule can treat two models of one family released in the same month as a repeat (25 such pairs among published milestones).
+
 ## [Unreleased] - 2026-12-08 — First Workflow B publish; AI Advances filter (owner-approved)
 
 ### Changed
