@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-10 — SYNC DOCS
+
+### Docs
+- PRD v1.4, PROJECT_ARCHITECTURE (section 8 status, new 8.6 Workflow B as built, stale cost and secrets lines) and automation/README brought in line with what is built; counts refreshed. CLAUDE.md lesson: one company, one ID.
+
 ## [Unreleased] - 2026-12-10 — One Google company; Genie 4 repeat removed (owner: "Yes, merge all")
 
 ### Data
