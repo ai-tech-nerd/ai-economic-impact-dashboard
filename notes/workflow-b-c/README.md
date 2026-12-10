@@ -292,6 +292,12 @@ Each company page was re-read from raw page text the same evening (curl for anth
 - Dry run 48481840097 (`only=Vodafone`, `3ecb6ce`): success, 1 would publish, 0 held: `plan-022`, company `vodafone-germany`, 2,300, company-wide, Telecommunications, DE, timeline "over the next two fiscal years", source "Vodafone Deutschland Newsroom". Layoff file untouched, so no headline change. The runner fetched the page and its screenshot is 625,982 bytes, the size of the clean capture, not the covered one (the image itself is not in the artifact).
 - Live run 48482355531 (`only=Vodafone`, owner: "Yes, publish"): success, 1 published (`plan-022`), commit `9677903`; deploy 48482532441 green and the live data changed. Live: 20 planned cuts, 158,185 total; layoff file unchanged at 99 events (no headline change); company page and archive page return 200. Committed screenshot opened: clean article page, no cookie dialog. Run log: tracker row appended, staging row stamped (neither sheet re-read).
 
+## One Google company (2026-12-10, owner: "Yes, merge all")
+- Owner found DeepMind / Google DeepMind / Google as separate companies. Cause: the reference file (2026-12-09) kept every existing ID as its own company; it fixed names, not merges. research.py's duplicate check already treated "Google" and "Google DeepMind" as one, so the two disagreed. All IDs checked: Google was the only group; GitHub and DARPA left separate.
+- Also found: Genie 4 published twice (`ms-354` announced, `ms-378` available), the same pattern as row 56. `ms-378` removed; staging row 69 Rejected.
+- Checks: 160 tests (one expectation updated), both data checks, tsc, eslint, build, prerender (170 sitemap URLs), og (309 images). Data rewritten byte-identically apart from the changed lines (roundtrip tested first). Preview: /companies/google shows 74 milestones and 12,400 layoffs incl. Google Cloud, new blurb; /ai-advances filter has one "Google (74)", 486 cards; no console errors.
+- Limits: old company URLs gone; future layoff rows still get a name-based ID.
+
 ## Deploy to GitHub Pages failing (2026-12-08, open)
 - Three failures in a row after 22:00 UTC (run 48173625836 and its re-run, then 48183440426), on top of two earlier today. githubstatus.com showed Actions, Pages and API operational at the time.
 - Each time `actions/deploy-pages@v4` looked for the `github-pages` artifact about 6 seconds after the upload step finished and found 0; the re-run then found 2. So the upload works and the publish step asks before the artifact is listed.

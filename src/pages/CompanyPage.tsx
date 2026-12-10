@@ -28,10 +28,7 @@ const COMPANY_DISPLAY: Record<string, { description: string }> = {
     description: 'AI safety company behind Claude. Founded by former OpenAI researchers with a focus on building safe, reliable AI.',
   },
   google: {
-    description: 'Maker of Gemini, NotebookLM, and Vertex AI. Integrating AI across Search, Workspace, and Cloud.',
-  },
-  'google-deepmind': {
-    description: 'Google\'s AI research lab behind AlphaFold, Gemini models, Veo, Imagen, and SynthID.',
+    description: 'Maker of Gemini, NotebookLM, and Vertex AI, and home of Google DeepMind (AlphaGo, AlphaFold, Veo). Integrating AI across Search, Workspace, and Cloud.',
   },
   meta: {
     description: 'Open-source AI leader with the Llama model family, Meta AI assistant, and AI Studio.',
@@ -119,9 +116,6 @@ const COMPANY_DISPLAY: Record<string, { description: string }> = {
   },
   irobot: {
     description: 'Creator of the Roomba, bringing AI-powered autonomous navigation into consumer homes.',
-  },
-  deepmind: {
-    description: 'AI research lab behind AlphaGo, AlphaFold, and foundational reinforcement learning breakthroughs. Acquired by Google in 2014.',
   },
   'hugging-face': {
     description: 'Open-source AI platform and model hub, home to thousands of community models and datasets.',

@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-10 — One Google company; Genie 4 repeat removed (owner: "Yes, merge all")
+
+### Data
+- Company IDs `deepmind` (9), `google-deepmind` (13), `google-alphabet`, `google-alphabet-ad-sales`, `google-cloud` (1 layoff each) are now `google`. Layoff cards keep their own names ("Google Cloud"). One Google page: 74 milestones, 12,400 layoffs. Dashboard company count 84 → 82; no totals changed.
+- `ms-378` (Genie 4 availability, Nov 18) removed as a repeat of `ms-354` (announced Oct 27); 487 → 486 milestones. Staging row 69 set to Rejected with a note.
+- `src/data/company-registry.json`: DeepMind and Google DeepMind lines removed; Google gains the spellings "Google DeepMind", "DeepMind", "Alphabet", "Google (Alphabet)", "Google Cloud".
+- `CompanyPage.tsx`: DeepMind blurbs folded into Google's.
+
+### Known limits
+- Old pages /companies/deepmind, /google-deepmind, /google-alphabet, /google-alphabet-ad-sales, /google-cloud no longer exist.
+- New layoff rows still take their ID from the company name, so a future "Google Cloud" layoff would get its own page again (publish uses the reference file for AI Advances rows only).
+
 ## [Unreleased] - 2026-12-09 — Screenshot step: German cookie dialogs
 
 ### Fixed

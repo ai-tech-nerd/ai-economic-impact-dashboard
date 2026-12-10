@@ -685,7 +685,7 @@
   },
   {
     "id": "ms-b039",
-    "company": "deepmind",
+    "company": "google",
     "date": "2010-09-01",
     "type": "breakthrough",
     "name": "DeepMind Technologies Founded",
@@ -829,7 +829,7 @@
   },
   {
     "id": "ms-b047",
-    "company": "deepmind",
+    "company": "google",
     "date": "2013-12-19",
     "type": "breakthrough",
     "name": "DeepMind's Deep Q-Network (DQN) Plays Atari Games",
@@ -937,7 +937,7 @@
   },
   {
     "id": "ms-b053",
-    "company": "deepmind",
+    "company": "google",
     "date": "2015-02-25",
     "type": "breakthrough",
     "name": "DeepMind DQN Paper in Nature — Human-Level Atari Play",
@@ -1027,7 +1027,7 @@
   },
   {
     "id": "ms-b088",
-    "company": "google-deepmind",
+    "company": "google",
     "date": "2016-03-15",
     "type": "breakthrough",
     "name": "AlphaGo Defeats World Champion Lee Sedol",
@@ -1081,7 +1081,7 @@
   },
   {
     "id": "ms-b057",
-    "company": "deepmind",
+    "company": "google",
     "date": "2017-10-19",
     "type": "breakthrough",
     "name": "AlphaGo Zero: Mastering Go Without Human Knowledge",
@@ -1099,7 +1099,7 @@
   },
   {
     "id": "ms-b058",
-    "company": "deepmind",
+    "company": "google",
     "date": "2017-12-05",
     "type": "breakthrough",
     "name": "AlphaZero: Generalized Self-Play Across Chess, Shogi, and Go",
@@ -1269,7 +1269,7 @@
   },
   {
     "id": "ms-b061",
-    "company": "deepmind",
+    "company": "google",
     "date": "2019-10-30",
     "type": "breakthrough",
     "name": "AlphaStar Achieves StarCraft II Grandmaster Level",
@@ -1381,7 +1381,7 @@
   },
   {
     "id": "ms-b064",
-    "company": "deepmind",
+    "company": "google",
     "date": "2020-11-30",
     "type": "breakthrough",
     "name": "AlphaFold 2 Wins CASP14: Protein Folding Effectively Solved",
@@ -1533,7 +1533,7 @@
   },
   {
     "id": "ms-b067",
-    "company": "deepmind",
+    "company": "google",
     "date": "2021-07-15",
     "type": "breakthrough",
     "name": "AlphaFold 2 Paper Published in Nature",
@@ -1717,7 +1717,7 @@
   },
   {
     "id": "ms-b070",
-    "company": "deepmind",
+    "company": "google",
     "date": "2022-05-12",
     "type": "breakthrough",
     "name": "Gato: DeepMind's Generalist Multi-Task AI Agent",
@@ -2445,7 +2445,7 @@
   },
   {
     "id": "ms-046",
-    "company": "google-deepmind",
+    "company": "google",
     "date": "2023-08-29",
     "type": "breakthrough",
     "name": "SynthID for AI-Generated Images (Beta)",
@@ -2840,7 +2840,7 @@
   },
   {
     "id": "ms-b075",
-    "company": "google-deepmind",
+    "company": "google",
     "date": "2024-01-17",
     "type": "breakthrough",
     "name": "AlphaGeometry: Olympiad-Level AI Geometry Solver",
@@ -3269,7 +3269,7 @@
   },
   {
     "id": "ms-071",
-    "company": "google-deepmind",
+    "company": "google",
     "date": "2024-05-14",
     "type": "model-release",
     "name": "Veo Announced (Text-to-Video)",
@@ -3327,7 +3327,7 @@
   },
   {
     "id": "ms-074",
-    "company": "google-deepmind",
+    "company": "google",
     "date": "2024-05-14",
     "type": "breakthrough",
     "name": "SynthID Expands to Text and Video Watermarking",
@@ -3615,7 +3615,7 @@
   },
   {
     "id": "ms-b079",
-    "company": "google-deepmind",
+    "company": "google",
     "date": "2024-07-25",
     "type": "breakthrough",
     "name": "AlphaProof and AlphaGeometry 2: Silver-Medal Math Olympiad Performance",
@@ -4067,7 +4067,7 @@
   },
   {
     "id": "ms-b080",
-    "company": "google-deepmind",
+    "company": "google",
     "date": "2024-12-16",
     "type": "breakthrough",
     "name": "Google Veo 2 Video Generation Model",
@@ -5190,7 +5190,7 @@
   },
   {
     "id": "ms-205",
-    "company": "google-deepmind",
+    "company": "google",
     "date": "2025-12-11",
     "type": "partnership",
     "name": "Google DeepMind–UK Government AI Partnership",
@@ -6624,7 +6624,7 @@
   },
   {
     "id": "ms-272",
-    "company": "google-deepmind",
+    "company": "google",
     "date": "2026-07-21",
     "type": "model-release",
     "name": "Google Releases Gemini 3.6 Flash, 3.5 Flash-Lite, and 3.5 Flash Cyber",
@@ -8286,7 +8286,7 @@
   },
   {
     "id": "ms-354",
-    "company": "google-deepmind",
+    "company": "google",
     "date": "2026-10-27",
     "type": "model-release",
     "name": "Genie 4 world model",
@@ -8304,7 +8304,7 @@
   },
   {
     "id": "ms-355",
-    "company": "google-deepmind",
+    "company": "google",
     "date": "2026-10-28",
     "type": "model-release",
     "name": "Gemini 4 Carbon announced",
@@ -8646,7 +8646,7 @@
   },
   {
     "id": "ms-374",
-    "company": "google-deepmind",
+    "company": "google",
     "date": "2026-11-10",
     "type": "model-release",
     "name": "Gemini Robotics 2.5 released",
@@ -8713,24 +8713,6 @@
         "title": "GPT-6.2 Astra and Sol",
         "publisher": "openai.com",
         "date": "2026-11-17"
-      }
-    ]
-  },
-  {
-    "id": "ms-378",
-    "company": "google",
-    "date": "2026-11-18",
-    "type": "model-release",
-    "name": "Genie 4 (world model)",
-    "description": "Google DeepMind made Genie 4, its real-time interactive world-generation model with native audio and natural-language steering, available to eligible Google AI Ultra subscribers via an updated Project Genie experience, with developer access through the Gemini API following a day later.",
-    "category": "",
-    "significance": "medium",
-    "sources": [
-      {
-        "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/genie-4-now-available-project-genie/",
-        "title": "Genie 4 (world model)",
-        "publisher": "blog.google",
-        "date": "2026-11-18"
       }
     ]
   },
@@ -8862,7 +8844,7 @@
   },
   {
     "id": "ms-386",
-    "company": "google-deepmind",
+    "company": "google",
     "date": "2026-12-02",
     "type": "model-release",
     "name": "Gemini 4 Live and Gemini 4 Live Translate",

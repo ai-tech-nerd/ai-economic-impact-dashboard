@@ -127,7 +127,9 @@ class TestEntries:
             "Cognition AI": "cognition",
             "NVIDIA": "nvidia",
             "Meta Platforms, Inc.": "meta",
-            "Google DeepMind": "google-deepmind",
+            "Google DeepMind": "google",
+            "DeepMind": "google",
+            "Google Cloud": "google",
             # bracketed asides, including nested brackets
             "Alibaba (Qwen team)": "alibaba",
             "Amazon (AWS)": "amazon",

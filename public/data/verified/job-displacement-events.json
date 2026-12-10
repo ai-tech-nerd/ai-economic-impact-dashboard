@@ -29,7 +29,7 @@
   },
   {
     "id": "evt-002",
-    "company": "google-alphabet",
+    "company": "google",
     "companyName": "Google (Alphabet)",
     "date": "2023-01-20",
     "jobsCut": 12000,
@@ -342,7 +342,7 @@
   },
   {
     "id": "evt-015",
-    "company": "google-alphabet-ad-sales",
+    "company": "google",
     "companyName": "Google (Alphabet) \u2014 Ad Sales",
     "date": "2024-01-16",
     "jobsCut": 300,
@@ -1062,7 +1062,7 @@
   },
   {
     "id": "evt-039",
-    "company": "google-cloud",
+    "company": "google",
     "companyName": "Google Cloud",
     "date": "2025-10-01",
     "jobsCut": 100,
