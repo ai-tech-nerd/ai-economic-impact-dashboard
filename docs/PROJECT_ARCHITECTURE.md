@@ -88,7 +88,7 @@ ai-economic-impact-dashboard/
 │   ├── research.yml             Automation Workflow A runner (weekly cron live + manual dispatch)
 │   ├── sheet-prep.yml           One-shot staging-sheet prep (manual dispatch, dry-run default)
 │   └── tracker-append.yml       Push a reviewed payload to the live tracker sheet (manual dispatch, dry-run default)
-├── automation/                  Workflow A: queries.yml, research.py, sheet_prep.py, tracker_append.py, payloads/, tests/, README.md
+├── automation/                  Workflows A and C: research.py, queries.yml; Workflow B: publish.py, manual-captures/; sheet_prep.py, tracker_append.py, payloads/, tests/, README.md
 ├── scripts/
 │   ├── prerender-seo.mjs        Post-build per-route and per-company static HTML, meta injection, sitemap (Section 4.6)
 │   ├── job-categories.mjs       The 13 canonical job categories
@@ -238,7 +238,7 @@ Canonical datasets live in **`public/data/verified/`** (Vite copies `public/` in
 | `planned-layoffs.json` | 18 | `plan-NNN` | 152,885 planned jobs, never counted in the headline |
 | `ai-job-creation.json` | 16 | `create-NNN` | `ai-adoption-roles` and `support` categories |
 | `jobs-never-created.json` | 3 | `never-NNN` | IBM, Klarna, DBS (Section 5.9) |
-| `ai-milestones.json` | 421 | `ms-NNN` and `ms-bNNN` | `b` prefix = pre-2022 historical backfill entries |
+| `ai-milestones.json` | 486 | `ms-NNN` and `ms-bNNN` | `b` prefix = pre-2022 historical backfill entries |
 | `company-profiles.json` | 0 | `[]` | Empty array; company pages derive from other datasets |
 | `predictions.json` | 9 | `pred-NNN` | Across the four timeframe buckets; re-grounded "As of Aug 2026" (see 5.7) |
 | `meta.json` | n/a | n/a | `{ dataLastUpdated: "YYYY-MM-DD" }` + a `_comment`; drives the dashboard's "Data updated" indicator (see 5.8) |
@@ -328,7 +328,7 @@ Same base shape with `status: "creation"`, `jobsCut: 0`, `aiReplacement: false`,
 
 ### 5.5 ai-milestones.json
 
-421 entries covering 1943 through 2026-10-02 (counts below as of 2026-10-03; SB 951 regulation added 2026-10-12). `type` enum (6 values, counts): `model-release` (113), `breakthrough` (99), `company-launch` (98), `regulation` (41), `partnership` (40), `acquisition` (29).
+486 entries covering 1943 through 2026-12-08 as of 2026-12-10 (type counts below are from 2026-10-03). Each entry's `company` is an ID in `src/data/company-registry.json`; Google, Google DeepMind and DeepMind share the ID `google` (2026-12-10). `type` enum (6 values, counts): `model-release` (113), `breakthrough` (99), `company-launch` (98), `regulation` (41), `partnership` (40), `acquisition` (29).
 
 **Dominant schema** (319 entries): `id, company, date, type, name, description, category, significance ("high"|"medium"|"low"), sources[]`. A further 33 entries add an optional `types: MilestoneType[]` array for multi-type milestones (the scalar `type` remains the primary); e.g. OpenAI Dots carries company-launch + model-release so it appears under both filters.
 
@@ -466,7 +466,7 @@ The article body is **excerpt-only** (copyright remediation completed 2026-08-10
 
 ---
 
-## 8. Automation Architecture (Workflow A live; B and C pending)
+## 8. Automation Architecture (Workflows A, B and C built; B run by hand)
 
 Status as of 2026-10-03: **Workflow A (research → staging) is built, validated, and on a weekly schedule.** It lives in `automation/`, runs via `.github/workflows/research.yml`, and was validated by a dry run (35053235405) and a live run (35468244974); the **cron has been live since 2026-09-19 (Mondays 06:00 CT)**. It sweeps four categories: `losses`, `planned`, `created`, `never`. **Sheet prep is scripted** (`automation/sheet_prep.py`, idempotent) with its own manual-dispatch workflow `.github/workflows/sheet-prep.yml` (dry-run default); it also creates the "Jobs Never Created" staging tab. The digest send path and Sheets reads are verified live; the staging **append** path stays **UNTESTED** until a run actually stages rows (a quiet week stages zero by design; see automation/README.md's verified-vs-UNTESTED section). **Workflows B (publish) and C (advances) are not yet built.** Spec of record: `docs/automation-implementation-plan.md` (v1.0, approved) layered over `docs/ai-shift-automation-brief.md` (schemas, attribution gate, acceptance criteria); the n8n/always-on-machine design is retired. Environment details, spreadsheet IDs, and hostnames are deliberately excluded from this document.
 
@@ -487,8 +487,8 @@ Status as of 2026-10-03: **Workflow A (research → staging) is built, validated
 | Workflow | Schedule | Function |
 |---|---|---|
 | **A - Research** | weekly, Mondays 6:00 AM CT (cron live) + manual dispatch | Query-bank sweep (config file `automation/queries.yml`) → LLM structuring → attribution gate → dedup → append candidate rows to the staging sheet → email digest |
-| **B - Publish** | daily, 7:00 AM CT + manual dispatch (not yet built) | Poll staging for Approved+unpublished rows; per row: append to live tracker sheet → generate dashboard JSON entry (next id, schema conventions, `creationCategory`) → Playwright screenshot with the bot-wall fallback chain → archive.org Save Page Now (SPN2) → generate excerpt archive page + manifest + nav rebuild → **bump `meta.json` `dataLastUpdated`** → single commit → Pages auto-deploys → stamp row Published + archive link |
-| **C - Advances** | weekly, Mon 6:00 AM CT | Milestone sweep across the 6 types → staging "AI Advances" tab → approved rows appended to `ai-milestones.json` (no archive pages or screenshots) |
+| **B - Publish** | manual dispatch (built 2026-12-08; daily schedule not enabled) | Poll staging for Approved+unpublished rows; per row: append to live tracker sheet → generate dashboard JSON entry (next id, schema conventions, `creationCategory`) → Playwright screenshot with the bot-wall fallback chain → archive.org Save Page Now (SPN2) → generate excerpt archive page + manifest + nav rebuild → **bump `meta.json` `dataLastUpdated`** → single commit → Pages auto-deploys → stamp row Published + archive link |
+| **C - Advances** | weekly, Mondays 12:00 UTC (`advances.yml`, built 2026-12-08) | Milestone sweep across the 6 types → staging "AI Advances" tab → approved rows appended to `ai-milestones.json` (no archive pages or screenshots) |
 
 Sequential processing per row (no parallel captures); idempotent (Published rows never reprocessed); the commit is the last step so nothing half-publishes.
 
@@ -523,6 +523,14 @@ As implemented in `research.yml` / `sheet-prep.yml` / automation/README.md: `ANT
 1. Sheet prep script (control columns, dropdowns, AI Advances tab). 2. Workflow A with schedule OFF, 2-3 manual audited runs; re-run must stage zero. 3. Enable A (**done 2026-09-19**). 4. Workflow B against a single approved test row end-to-end, including a paywalled row landing in Needs Manual Capture rather than half-publishing. 5. Enable B. 6. Workflow C. 7. Retire the manual process; `notes/` pipeline docs become the runbook. Acceptance criteria: brief section 18.
 
 ---
+
+### 8.6 Workflow B as built (2026-12-10)
+- `publish.py build` writes files for every Approved, unpublished row (`--dry-run`, `--limit N`, `--only TEXT` on the Company cell); `finalize` runs after the push: tracker append (skips a row whose company and date are already there), then staging stamps. Row-number stamping, with a company+date fallback.
+- Already-published check: same date and source link, plus same name for AI Advances rows.
+- Company IDs: AI Advances rows use the company reference file (other spellings map to one ID; unknown companies are added; joint names go to the first company). Job rows still take their ID from the company name.
+- Capture: Playwright 1280x720; consent buttons are clicked from `CONSENT_BUTTONS` (includes German "Alle ablehnen"). A dialog with an unlisted label can still cover the screenshot while capture reports ok. A blocked source is stamped Needs Manual Capture; `automation/manual-captures/<dir>.png` completes it on the next run. Dry runs capture too, but a later live run can be blocked (seen: Invezz 403).
+- Deploy hand-off: `publish.yml` dispatches `deploy.yml` with `ref` = the pushed commit; `deploy.yml` is two jobs (build, deploy). Verified on the 2026-12-09 live runs.
+- Details and run ids: `notes/workflow-b-c/README.md`.
 
 ### 8.x Research lead sources (2026-10-12)
 Interactive research also reads Gmail threads with subject "Google Alert – Daily Digest" (via the Gmail connector) and gate-checks company-specific stories. Digests are ~250 KB each; a subagent extracts headlines and links. Not wired into Workflow A (no Gmail credentials in Actions).

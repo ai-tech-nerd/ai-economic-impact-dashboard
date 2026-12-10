@@ -275,5 +275,15 @@ words all appear in the other, e.g. "Google" and "Google DeepMind"; same
 month or within 3 days; similar name, and for a model release the same
 model name) is not staged either; the digest lists it under "Skipped as a repeat" with the
 row it matched.
+Things a dry run cannot show (2026-12-09):
+- Whether the source page will capture on the live run. Four dry runs captured an Invezz page that returned 403 on the live run. The artifact has no screenshot, so open the committed one after a live run.
+- A consent dialog with a label not in `CONSENT_BUTTONS` covers the screenshot while capture still reports ok. "Alle ablehnen" (German) was added for Vodafone's newsroom.
+
+After the commit, the deploy is dispatched with the exact pushed commit
+(`ref` input), not the branch name, which could still point at the previous
+commit. Job rows (layoffs, planned, created, never) still get a company ID
+from the company name, so "Google Cloud" would get its own page; only AI
+Advances rows use the company reference file.
+
 Full design and verification status: `notes/workflow-b-c/README.md`.
 

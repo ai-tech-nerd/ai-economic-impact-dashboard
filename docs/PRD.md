@@ -152,7 +152,7 @@ Embed snippets use path URLs; the stats widget defaults to height 560 (about 400
 
 ### 4.3 Social Sharing and Static Pages
 
-Every page has a branded 1200x630 share image (6 section pages, 152 company pages, 136 Source Archive pages as of 2026-10-12) generated at deploy from live data, so shared links preview correctly and carry the current numbers. Each page also has its own X/Twitter and Open Graph title and description. Company pages are pre-rendered as static HTML so shared company links preview correctly and are crawlable.
+Every page has a branded 1200x630 share image (6 section pages, 164 company pages, 139 Source Archive pages as of 2026-12-10) generated at deploy from live data, so shared links preview correctly and carry the current numbers. Each page also has its own X/Twitter and Open Graph title and description. Company pages are pre-rendered as static HTML so shared company links preview correctly and are crawlable.
 
 ### 4.4 Source Archive
 
@@ -164,17 +164,17 @@ Every displacement event links to an excerpt-format archive page (see 3.2), chai
 
 ## 5. Data Products
 
-Five datasets, published as static JSON in the repo and fetched at runtime. Counts as of 2026-10-03:
+Five datasets, published as static JSON in the repo and fetched at runtime. Counts as of 2026-12-10:
 
 | Dataset | Count | Contents |
 |---|---|---|
-| Displacement events | **98** | Verified AI-attributed job cuts: 328,166 jobs across 83 companies, each with source link and archive page; 2 entries tagged `displacementMode: "robotics"` |
-| Planned / announced | **18** | Announced-but-not-executed reductions and restructurings attributed to AI (152,885 planned jobs; not counted in the headline). Where a company states only a percentage, the count is estimated from a company-stated or reported headcount and the method is written into the entry (e.g. FICO 15% of 3,811; BMW 20% of ~65 SVPs) |
+| Displacement events | **99** | Verified AI-attributed job cuts: 333,166 jobs across 82 companies, each with source link and archive page; 2 entries tagged `displacementMode: "robotics"` |
+| Planned / announced | **20** | Announced-but-not-executed reductions and restructurings attributed to AI (158,185 planned jobs; not counted in the headline). A company's own multi-year reduction plan is filed here, not as a layoff (Vodafone Germany, 2026-12-09). Where a company states only a percentage, the count is estimated from a company-stated or reported headcount and the method is written into the entry (e.g. FICO 15% of 3,811; BMW 20% of ~65 SVPs) |
 | Job creation | **16** | AI-driven hiring, each tagged `creationCategory` (adoption vs support), with a numeric `jobsCreated` field (undisclosed counts excluded from totals) |
 | Jobs Never Created | **3** | Work given to AI/robots instead of new hires (IBM, Klarna, DBS), each with the stated basis and math; 1,200 realized and counted, 11,800 future estimates not counted |
-| AI milestones | **421** | Model releases, company launches, acquisitions, partnerships, funding, regulations, and breakthroughs through 2026-10-02, plus California SB 951 (pre-2022 historical backfill included); some carry multiple types (e.g. OpenAI Dots is both a company launch and a model release); 6 entries carry the `publicRelease` badge flag |
+| AI milestones | **486** | Model releases, company launches, acquisitions, partnerships, funding, regulations, and breakthroughs through 2026-12-08 (pre-2022 historical backfill included); one company per entry, names from the company reference file (`src/data/company-registry.json`; Google, Google DeepMind and DeepMind are one company); some carry multiple types (e.g. OpenAI Dots is both a company launch and a model release); 6 entries carry the `publicRelease` badge flag |
 
-Supporting data: company profiles and predictions (**9** predictions across four timeframes, re-grounded "As of Aug 2026"), the archive manifest (136 pages: 98 layoffs, 18 planned, 16 created, 4 never created), and `meta.json` (`dataLastUpdated`, the "Data updated" indicator contract).
+Supporting data: company profiles and predictions (**9** predictions across four timeframes, re-grounded "As of Aug 2026"), the archive manifest (139 pages: 99 layoffs, 20 planned, 16 created, 4 never created), and `meta.json` (`dataLastUpdated`, the "Data updated" indicator contract).
 
 The owner's tracker spreadsheet is the curation source of truth; the dashboard JSON is the published form and the two are kept in sync at publish time.
 
@@ -200,14 +200,16 @@ A lighter weekly workflow follows the same pattern for AI Advances milestones (s
 
 Per the approved implementation plan (2026-08-11), the automation runs on **GitHub Actions** in the dashboard repo: scheduled workflows, no always-on hardware, every run auditable in the Actions log. Estimated operating cost is roughly $5 to $10 per month (API usage; hosting, archiving, and scheduling are free). The earlier n8n/local-machine design is superseded for the runner while its schemas, attribution gate, and acceptance criteria carry forward. Details, schemas, and credentials setup live in the local automation brief and implementation plan; they are intentionally not reproduced here.
 
-### 6.3 Build Status (as of 2026-10-03)
+### 6.3 Build Status (as of 2026-12-10)
 
 - **Workflow A (Research) is built, validated, and scheduled.** `automation/research.py` plus `.github/workflows/research.yml`. Validated by a dry run (35053235405) and a live run (35468244974); the **weekly cron has been live since 2026-09-19** (Mondays 6:00 AM CT). It sweeps four categories: losses, planned, created, and never. Sheets calls retry after a transient stale-TLS error. The staging-append path stays UNTESTED until a run actually stages rows (quiet weeks stage zero by design).
 - **Sheet prep is scripted and validated as idempotent** (`automation/sheet_prep.py` plus the manual-dispatch `sheet-prep.yml` workflow, dry-run by default): control columns, Approval dropdowns, and the AI Advances tab.
 - **Cadence decision:** research runs weekly, Mondays 6:00 AM CT (owner decision 2026-08-11), not every 2 days as first drafted. It is now enabled.
 - **Cost control is a product principle: pipelines never default to premium models.** The research model defaults to `claude-sonnet-5` with hard spend caps (max 10 web searches and 10,000 output tokens per category, env-overridable) and per-category usage logging on every run. Context: 2026-08-11 dry runs on the premium tier burned roughly $36; Sonnet with caps bounds a full run to roughly $1 to $3.
 - **Tracker utility:** `automation/tracker_append.py` (with the manual-dispatch Tracker Append workflow) pushes reviewed, committed payloads to the live tracker sheet through the service account, replacing manual pasting. The tracker has a "Category" column (canonical category labels) and a "Jobs Never Created" tab; future publish automation must fill Category on new rows.
-- **Workflows B (Publish) and C (Advances) are not yet built.** Workflow B must bump `public/data/verified/meta.json` (`dataLastUpdated`) on every data commit; that contract also binds any manual data commit in the meantime.
+- **Workflow B (Publish) is built and in use, run by hand** (`automation/publish.py`, `.github/workflows/publish.yml`; daily schedule not enabled). Live runs 2026-12-08 to 12-09: Barclays, 66 AI Advances milestones, Kroger, Vodafone Germany. Dry run first, then live; a run can be limited to one company. It bumps `meta.json`, commits, and hands the deploy the exact commit it pushed. Not done: archive.org Save Page Now. A dry run cannot show whether a source page will capture cleanly on the live run.
+- **Workflow C (AI Advances research) is built and weekly** (`.github/workflows/advances.yml`, Mondays): stages high and medium significance milestones and skips repeats of staged or published rows.
+- **Research cost, from run logs (estimates):** about $5 for a full job sweep and $2.50 to $7.50 for an AI Advances run (2026-12-08); the earlier $1 to $3 figure was wrong.
 
 ### 6.4 Validation Before Automation
 
@@ -240,7 +242,7 @@ Pipeline acceptance criteria (from the automation brief) additionally require: c
 ## 9. Future Roadmap
 
 - **Phase 3 (project brief): data expansion and refinements.**
-- **Automation build** per the approved GitHub Actions plan: research workflow (done, cron live), then the approval signal, then the publish workflow against a single test row, then the weekly AI Advances workflow, then retire the manual process.
+- **Automation build** per the approved GitHub Actions plan: research (weekly), publish (built, run by hand) and AI Advances research (weekly) are done. Remaining: one clean full run before enabling a publish schedule, an auto-approve rule for AI Advances, and retiring the manual process.
 - **Additional automated content types**: Predictions, Timeline, and AI Advances research queries beyond the initial milestone sweep (schemas pending).
 - **Weekly AI Displacement Brief**: a packaged insight product reading the approved data (deferred; reuses the pipeline).
 - **AI company profiles / milestones tracker automation**: same architecture, different queries (deferred).
@@ -260,4 +262,5 @@ React 19, TypeScript, Vite, Tailwind CSS 4, Recharts, Framer Motion, React Route
 | 1.0 | 2026-08-11 | Initial official PRD |
 | 1.1 | 2026-08-11 | "Jobs Lost to AI" positioning and per-route SEO principle; Data updated indicator, AI Advances toggle/badge, predictions "as of" convention, Needs Manual Capture flow; counts refreshed (9 predictions, publicRelease flags); pipeline build status (Workflow A built, weekly Monday cadence, sonnet-default cost-control principle, meta.json contract) |
 | 1.2 | 2026-10-03 | Headline redefined as Total Jobs Displaced by AI (layoffs + realized Jobs Never Created; planned and future estimates never counted); robot/autonomous-system layoffs in scope (`displacementMode`); Jobs Never Created data product and gate; 13 canonical job categories; dashboard hero redesign and stats widget; social share images and static company pages; Workflow A validated and weekly cron live with a fourth category; tracker_append utility; counts refreshed (96 events, 81 companies, 420 milestones, 131 archive pages, 147 company pages) |
+| 1.4 | 2026-12-10 | Workflows B (publish, run by hand) and C (AI Advances research, weekly) built and in use; company reference file; Google merged into one company; multi-year company reduction plans filed as planned cuts; counts refreshed (99 events, 82 companies, 20 planned, 486 milestones, 139 archive pages, 164 company pages) |
 | 1.3 | 2026-10-12 | Research sources now include the owner's Google Alerts daily digests (Gmail) as leads, gate unchanged; percentage-only announcements recorded with a documented headcount estimate; counts refreshed (98 events, 83 companies, 18 planned, 421 milestones, 136 archive pages, 152 company pages) |

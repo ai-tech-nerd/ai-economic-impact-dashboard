@@ -288,6 +288,9 @@ A deploy dispatched by branch name right after a push can resolve to the previou
 ### Review the whole path before a live run (2026-12-09)
 Owner: problems must be researched and foreseen in one pass and fixed once. Before a live run, review the workflows, the code and every reader of the data, rehearse the full run in a throwaway clone, and bring one list with one fix. Never run live on top of a known open issue.
 
+### One company, one ID (2026-12-10)
+The reference file once mapped every spelling but kept DeepMind, Google DeepMind and Google as three companies; the owner caught it. When adding a company line, check whether it is a unit or brand of a company already listed and add it as an alias instead. Job rows still get IDs from the name in publish.py, so check new layoff companies the same way.
+
 ### Data Verification Standards
 Every displacement event must link to primary sources. Cross-reference with research to distinguish AI-driven displacement from other factors.
 
