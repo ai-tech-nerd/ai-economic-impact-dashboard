@@ -280,7 +280,11 @@ Each company page was re-read from raw page text the same evening (curl for anth
 - Capture rehearsal (publish.py's `capture_source`, playwright 1.65.3 in the scratch folder):
   - As the code is: capture reports ok, but the screenshot is covered by Vodafone's cookie dialog (`tests/vodafone-capture-as-is-2026-12-09.jpg`). The row would publish with a useless screenshot. `CONSENT_BUTTONS` has no German label.
   - With "Alle ablehnen" added to `CONSENT_BUTTONS` (in memory only, repo unchanged): clean screenshot of the article (`tests/vodafone-capture-with-decline-label-2026-12-09.jpg`); 27 paragraphs; excerpt is the article's opening paragraph, in German.
-- Proposed, NOT applied: add "Alle ablehnen" to `CONSENT_BUTTONS`; edit AI Job Losses row 4 (link, position, reason, attribution, quote, Category to company-wide); dry run; live run of that one row.
+- **Planned, not realized:** the page says headcount "wird ... reduziert" over the next two fiscal years, with talks with employee representatives starting early next year. PRD 3.x: planned cuts never count in the headline. The row is staged on AI Job Losses, where it would add 2,300 to the headline; Kroger ("over the next few years") was filed under Planned_Announced. Only 2 of 99 live layoff events use future wording. Recommendation to the owner: file it under Planned_Announced. Owner's call; row not moved.
+- A dry run cannot show the screenshot: the artifact holds the plan and the JSON/HTML diff, no PNG. First proof is the committed screenshot after the live run. Fallback if the runner is blocked: `tests/vodafone-capture-clean-1280x720-2026-12-09.png` via the manual-capture route.
+- `only` matches text inside the Company cell, so `only=Vodafone` limits a run to this row.
+- The one label only helps German sites offering "Alle ablehnen"; capture can still report success with a consent dialog over the screenshot on other non-English sources.
+- Proposed, NOT applied: add "Alle ablehnen" to `CONSENT_BUTTONS`; file the row with Vodafone's page as its source (link, position, reason, attribution, German quote, Category company-wide); one-row dry run; one-row live run on the owner's go.
 
 ## Deploy to GitHub Pages failing (2026-12-08, open)
 - Three failures in a row after 22:00 UTC (run 48173625836 and its re-run, then 48183440426), on top of two earlier today. githubstatus.com showed Actions, Pages and API operational at the time.
