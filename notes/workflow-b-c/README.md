@@ -270,6 +270,18 @@ Each company page was re-read from raw page text the same evening (curl for anth
 - Kroger's archived screenshot was opened: it shows the KOMO article headline and byline, no consent wall.
 - Still open: 30 blank AI Advances rows; American Express Mode; SAP SE jobs number, Category, Mode; Workflow B daily schedule; auto-approve rule.
 
+## Vodafone Germany: the company's own page (2026-12-09, owner: "Yes, find it")
+- Found: https://unternehmen.vodafone.de/newsroom/beschleunigter-umbau-durch-einfachere-strukturen-mehr-ki-staerkere-wettbewerbsfaehigkeit (HTTP 200 via curl; `datePublished` 2026-11-09; headline "Vodafone beschleunigt Umbau: Einfachere Strukturen, mehr KI & stärkere Wettbewerbsfähigkeit").
+- Raw page text (read directly, not from a summary):
+  - "Der Personalbestand wird in den kommenden zwei Geschäftsjahren um rund 2.300 Stellen reduziert." The page never says relocated; "cut or relocated" is press wording.
+  - "Mit den strukturellen Veränderungen und dem erhöhten Einsatz von KI gehen auch Einsparungen bei Sach-, Betriebs- und Personalkosten einher."
+  - "Der Einsatz von KI wird im gesamten Unternehmen ausgeweitet." AI examples: network faults, ad campaigns, support for customer-service staff. The page does not say which roles are cut; the staged row says "customer service roles" and Category customer-support.
+  - Other stated causes: price competition, shrinking TV market, general cost pressure.
+- Capture rehearsal (publish.py's `capture_source`, playwright 1.65.3 in the scratch folder):
+  - As the code is: capture reports ok, but the screenshot is covered by Vodafone's cookie dialog (`tests/vodafone-capture-as-is-2026-12-09.jpg`). The row would publish with a useless screenshot. `CONSENT_BUTTONS` has no German label.
+  - With "Alle ablehnen" added to `CONSENT_BUTTONS` (in memory only, repo unchanged): clean screenshot of the article (`tests/vodafone-capture-with-decline-label-2026-12-09.jpg`); 27 paragraphs; excerpt is the article's opening paragraph, in German.
+- Proposed, NOT applied: add "Alle ablehnen" to `CONSENT_BUTTONS`; edit AI Job Losses row 4 (link, position, reason, attribution, quote, Category to company-wide); dry run; live run of that one row.
+
 ## Deploy to GitHub Pages failing (2026-12-08, open)
 - Three failures in a row after 22:00 UTC (run 48173625836 and its re-run, then 48183440426), on top of two earlier today. githubstatus.com showed Actions, Pages and API operational at the time.
 - Each time `actions/deploy-pages@v4` looked for the `github-pages` artifact about 6 seconds after the upload step finished and found 0; the re-run then found 2. So the upload works and the publish step asks before the artifact is listed.
