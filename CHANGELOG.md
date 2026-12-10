@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-09 — Full publish run: 63 AI Advances and Kroger
+
+### Data
+- `ai-milestones.json`: 424 → 487 (`ms-335`..`ms-397`), 14 new companies. Staging rows 2, 6, 12, 13 were corrected from the companies' own pages first; rows 19 and 56 rejected.
+- `planned-layoffs.json`: Kroger, 3,000 (`plan-021`).
+- Held: Vodafone Germany (source page blocked the screenshot), American Express, SAP SE.
+
+### Verified
+- The deploy started by the publish run built the publish commit (`5320609`); live data changed without a manual re-run.
+
 ## [Unreleased] - 2026-12-09 — Publish path: one change after an end-to-end review (owner: "Yes, apply it")
 
 ### Fixed

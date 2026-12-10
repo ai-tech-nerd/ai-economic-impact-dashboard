@@ -235,7 +235,7 @@ Read session logs only when the user explicitly asks to review a previous sessio
 - All data in `public/data/verified/` as JSON files (root `data/verified/` is stale — do not use)
 - `job-displacement-events.json` - Displacement events with sources
 - `planned-layoffs.json` / `ai-job-creation.json` - Planned cuts and AI-driven job creation (creationCategory: adoption vs support)
-- `ai-milestones.json` - AI milestones (421 as of 2026-10-12); optional `types[]` for multi-type entries
+- `ai-milestones.json` - AI milestones (487 as of 2026-12-09); optional `types[]` for multi-type entries
 - `jobs-never-created.json` - Jobs Never Created (work given to AI/robots instead of hiring). Realized entries count in the headline; `isProjection` future estimates and `disputed` entries never do
 - `predictions.json` - Projections by timeframe, re-grounded "as of" dates
 - `meta.json` - dataLastUpdated (MUST be bumped on every data commit; drives the "Data updated" indicator)
