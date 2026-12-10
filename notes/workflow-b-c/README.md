@@ -286,6 +286,12 @@ Each company page was re-read from raw page text the same evening (curl for anth
 - The one label only helps German sites offering "Alle ablehnen"; capture can still report success with a consent dialog over the screenshot on other non-English sources.
 - Proposed, NOT applied: add "Alle ablehnen" to `CONSENT_BUTTONS`; file the row with Vodafone's page as its source (link, position, reason, attribution, German quote, Category company-wide); one-row dry run; one-row live run on the owner's go.
 
+## Vodafone filed as planned; decline label added (2026-12-09, owner: "Yes, as planned")
+- Code: "Alle ablehnen" added to `CONSENT_BUTTONS` (`3ecb6ce`). 160 tests pass. Local capture with the repo code: ok, 27 paragraphs, 631,619-byte PNG (the covered one was 327,839). Deploy of `3ecb6ce` green.
+- Sheet: new Planned_Announced row 4 (2026-11-09, 2300, Announced, "Company-wide; roles not specified by the company", "over the next two fiscal years", Vodafone's page as the link, confidence 95, German quote, Category company-wide, Mode software, Approved). AI Job Losses row 4 set to Rejected with the note "Moved to Planned_Announced row 4 on 2026-12-09"; its old cells were left as they were.
+- Dry run 48481840097 (`only=Vodafone`, `3ecb6ce`): success, 1 would publish, 0 held: `plan-022`, company `vodafone-germany`, 2,300, company-wide, Telecommunications, DE, timeline "over the next two fiscal years", source "Vodafone Deutschland Newsroom". Layoff file untouched, so no headline change. The runner fetched the page and its screenshot is 625,982 bytes, the size of the clean capture, not the covered one (the image itself is not in the artifact).
+- Not done: the live run (owner's go). After it: open the committed screenshot, check planned total (155,885 + 2,300), the company page, the tracker line in the log.
+
 ## Deploy to GitHub Pages failing (2026-12-08, open)
 - Three failures in a row after 22:00 UTC (run 48173625836 and its re-run, then 48183440426), on top of two earlier today. githubstatus.com showed Actions, Pages and API operational at the time.
 - Each time `actions/deploy-pages@v4` looked for the `github-pages` artifact about 6 seconds after the upload step finished and found 0; the re-run then found 2. So the upload works and the publish step asks before the artifact is listed.
