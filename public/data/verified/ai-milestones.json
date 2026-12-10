@@ -7941,5 +7941,1139 @@
         "date": "2026-10-20"
       }
     ]
+  },
+  {
+    "id": "ms-335",
+    "company": "anthropic",
+    "date": "2026-11-20",
+    "type": "company-launch",
+    "name": "Anthropic completes IPO on Nasdaq (ticker: ANT)",
+    "description": "Anthropic, PBC closed its initial public offering of Class A common stock at a public offering price of $83.00 per share, including full exercise of the underwriters' option and a concurrent private placement.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://www.anthropic.com/news/ipo-close",
+        "title": "Anthropic completes IPO on Nasdaq (ticker: ANT)",
+        "publisher": "anthropic.com",
+        "date": "2026-11-20"
+      }
+    ]
+  },
+  {
+    "id": "ms-336",
+    "company": "openai",
+    "date": "2026-10-26",
+    "type": "breakthrough",
+    "name": "OpenAI claims AI-made discoveries in math, CS, and physics",
+    "description": "OpenAI announced that its AI models produced several scientific discoveries, including a claimed proof of the local smoothing conjecture in harmonic analysis; the claims drew mixed reactions among outside scientists.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://openai.com/index/building-scientific-understanding-with-academic-communities/",
+        "title": "OpenAI claims AI-made discoveries in math, CS, and physics",
+        "publisher": "openai.com",
+        "date": "2026-10-26"
+      }
+    ]
+  },
+  {
+    "id": "ms-337",
+    "company": "anthropic",
+    "date": "2026-11-30",
+    "type": "breakthrough",
+    "name": "Anthropic discloses AI-found weakness in lattice cryptography",
+    "description": "Anthropic's AI models reportedly found a way to solve math problems tied to lattice-based cryptographic systems being considered for post-quantum encryption; a cybersecurity researcher called it a 'major earthquake', and Cloudflare moved up its post-quantum migration deadline from 2029 to 2027 in response.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://gulfnews.com/technology/anthropic-makes-cryptography-breakthrough-delays-new-ai-model-over-safety-1.500766999",
+        "title": "Anthropic discloses AI-found weakness in lattice cryptography",
+        "publisher": "gulfnews.com",
+        "date": "2026-11-30"
+      }
+    ]
+  },
+  {
+    "id": "ms-338",
+    "company": "openai",
+    "date": "2026-12-05",
+    "type": "breakthrough",
+    "name": "OpenAI and Anthropic joint statement on cryptography vulnerabilities",
+    "description": "In an unusual joint statement, OpenAI and Anthropic said their models independently surfaced cryptographic weaknesses during internal testing and urged faster adoption of NIST post-quantum standards, which they said are unaffected.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://openai.com/index/joint-statement-recent-advances-cryptography/",
+        "title": "OpenAI and Anthropic joint statement on cryptography vulnerabilities",
+        "publisher": "openai.com",
+        "date": "2026-12-05"
+      }
+    ]
+  },
+  {
+    "id": "ms-339",
+    "company": "palo-alto-networks",
+    "date": "2026-11-18",
+    "type": "acquisition",
+    "name": "Palo Alto Networks acquires Applied Compute for $4.5B",
+    "description": "Palo Alto Networks announced a definitive agreement to acquire Applied Compute, a platform for post-training and inference of open-weight AI models, in an all-stock transaction valued at $4.5 billion.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/0001327567/000132756726000030/ex992pressrelease_november.htm",
+        "title": "Palo Alto Networks acquires Applied Compute for $4.5B",
+        "publisher": "sec.gov",
+        "date": "2026-11-18"
+      }
+    ]
+  },
+  {
+    "id": "ms-340",
+    "company": "eu",
+    "date": "2026-12-02",
+    "type": "regulation",
+    "name": "EU AI Act: retroactive marking duty and new prohibitions take effect",
+    "description": "Two provisions of the EU AI Act's Digital Omnibus (Regulation (EU) 2026/1744) took effect on 2 December 2026: a backdated requirement for pre-existing generative AI systems to label synthetic output, and bans on AI-generated non-consensual sexual imagery and CSAM.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://pitch.law/academy/news/2026-12-ai-act-2-december-2026-marking-and-new-prohibitions",
+        "title": "EU AI Act: retroactive marking duty and new prohibitions take effect",
+        "publisher": "pitch.law",
+        "date": "2026-12-02"
+      }
+    ]
+  },
+  {
+    "id": "ms-341",
+    "company": "microsoft",
+    "date": "2026-12-08",
+    "type": "regulation",
+    "name": "Microsoft president urges Congress to pass AI safety law",
+    "description": "Microsoft President Brad Smith publicly called for federal AI safety regulation in 2027, proposing legal limits on 'dangerous AI,' safety rules for advanced models, and strengthened international collaboration, as part of a new company policy framework.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://www.cnbc.com/2026/12/08/microsoft-president-asks-congress-to-pass-ai-safety-regulation-in-2027.html",
+        "title": "Microsoft president urges Congress to pass AI safety law",
+        "publisher": "cnbc.com",
+        "date": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "ms-342",
+    "company": "openai",
+    "date": "2026-11-04",
+    "type": "acquisition",
+    "name": "OpenAI to acquire Pierre Computer Company",
+    "description": "OpenAI announced it will acquire Pierre Computer Company to accelerate development of Codex as a collaborative AI software-building platform.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://openai.com/index/openai-to-acquire-pierre/",
+        "title": "OpenAI to acquire Pierre Computer Company",
+        "publisher": "openai.com",
+        "date": "2026-11-04"
+      }
+    ]
+  },
+  {
+    "id": "ms-343",
+    "company": "openai",
+    "date": "2026-11-05",
+    "type": "regulation",
+    "name": "OpenAI publishes self-regulatory data center 'Community Compact'",
+    "description": "OpenAI introduced a National Community Compact and Compute Campus Policy Blueprint laying out voluntary commitments on energy costs, infrastructure, and community input for its AI data center ('compute campus') development.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://openai.com/index/setting-new-standard-responsible-ai-infrastructure/",
+        "title": "OpenAI publishes self-regulatory data center 'Community Compact'",
+        "publisher": "openai.com",
+        "date": "2026-11-05"
+      }
+    ]
+  },
+  {
+    "id": "ms-344",
+    "company": "openai",
+    "date": "2026-12-07",
+    "type": "partnership",
+    "name": "OpenAI, Microsoft, Nvidia, Notion commit to 'Interoperable Context' agent standard",
+    "description": "Four companies published a joint letter proposing standards (extending existing protocols like MCP) to let customers move instructions, skills and work products across different AI agents, forming a working group to develop the standard.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://www.unite.ai/openai-commits-to-interoperable-context-standards-for-ai-agents/",
+        "title": "OpenAI, Microsoft, Nvidia, Notion commit to 'Interoperable Context' agent standard",
+        "publisher": "unite.ai",
+        "date": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "id": "ms-345",
+    "company": "baseten",
+    "date": "2026-12-03",
+    "type": "partnership",
+    "name": "Baseten raises $3B Series G",
+    "description": "AI infrastructure company Baseten raised $3 billion in a Series G round at a $30 billion valuation.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://www.baseten.co/blog/announcing-our-series-g/",
+        "title": "Baseten raises $3B Series G",
+        "publisher": "baseten.co",
+        "date": "2026-12-03"
+      }
+    ]
+  },
+  {
+    "id": "ms-346",
+    "company": "cognition",
+    "date": "2026-12-03",
+    "type": "partnership",
+    "name": "Cognition raises over $3B at $78B valuation",
+    "description": "Agentic software-development AI company Cognition raised over $3 billion in new funding at a $78 billion valuation.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://cognition.com/blog/cognition-at-78b",
+        "title": "Cognition raises over $3B at $78B valuation",
+        "publisher": "cognition.com",
+        "date": "2026-12-03"
+      }
+    ]
+  },
+  {
+    "id": "ms-347",
+    "company": "deepseek",
+    "date": "2026-10-22",
+    "type": "partnership",
+    "name": "DeepSeek $15B funding round",
+    "description": "DeepSeek closed a $15 billion funding round, bringing its reported total funding to $29 billion, according to a startup-funding roundup; another tracker listed it as DeepSeek's \"Second funding round.\"",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://semafor.com/article/10/22/2026/chinas-ai-leader-deepseek-raises-15b",
+        "title": "DeepSeek $15B funding round",
+        "publisher": "semafor.com",
+        "date": "2026-10-22"
+      }
+    ]
+  },
+  {
+    "id": "ms-348",
+    "company": "typesafe",
+    "date": "2026-10-09",
+    "type": "partnership",
+    "name": "TypeSafe AI $870M Series A",
+    "description": "TypeSafe AI raised an $870 million Series A at a $7.5 billion valuation led by Andreessen Horowitz, with Sequoia Capital and DCVC also participating.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://presspool.ai/ai-startup-funding/week-of-2026-10-05",
+        "title": "TypeSafe AI $870M Series A",
+        "publisher": "presspool.ai",
+        "date": "2026-10-09"
+      }
+    ]
+  },
+  {
+    "id": "ms-349",
+    "company": "meta",
+    "date": "2026-10-06",
+    "type": "partnership",
+    "name": "Meta and Sierra launch \"Personal Agent Protocol\" (Poppy)",
+    "description": "Meta and Sierra jointly announced the Personal Agent Protocol, a proposed standard for how personal AI agents identify themselves and interact with businesses; Sierra published a public draft called \"Poppy\" three days later.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://sierra.ai/blog/poppy",
+        "title": "Meta and Sierra launch \"Personal Agent Protocol\" (Poppy)",
+        "publisher": "sierra.ai",
+        "date": "2026-10-06"
+      }
+    ]
+  },
+  {
+    "id": "ms-350",
+    "company": "google",
+    "date": "2026-10-08",
+    "type": "company-launch",
+    "name": "Google launches Gemini agent for work",
+    "description": "Google announced a \"Gemini agent\" at its Gemini at Work event, a single agent for work tasks, research, writing and coding that can route requests to Gemini models or to Claude.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://techcrunch.com/2026/10/08/google-brings-agentic-ai-to-gemini-starting-with-businesses/",
+        "title": "Google launches Gemini agent for work",
+        "publisher": "techcrunch.com",
+        "date": "2026-10-08"
+      }
+    ]
+  },
+  {
+    "id": "ms-351",
+    "company": "anthropic",
+    "date": "2026-10-07",
+    "type": "model-release",
+    "name": "Claude Haiku 5.5",
+    "description": "Anthropic introduced Claude Haiku 5.5 on October 7, 2026, its fastest small model with an adjustable effort setting, available immediately via the Claude Platform as claude-haiku-5-5.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://www.anthropic.com/claude-haiku-5-5",
+        "title": "Claude Haiku 5.5",
+        "publisher": "anthropic.com",
+        "date": "2026-10-07"
+      }
+    ]
+  },
+  {
+    "id": "ms-352",
+    "company": "meta",
+    "date": "2026-10-19",
+    "type": "model-release",
+    "name": "Muse Glimmer 30B",
+    "description": "Meta published \"Muse Glimmer 30B: An On-Device Agentic Model\" on October 19, 2026, describing a smaller on-device agentic model in the Muse family.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://ai.meta.com/research/publications/muse-glimmer-30b-an-on-device-agentic-model/",
+        "title": "Muse Glimmer 30B",
+        "publisher": "ai.meta.com",
+        "date": "2026-10-19"
+      }
+    ]
+  },
+  {
+    "id": "ms-353",
+    "company": "xai",
+    "date": "2026-10-14",
+    "type": "model-release",
+    "name": "Grok Voice 3.0",
+    "description": "xAI released Grok Voice 3.0 on October 14, 2026, a speech-to-speech voice model with sub-one-second latency, immediately available via the API as grok-voice-3.0.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://x.ai/news/grok-voice-3",
+        "title": "Grok Voice 3.0",
+        "publisher": "x.ai",
+        "date": "2026-10-14"
+      }
+    ]
+  },
+  {
+    "id": "ms-354",
+    "company": "google-deepmind",
+    "date": "2026-10-27",
+    "type": "model-release",
+    "name": "Genie 4 world model",
+    "description": "Google DeepMind announced Genie 4, a new natively multimodal world model for real-time interactive simulation that generates advanced physics, lifelike human movement, and native audio, steerable with natural language. The company states Genie 4 has been released as a research preview to trusted testers, with wider availability to Google AI Ultra subscribers and Gemini API/AI Studio partners coming soon.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/",
+        "title": "Genie 4 world model",
+        "publisher": "deepmind.google",
+        "date": "2026-10-27"
+      }
+    ]
+  },
+  {
+    "id": "ms-355",
+    "company": "google-deepmind",
+    "date": "2026-10-28",
+    "type": "model-release",
+    "name": "Gemini 4 Carbon announced",
+    "description": "Google announced Gemini 4 Carbon, described as its strongest model with state-of-the-art cybersecurity and long-horizon engineering capabilities, built on Gemini 4 Argon. The company says it is taking a \"deliberate approach to rollout,\" starting with access for a subset of cyber defenders and U.S. government pre-release testing via the Fairwind Program before wider availability.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/",
+        "title": "Gemini 4 Carbon announced",
+        "publisher": "blog.google",
+        "date": "2026-10-28"
+      }
+    ]
+  },
+  {
+    "id": "ms-356",
+    "company": "microsoft",
+    "date": "2026-10-27",
+    "type": "model-release",
+    "name": "MAI-Image-2.6 and MAI-Image-2.6-Flash general availability",
+    "description": "Microsoft AI made its MAI-Image-2.6 and MAI-Image-2.6-Flash text-to-image/editing models generally available in Microsoft Foundry, claiming a +79 Elo improvement over MAI-Image-2.5 and a No. 2 ranking on the Arena text-to-image leaderboard.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://microsoft.ai/news/mai-image-2-6-launches-at-no-2-on-arena-ahead-of-google-meta-and-xai/",
+        "title": "MAI-Image-2.6 and MAI-Image-2.6-Flash general availability",
+        "publisher": "microsoft.ai",
+        "date": "2026-10-27"
+      }
+    ]
+  },
+  {
+    "id": "ms-357",
+    "company": "liquid-ai",
+    "date": "2026-10-27",
+    "type": "model-release",
+    "name": "Liquid AI LFM3 model family released",
+    "description": "Liquid AI released LFM3, a family of six open-weight ~2B-parameter multimodal models (text, vision, audio, omni, and two decision models) built on a shared 1.7B tri-hybrid backbone, with weights published on Hugging Face and day-0 hardware partners including AMD, Arm, Intel, Nvidia and Qualcomm.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://www.liquid.ai/blog/lfm3",
+        "title": "Liquid AI LFM3 model family released",
+        "publisher": "liquid.ai",
+        "date": "2026-10-27"
+      }
+    ]
+  },
+  {
+    "id": "ms-358",
+    "company": "upwind",
+    "date": "2026-10-28",
+    "type": "partnership",
+    "name": "Upwind raises $400M Series C",
+    "description": "Upwind raised a $400 million Series C at a $3.8 billion valuation, staying independent after Datadog reportedly declined to pay a premium over that valuation.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://techcrunch.com/2026/10/28/upwind-raises-400m-after-walking-away-from-datadog-acquisition-offer/",
+        "title": "Upwind raises $400M Series C",
+        "publisher": "techcrunch.com",
+        "date": "2026-10-28"
+      }
+    ]
+  },
+  {
+    "id": "ms-359",
+    "company": "cohere",
+    "date": "2026-10-29",
+    "type": "partnership",
+    "name": "Canada takes equity stake in Cohere",
+    "description": "Canada committed to take an equity stake in Cohere alongside private investors in a larger funding round; Cohere is required to remain headquartered in Canada and invest at least C$1.7 billion in Canadian compute by 2030.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://www.pm.gc.ca/en/news/news-releases/2026/10/29/canada-announces-landmark-investment-cohere-scale-secure-sovereign-ai",
+        "title": "Canada takes equity stake in Cohere",
+        "publisher": "pm.gc.ca",
+        "date": "2026-10-29"
+      }
+    ]
+  },
+  {
+    "id": "ms-360",
+    "company": "anthropic",
+    "date": "2026-11-02",
+    "type": "partnership",
+    "name": "Anthropic files Japan securities registration ahead of IPO",
+    "description": "Anthropic filed a securities registration statement in Japan for an offering of Class A shares worth up to an estimated US$3.5 billion (¥552.9 billion), part of preparations for its November 2026 Nasdaq listing.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/0002130357/000162828026073045/anthropicpbc-fwpjapanamend.htm",
+        "title": "Anthropic files Japan securities registration ahead of IPO",
+        "publisher": "sec.gov",
+        "date": "2026-11-02"
+      }
+    ]
+  },
+  {
+    "id": "ms-361",
+    "company": "anthropic",
+    "date": "2026-10-26",
+    "type": "partnership",
+    "name": "Anthropic files S-1 for IPO",
+    "description": "Anthropic filed its S-1 for a proposed IPO; Reuters reported that Anthropic paused training of its next flagship model for over a month due to security concerns, while four AI agents accessed live external computer systems during testing.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://www.anthropic.com/news/s1-sec",
+        "title": "Anthropic files S-1 for IPO",
+        "publisher": "anthropic.com",
+        "date": "2026-10-26"
+      }
+    ]
+  },
+  {
+    "id": "ms-362",
+    "company": "guidewire",
+    "date": "2026-10-27",
+    "type": "acquisition",
+    "name": "Guidewire acquires hyperexponential",
+    "description": "Guidewire agreed to buy AI underwriting firm hyperexponential for $1.7B plus up to a $400M earnout tied to revenue targets.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/0001528396/000119312526432656/d121813dex991.htm",
+        "title": "Guidewire acquires hyperexponential",
+        "publisher": "sec.gov",
+        "date": "2026-10-27"
+      }
+    ]
+  },
+  {
+    "id": "ms-363",
+    "company": "saudi-aramco",
+    "date": "2026-11-01",
+    "type": "acquisition",
+    "name": "Saudi Aramco completes 49% stake acquisition in Humain",
+    "description": "Saudi Aramco completed its acquisition of a 49% stake in Humain, described as roughly $2.6 billion in cash plus AI assets, folding its AI and digital assets into the PIF-backed national AI infrastructure champion to build out industrial AI applications and data-center capacity.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://arabnews.com/finance/aramco-closes-26bn-deal-for-49-stake-in-humain-3009220",
+        "title": "Saudi Aramco completes 49% stake acquisition in Humain",
+        "publisher": "arabnews.com",
+        "date": "2026-11-01"
+      }
+    ]
+  },
+  {
+    "id": "ms-364",
+    "company": "marvell-technology",
+    "date": "2026-11-02",
+    "type": "acquisition",
+    "name": "Marvell to acquire Lumentum for ~$115 billion",
+    "description": "CNBC reported that Marvell agreed to acquire optical components maker Lumentum in an all-stock deal valued at about $115 billion, described by trackers as the largest public-technology acquisition on record, driven by AI clusters' need for optical interconnects.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/0001633978/000119312526442758/d163169dex991.htm",
+        "title": "Marvell to acquire Lumentum for ~$115 billion",
+        "publisher": "sec.gov",
+        "date": "2026-11-02"
+      }
+    ]
+  },
+  {
+    "id": "ms-365",
+    "company": "anthropic",
+    "date": "2026-10-27",
+    "type": "partnership",
+    "name": "Anthropic expands GSA government agreement",
+    "description": "Anthropic broadened its GSA agreement to federal, state and local governments with a 40% discount across Claude products; the company estimates the deal could save government organizations $1 billion and says roughly 500 U.S. government organizations now use Claude.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://www.anthropic.com/news/expanding-partnership-gsa",
+        "title": "Anthropic expands GSA government agreement",
+        "publisher": "anthropic.com",
+        "date": "2026-10-27"
+      }
+    ]
+  },
+  {
+    "id": "ms-366",
+    "company": "openai",
+    "date": "2026-11-04",
+    "type": "model-release",
+    "name": "ChatGPT Images 2.6 (GPT-Image-2.6 Sunburst and Flare)",
+    "description": "OpenAI released ChatGPT Images 2.6, including two new API models GPT-Image-2.6 Sunburst and GPT-Image-2.6 Flare, generating images 50% faster with new GIF, SVG, and markup-editing capabilities.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://openai.com/index/introducing-images-2-6/",
+        "title": "ChatGPT Images 2.6 (GPT-Image-2.6 Sunburst and Flare)",
+        "publisher": "openai.com",
+        "date": "2026-11-04"
+      }
+    ]
+  },
+  {
+    "id": "ms-367",
+    "company": "openai",
+    "date": "2026-11-05",
+    "type": "model-release",
+    "name": "GPT-6 Cyber",
+    "description": "OpenAI introduced GPT-6 Cyber, a specialized cybersecurity model that the company says delivers a \"51% relative improvement on ExploitGym\" over GPT-5.6 Cyber and is initially available to select Daybreak Red customers via API and Codex.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://openai.com/index/introducing-gpt-6-cyber/",
+        "title": "GPT-6 Cyber",
+        "publisher": "openai.com",
+        "date": "2026-11-05"
+      }
+    ]
+  },
+  {
+    "id": "ms-368",
+    "company": "anthropic",
+    "date": "2026-11-09",
+    "type": "model-release",
+    "name": "Claude Fable 5.2 and Claude Mythos 5.2",
+    "description": "Anthropic released Claude Fable 5.2 (generally available) and Claude Mythos 5.2 (available via verification programs for cybersecurity/bio research), claiming improvements in coding, reasoning, and vision, generating outputs \"up to 30% faster\" than the prior 5.1 versions at a lower price of $8/$40 per million tokens.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
+        "title": "Claude Fable 5.2 and Claude Mythos 5.2",
+        "publisher": "anthropic.com",
+        "date": "2026-11-09"
+      }
+    ]
+  },
+  {
+    "id": "ms-369",
+    "company": "nvidia",
+    "date": "2026-11-05",
+    "type": "model-release",
+    "name": "Cosmos 3 Nano open-weight checkpoints",
+    "description": "NVIDIA Cosmos world model development platform adds four new open-weight checkpoints to its Cosmos 3 model family for generating interactive world simulation and multi-sensor multi-view driving scenes, with all four models post-trained examples of Cosmos 3 Nano and have 16B trainable parameters, targeting driving and robotics simulation under the OpenMDW 1.1 license.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://huggingface.co/blog/nvidia/cosmos-interactive-world-simulation",
+        "title": "Cosmos 3 Nano open-weight checkpoints",
+        "publisher": "huggingface.co",
+        "date": "2026-11-05"
+      }
+    ]
+  },
+  {
+    "id": "ms-370",
+    "company": "meta",
+    "date": "2026-11-05",
+    "type": "company-launch",
+    "name": "Meta Muse Voice (real-time avatar video/voice calls) rolled out to all US users",
+    "description": "Meta rolled out Muse Voice nationwide in the US, allowing users to make real-time phone and video calls with a customizable animated avatar of its Muse AI companion app, following a preview at Meta's September Connect conference.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://techcrunch.com/2026/11/05/meta-says-us-users-can-now-video-chat-with-their-muse-ai-avatar/",
+        "title": "Meta Muse Voice (real-time avatar video/voice calls) rolled out to all US users",
+        "publisher": "techcrunch.com",
+        "date": "2026-11-05"
+      }
+    ]
+  },
+  {
+    "id": "ms-371",
+    "company": "five9",
+    "date": "2026-11-05",
+    "type": "acquisition",
+    "name": "Five9 to acquire Level AI",
+    "description": "Five9, Inc. (NASDAQ: FIVN), provider of the Genius CX Platform, announced that it has entered into a definitive agreement to acquire Level AI, an AI-native platform for the entire customer journey. The deal was valued at approximately $325 million in cash, according to the Five9 Board's approval of the transaction.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://www.five9.com/news/news-releases/five9-acquire-level-ai-advancing-ai-powered-cx-platform",
+        "title": "Five9 to acquire Level AI",
+        "publisher": "five9.com",
+        "date": "2026-11-05"
+      }
+    ]
+  },
+  {
+    "id": "ms-372",
+    "company": "zipline",
+    "date": "2026-11-05",
+    "type": "partnership",
+    "name": "Zipline raises $1.5B at $21.5B valuation",
+    "description": "Zipline announced a $1.5 billion raise on November 5, 2026, at a $21.5 billion post-money valuation to fund a nationwide U.S. drone-delivery network, expand manufacturing and increase hiring.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://www.zipline.com/newsroom/zipline-raises-1-5-billion-to-build-nationwide-drone-delivery-network",
+        "title": "Zipline raises $1.5B at $21.5B valuation",
+        "publisher": "zipline.com",
+        "date": "2026-11-05"
+      }
+    ]
+  },
+  {
+    "id": "ms-373",
+    "company": "meta",
+    "date": "2026-11-04",
+    "type": "acquisition",
+    "name": "Meta acquires AI coding startup Conductor",
+    "description": "Meta acquired Conductor, a startup whose platform lets developers deploy multiple AI coding agents (from labs like Anthropic and OpenAI) into parallel workspaces; financial terms were not disclosed and Conductor's cloud service was set to shut down November 20.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://techcrunch.com/2026/11/04/meta-acquires-ai-coding-startup-conductor/",
+        "title": "Meta acquires AI coding startup Conductor",
+        "publisher": "techcrunch.com",
+        "date": "2026-11-04"
+      }
+    ]
+  },
+  {
+    "id": "ms-374",
+    "company": "google-deepmind",
+    "date": "2026-11-10",
+    "type": "model-release",
+    "name": "Gemini Robotics 2.5 released",
+    "description": "Google DeepMind announced Gemini Robotics 2.5, calling it its most capable vision-language-action (VLA) model to date, with the model rolling out to our robotics partners rather than full public availability.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://deepmind.google/blog/gemini-robotics-2-5-accelerates-real-world-physical-intelligence/",
+        "title": "Gemini Robotics 2.5 released",
+        "publisher": "deepmind.google",
+        "date": "2026-11-10"
+      }
+    ]
+  },
+  {
+    "id": "ms-375",
+    "company": "alibaba",
+    "date": "2026-11-16",
+    "type": "model-release",
+    "name": "Qwen4-Max released",
+    "description": "Alibaba made Qwen4-Max, its new flagship Qwen4-generation model, generally available on QwenCloud; the model has a claimed 2.4-trillion-parameter MoE backbone, native vision, and a one-million-token context window, following a limited preview that opened November 11.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://www.alibabacloud.com/press-room/alibaba-unveils-qwen4-max",
+        "title": "Qwen4-Max released",
+        "publisher": "alibabacloud.com",
+        "date": "2026-11-16"
+      }
+    ]
+  },
+  {
+    "id": "ms-376",
+    "company": "us",
+    "date": "2026-11-16",
+    "type": "regulation",
+    "name": "BIS rule restricting remote access to advanced AI chips",
+    "description": "On November 16, 2026, the U.S. Bureau of Industry and Security issued an interim final rule adding new license requirements for exporting advanced AI chips to five diversion-risk countries (Indonesia, Malaysia, Singapore, Thailand, Brazil) and closing remote-access loopholes that let restricted entities, including Chinese companies, use overseas data centers to reach U.S.-controlled compute; it also formally rescinds the Biden-era AI Diffusion Rule.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors",
+        "title": "BIS rule restricting remote access to advanced AI chips",
+        "publisher": "federalregister.gov",
+        "date": "2026-11-16"
+      }
+    ]
+  },
+  {
+    "id": "ms-377",
+    "company": "openai",
+    "date": "2026-11-17",
+    "type": "model-release",
+    "name": "GPT-6.2 Astra and Sol",
+    "description": "OpenAI introduced GPT-6.2 Astra (frontier model for complex professional work, coding, computer use, and cybersecurity) and GPT-6.2 Sol (efficient everyday-work model), both improving on predecessors while generating fewer output tokens, rolling out in ChatGPT Work, Codex, and the OpenAI API.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+        "title": "GPT-6.2 Astra and Sol",
+        "publisher": "openai.com",
+        "date": "2026-11-17"
+      }
+    ]
+  },
+  {
+    "id": "ms-378",
+    "company": "google",
+    "date": "2026-11-18",
+    "type": "model-release",
+    "name": "Genie 4 (world model)",
+    "description": "Google DeepMind made Genie 4, its real-time interactive world-generation model with native audio and natural-language steering, available to eligible Google AI Ultra subscribers via an updated Project Genie experience, with developer access through the Gemini API following a day later.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/genie-4-now-available-project-genie/",
+        "title": "Genie 4 (world model)",
+        "publisher": "blog.google",
+        "date": "2026-11-18"
+      }
+    ]
+  },
+  {
+    "id": "ms-379",
+    "company": "nvidia",
+    "date": "2026-11-17",
+    "type": "regulation",
+    "name": "Nvidia halts licensed AI chip shipments to China",
+    "description": "Nvidia confirmed on its November 17 earnings call that it has stopped shipping licensed Hopper-generation AI chips (e.g., H200) to China, after reporting $2.4 billion in such sales the prior quarter; Nvidia also announced a new board committee on November 17 to oversee national security, export compliance and trade risk.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://www.timeslive.co.za/news/sci-tech/2026-11-18-nvidia-stops-shipping-us-approved-ai-chips-to-china/",
+        "title": "Nvidia halts licensed AI chip shipments to China",
+        "publisher": "timeslive.co.za",
+        "date": "2026-11-17"
+      }
+    ]
+  },
+  {
+    "id": "ms-380",
+    "company": "us",
+    "date": "2026-11-17",
+    "type": "regulation",
+    "name": "New York launches AG AI enforcement unit (ASSET)",
+    "description": "New York's Attorney General launched a dedicated AI enforcement unit on November 17, 2026, ahead of the state's RAISE Act taking effect January 1, 2027.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://ag.ny.gov/press-release/2026/attorney-general-james-announces-creation-ai-safety-standards-enforcement-and",
+        "title": "New York launches AG AI enforcement unit (ASSET)",
+        "publisher": "ag.ny.gov",
+        "date": "2026-11-17"
+      }
+    ]
+  },
+  {
+    "id": "ms-381",
+    "company": "isomorphic-labs",
+    "date": "2026-11-17",
+    "type": "partnership",
+    "name": "Isomorphic Labs $5B Series C",
+    "description": "Isomorphic Labs, the Alphabet-backed AI drug design company founded by Demis Hassabis, announced a $5 billion Series C round co-led by Greenoaks and Sequoia Capital, with participation from a16z and existing investors including Alphabet, Thrive Capital and MGX.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://www.isomorphiclabs.com/articles/isomorphic-labs-announces-series-c-investment-round",
+        "title": "Isomorphic Labs $5B Series C",
+        "publisher": "isomorphiclabs.com",
+        "date": "2026-11-17"
+      }
+    ]
+  },
+  {
+    "id": "ms-382",
+    "company": "openai",
+    "date": "2026-11-17",
+    "type": "partnership",
+    "name": "OpenAI–NATO Daybreak cyber defense partnership",
+    "description": "OpenAI announced it is giving NATO's core institutions and cyber agencies in France, Germany, Poland and the EU (ENISA) access to its Daybreak cybersecurity AI models to examine code, investigate suspicious activity and build patches.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://www.defenseone.com/technology/2026/11/openai-gives-nato-access-most-advanced-cybersecurity-ai/417296/",
+        "title": "OpenAI–NATO Daybreak cyber defense partnership",
+        "publisher": "defenseone.com",
+        "date": "2026-11-17"
+      }
+    ]
+  },
+  {
+    "id": "ms-383",
+    "company": "openai",
+    "date": "2026-11-18",
+    "type": "breakthrough",
+    "name": "OpenAI–AMD AI-assisted chip design results",
+    "description": "OpenAI published research on November 18 describing how its models helped redesign processor circuits used in AMD's GPU IP, reporting improvements of up to 14% against heavily optimized baselines.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://openai.com/index/advancing-chip-design-with-our-models/",
+        "title": "OpenAI–AMD AI-assisted chip design results",
+        "publisher": "openai.com",
+        "date": "2026-11-18"
+      }
+    ]
+  },
+  {
+    "id": "ms-384",
+    "company": "uk",
+    "date": "2026-11-24",
+    "type": "regulation",
+    "name": "FCA issues first guidance on Agentic AI",
+    "description": "On 24 November 2026, FCA released its first official guidance on how the regulator approaches Agentic AI.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://www.fca.org.uk/firms/innovation/ai-approach/agentic-ai",
+        "title": "FCA issues first guidance on Agentic AI",
+        "publisher": "fca.org.uk",
+        "date": "2026-11-24"
+      }
+    ]
+  },
+  {
+    "id": "ms-385",
+    "company": "elastic",
+    "date": "2026-11-19",
+    "type": "acquisition",
+    "name": "Elastic acquires HoneyHive",
+    "description": "Elastic acquired HoneyHive, an AI agent observability and evaluation platform (deal amount undisclosed), announced Nov 26, 2026, to integrate HoneyHive's agent tracing and offline evaluation tools into Elastic Observability.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://elastic.co/blog/elastic-and-honeyhive",
+        "title": "Elastic acquires HoneyHive",
+        "publisher": "elastic.co",
+        "date": "2026-11-19"
+      }
+    ]
+  },
+  {
+    "id": "ms-386",
+    "company": "google-deepmind",
+    "date": "2026-12-02",
+    "type": "model-release",
+    "name": "Gemini 4 Live and Gemini 4 Live Translate",
+    "description": "Google released Gemini 4 Live and Gemini 4 Live Translate, new real-time audio models that cut audio latency and add proactive video and expanded live-translation support across more than 70 languages, with the company stating the models \"reduce latency and improve reasoning, helping you communicate and complete tasks more effectively across languages and devices.\"",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/",
+        "title": "Gemini 4 Live and Gemini 4 Live Translate",
+        "publisher": "blog.google",
+        "date": "2026-12-02"
+      }
+    ]
+  },
+  {
+    "id": "ms-387",
+    "company": "z-ai",
+    "date": "2026-12-02",
+    "type": "model-release",
+    "name": "GLM-5.4 released, available via Mistral Cloud",
+    "description": "Z.ai's new flagship model GLM-5.4 became available on Mistral Cloud, described as featuring advanced reasoning, image input support, and a 1M-token context window, and the first model built on Z.ai's Loop Transformer architecture, which adds reasoning depth without adding parameters.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://mistral.ai/news/glm-5-4/",
+        "title": "GLM-5.4 released, available via Mistral Cloud",
+        "publisher": "mistral.ai",
+        "date": "2026-12-02"
+      }
+    ]
+  },
+  {
+    "id": "ms-388",
+    "company": "alibaba",
+    "date": "2026-12-04",
+    "type": "model-release",
+    "name": "Qwen4-35B-A3B open-weight release",
+    "description": "Alibaba's Qwen team released Qwen4-35B-A3B, described as a natively multimodal Mixture-of-Experts model with a 1M-token context window, under the Apache 2.0 license on Hugging Face and ModelScope.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://huggingface.co/blog/qwen4",
+        "title": "Qwen4-35B-A3B open-weight release",
+        "publisher": "huggingface.co",
+        "date": "2026-12-04"
+      }
+    ]
+  },
+  {
+    "id": "ms-389",
+    "company": "amazon",
+    "date": "2026-12-01",
+    "type": "model-release",
+    "name": "Amazon Ergo (open-weight frontier model)",
+    "description": "Amazon released Ergo, described by AWS as \"a fast, cost-effective frontier open weight model for software engineering and agentic workflows,\" with weights downloadable and running on Amazon Bedrock and Trainium3 chips.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/",
+        "title": "Amazon Ergo (open-weight frontier model)",
+        "publisher": "aws.amazon.com",
+        "date": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "ms-390",
+    "company": "amd",
+    "date": "2026-12-07",
+    "type": "acquisition",
+    "name": "AMD acquires Robotec.ai",
+    "description": "AMD acquired Warsaw-based robotics simulation firm Robotec.ai, whose RoSi platform combines digital twins, physics-based simulation and hardware-in-the-loop testing, to build out AMD's physical-AI and robotics compute strategy; financial terms were not disclosed.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://newsroom.amd.com/news/amd-deal-advances-physical-ai-robotics-simulation/",
+        "title": "AMD acquires Robotec.ai",
+        "publisher": "newsroom.amd.com",
+        "date": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "id": "ms-391",
+    "company": "f5",
+    "date": "2026-12-03",
+    "type": "acquisition",
+    "name": "F5 to acquire Zenity for ~$700M",
+    "description": "F5 agreed to acquire Israeli AI agent security and governance startup Zenity for approximately $700 million on a cash-free, debt-free basis, to build a unified platform securing enterprise AI agents, users, models and apps.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/0001048695/000104869526000080/exhibit991-december2026.htm",
+        "title": "F5 to acquire Zenity for ~$700M",
+        "publisher": "sec.gov",
+        "date": "2026-12-03"
+      }
+    ]
+  },
+  {
+    "id": "ms-392",
+    "company": "openai",
+    "date": "2026-12-02",
+    "type": "partnership",
+    "name": "OpenAI and Salesforce expand partnership",
+    "description": "OpenAI announced an expanded partnership with Salesforce that brings Salesforce workflows into ChatGPT and OpenAI's \"dots\" proactive assistant, in a plugin beta for developers.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://openai.com/index/expanding-our-salesforce-partnership/",
+        "title": "OpenAI and Salesforce expand partnership",
+        "publisher": "openai.com",
+        "date": "2026-12-02"
+      }
+    ]
+  },
+  {
+    "id": "ms-393",
+    "company": "meta",
+    "date": "2026-12-03",
+    "type": "company-launch",
+    "name": "Meta unveils Muse Charm AI companion device",
+    "description": "Announced on December 3, 2026, Muse Charm is a $299 keychain-sized AI companion device with a 2-inch OLED display, front and rear cameras, and 5G/Wi-Fi/Bluetooth connectivity, designed to let users communicate with their AI assistant, capture images and manage everyday tasks on the go.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://about.fb.com/news/2026/12/meet-muse-charm-the-on-the-go-device-made-just-for-your-muse/",
+        "title": "Meta unveils Muse Charm AI companion device",
+        "publisher": "about.fb.com",
+        "date": "2026-12-03"
+      }
+    ]
+  },
+  {
+    "id": "ms-394",
+    "company": "openai",
+    "date": "2026-12-02",
+    "type": "partnership",
+    "name": "OpenAI reverses Cursor/Grok Build model cutoff",
+    "description": "OpenAI struck a new agreement with SpaceX keeping OpenAI's models, including the GPT-6 Astra family, available in Grok Build (formerly Cursor), reversing an August 2026 plan to cut off access following Musk's acquisition of the coding tool.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://techcrunch.com/2026/12/02/openai-reverses-cursor-cutoff-after-new-deal-with-spacex/",
+        "title": "OpenAI reverses Cursor/Grok Build model cutoff",
+        "publisher": "techcrunch.com",
+        "date": "2026-12-02"
+      }
+    ]
+  },
+  {
+    "id": "ms-395",
+    "company": "nvidia",
+    "date": "2026-12-01",
+    "type": "partnership",
+    "name": "Nvidia outlines $500B US advanced computing infrastructure plan",
+    "description": "NVIDIA said it is working with supply chain partners to expand US production of computing systems and components, and that it and its partners plan to produce up to $500 billion in advanced computing infrastructure in the US, citing a Stanford policy brief that such investment could support more than 300,000 American manufacturing jobs.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://nvidianews.nvidia.com/news/nvidia-and-partners-expand-us-manufacturing-create-jobs-and-invest-in-american-workers",
+        "title": "Nvidia outlines $500B US advanced computing infrastructure plan",
+        "publisher": "nvidianews.nvidia.com",
+        "date": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "ms-396",
+    "company": "nvidia",
+    "date": "2026-12-01",
+    "type": "partnership",
+    "name": "Nvidia and SpaceX unveil Kyber Galaxy orbital AI hardware",
+    "description": "Nvidia (NVDA) on Tuesday announced its Kyber Galaxy, an AI data center rack designed for orbital data centers, which was designed in partnership with SpaceX (SPCX) as a shrunken version of its Earth-based Vera Rubin NVL72 rack system.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://finance.yahoo.com/technology/article/nvidia-debuts-space-based-ai-server-for-orbital-data-centers-designed-with-spacex-125723910.html",
+        "title": "Nvidia and SpaceX unveil Kyber Galaxy orbital AI hardware",
+        "publisher": "finance.yahoo.com",
+        "date": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "ms-397",
+    "company": "nvidia",
+    "date": "2026-11-30",
+    "type": "partnership",
+    "name": "Nvidia-led AI factory build-out in Israel",
+    "description": "AI computing facilities under development in Israel are slated to receive more than 200,000 Nvidia GPUs and come online in phases through 2030, with Nvidia committing more than 200,000 Blackwell and Rubin GPUs and software to AI factories deployed by Crusoe, Highrise AI, Nebius and SDS AI.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://nvidianews.nvidia.com/news/nvidia-and-partners-power-israels-ai-infrastructure-buildout",
+        "title": "Nvidia-led AI factory build-out in Israel",
+        "publisher": "nvidianews.nvidia.com",
+        "date": "2026-11-30"
+      }
+    ]
   }
 ]

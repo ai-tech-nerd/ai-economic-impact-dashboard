@@ -581,5 +581,35 @@
     "verificationStatus": "verified",
     "status": "announced",
     "timeline": "Substantially complete by end of fiscal Q3 2027"
+  },
+  {
+    "id": "plan-021",
+    "company": "kroger",
+    "companyName": "Kroger",
+    "date": "2026-10-13",
+    "jobsCut": 3000,
+    "jobTypes": [
+      "administrative"
+    ],
+    "jobTypesDetail": [
+      "Corporate employees"
+    ],
+    "industry": "Retail/Grocery",
+    "region": "North America",
+    "country": "US",
+    "aiReplacement": true,
+    "reasonGiven": "Kroger said it would be laying off the corporate positions over the next few years as the company increases its usage of artificial intelligence.",
+    "description": "Kroger announced it will lay off 3,000 corporate employees over the next few years as the company increases its use of artificial intelligence. CEO Greg Foran said in a memo that the company needs to adopt new technology capabilities and reduce duplicative work. Kroger said the AI usage will also help improve customer service.",
+    "sources": [
+      {
+        "url": "https://komonews.com/news/nation-world/kroger-to-lay-off-thousands-of-employees-amid-its-increase-in-ai-usage-ohio-artificial-intelligence",
+        "title": "Kroger to lay off thousands of employees amid its increase in AI usage",
+        "publisher": "KOMO News",
+        "date": "2026-10-13"
+      }
+    ],
+    "verificationStatus": "verified",
+    "status": "announced",
+    "timeline": "over the next few years"
   }
 ]
