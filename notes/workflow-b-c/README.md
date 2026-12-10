@@ -239,6 +239,26 @@ One change proposed (not applied): (a) publish passes the pushed commit to the d
 - Live after the deploys: /ai-advances shows 424 cards, all 424 with a Source link, no console errors. The date-sort fix has no visible effect yet (live data is still in date order).
 - Blocking the 65-row run now: rows 2, 6, 12, 13 corrections and the owner's call on rows 19 and 56.
 
+## Six staging row edits (2026-12-09, owner: "Yes, apply them")
+Each company page was re-read from raw page text the same evening (curl for anthropic.com, baseten.co, cognition.com; the browser for sec.gov) before the cell was written. All cells read back from the sheet afterwards.
+
+| Row | Cell | Was | Now | Page says |
+|---|---|---|---|---|
+| 2 Anthropic IPO | Description | "...closed its proposed initial public offering of Class A common stock, including full exercise of the underwriters' option and a concurrent private placement, after pricing the offering between $70.00 and $78.00 per share." | "Anthropic, PBC closed its initial public offering of Class A common stock at a public offering price of $83.00 per share, including full exercise of the underwriters' option and a concurrent private placement." | "at a public offering price of $83.00 per share"; published Nov 20, 2026 (date unchanged) |
+| 6 Palo Alto Networks | Date | 2026-11-19 | 2026-11-18 | "SANTA CLARA, Calif. — Nov. 18, 2026" |
+| 6 Palo Alto Networks | Description | "...would acquire AI startup Applied Compute, which develops post-training and inference technology for open-weight models, in a deal valued at $4.5 billion including roughly $500 million in cash and prepaid compute commitments." | "Palo Alto Networks announced a definitive agreement to acquire Applied Compute, a platform for post-training and inference of open-weight AI models, in an all-stock transaction valued at $4.5 billion." | "The all-stock transaction is valued at $4.5 billion, subject to adjustments." |
+| 12 Baseten | Date | 2026-12-05 | 2026-12-03 | "Published December 3, 2026" |
+| 12 Baseten | Description | "...at a $30 billion valuation, per Crunchbase." | same without ", per Crunchbase" | "our $3B Series G, bringing Baseten to a $30B valuation" |
+| 13 Cognition | Date | 2026-12-05 | 2026-12-03 | "2026.12.03" |
+| 13 Cognition | Description | "...at a $78 billion valuation, per Crunchbase." | same without ", per Crunchbase" | "raised over $3 billion at a $78 billion valuation" |
+| 19 GPT-6 Sol and Luna (October 2026 update) | Approval | Approved | Rejected | an update to live entry ms-306 (Sep 22) |
+| 56 Gemini 4 Carbon general availability | Approval | Approved | Rejected | row 27 (announced Oct 28) covers the model |
+
+- Not changed: row 6's Name still reads "acquires ... for $4.5B" (the release says agreement to acquire).
+- AI Advances tab now: 66 Approved (3 Published, 63 to publish), 15 Rejected, 30 blank.
+- Dry run 48478453307 after the edits: success. 65 would publish (63 AI Advances, Vodafone Germany, Kroger), 2 held (American Express, SAP SE). Its diff carries the four corrected descriptions and dates.
+- Nothing now blocks the full live run except the owner's go. First real test there: the publish run handing its commit to the deploy.
+
 ## Deploy to GitHub Pages failing (2026-12-08, open)
 - Three failures in a row after 22:00 UTC (run 48173625836 and its re-run, then 48183440426), on top of two earlier today. githubstatus.com showed Actions, Pages and API operational at the time.
 - Each time `actions/deploy-pages@v4` looked for the `github-pages` artifact about 6 seconds after the upload step finished and found 0; the re-run then found 2. So the upload works and the publish step asks before the artifact is listed.
@@ -247,7 +267,7 @@ One change proposed (not applied): (a) publish passes the pushed commit to the d
 - The next push deployed fine (run 48185940438, fbf1cf5), so the failure is intermittent: 3 of the last 14 deploy runs failed (counted 2026-12-08 23:30 UTC), plus one failed re-run. When it fails the live site stays on the last good deploy. Workflow B's publish depends on this deploy.
 
 ## Next Steps
-0. AI Advances staging: first pass done 2026-12-09 (45 Approved, 12 Rejected, 30 for the owner). Company IDs fixed and pushed the same day (9f6a6df). Next: owner rules on the 30 and on the corrections to rows 2, 6, 12, 13; company reference file built (not pushed); Workflow B dry run done twice 2026-12-09 (70 would publish, 2 held); reference file pushed and live (`ad612bd`); limited live run done 2026-12-09 (3 Mistral rows live); deploy and publish fixes pushed (`74310f6`), four clean deploys, dry run clean; next: settle rows 2, 6, 12, 13, 19, 56, then the full live run (confirm the live data changes, and that the deploy built the publish commit) on AI Advances (read the company-ID lines in its log); a live run limited to a few rows; check the live site; then the rest. Owner to decide on the missing Source link first.
+0. AI Advances staging: first pass done 2026-12-09 (45 Approved, 12 Rejected, 30 for the owner). Company IDs fixed and pushed the same day (9f6a6df). Next: owner rules on the 30 and on the corrections to rows 2, 6, 12, 13; company reference file built (not pushed); Workflow B dry run done twice 2026-12-09 (70 would publish, 2 held); reference file pushed and live (`ad612bd`); limited live run done 2026-12-09 (3 Mistral rows live); deploy and publish fixes pushed (`74310f6`), four clean deploys, dry run clean; rows 2, 6, 12, 13 corrected and rows 19, 56 rejected 2026-12-09; next: the full live run on the owner's go (confirm the live data changes, and that the deploy built the publish commit) on AI Advances (read the company-ID lines in its log); a live run limited to a few rows; check the live site; then the rest. Owner to decide on the missing Source link first.
 1. Monday 2026-12-14: first scheduled runs on the new code (Research 11:00 UTC, AI Advances 12:00 UTC). Read both digests: coverage line, any INCOMPLETE marker, cost line.
 2. Owner decides whether to turn on Workflow B's daily schedule (uncomment `schedule` in publish.yml). Once on, every Approved row is processed with no further check (published, or stamped Needs Edit / Needs Manual Capture). Approved and unpublished now: Vodafone Germany (passes the row checks in code: "about 2,300" reads as 2,300; would publish if the Invezz page captures) and American Express (Mode is blank, so it would be stamped Needs Edit). Neither outcome has been run.
 3. After Monday's AI Advances digest: check how many rows were rated low and whether the left-out list looks right; read the "Skipped as a repeat" lines and note any that were a different event.
