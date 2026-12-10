@@ -7887,5 +7887,59 @@
       }
     ],
     "publicRelease": true
+  },
+  {
+    "id": "ms-332",
+    "company": "mistral",
+    "date": "2026-10-06",
+    "type": "model-release",
+    "name": "Mistral Large 4 (public preview)",
+    "description": "Mistral AI launched a public preview of Mistral Large 4 on October 6, 2026, a ~1 trillion-parameter (52B active) open-weight multimodal model, with Mistral stating it \"significantly outperform[s] any open-weight model developed in the US or Europe.\"",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://mistral.ai/news/mistral-large-4/",
+        "title": "Mistral Large 4 (public preview)",
+        "publisher": "mistral.ai",
+        "date": "2026-10-06"
+      }
+    ]
+  },
+  {
+    "id": "ms-333",
+    "company": "mistral",
+    "date": "2026-10-15",
+    "type": "model-release",
+    "name": "Timestral",
+    "description": "Mistral AI released Timestral on October 15, 2026, a 209-million-parameter model for probabilistic time-series forecasting that it says outperforms larger models on CPU.",
+    "category": "",
+    "significance": "low",
+    "sources": [
+      {
+        "url": "https://mistral.ai/news/timestral/",
+        "title": "Timestral",
+        "publisher": "mistral.ai",
+        "date": "2026-10-15"
+      }
+    ]
+  },
+  {
+    "id": "ms-334",
+    "company": "mistral",
+    "date": "2026-10-20",
+    "type": "model-release",
+    "name": "Voxtral 3 audio model family",
+    "description": "Mistral AI released the Voxtral 3 family on October 20, 2026, comprising Voxtral TTS 3, Voxtral Mini Transcribe 3, Voxtral Mini Transcribe Realtime 3, and Voxtral Small Transcribe 3, all in Public Preview.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://docs.mistral.ai/resources/release-note/2026-10-20-voxtral-3-audio-family-release",
+        "title": "Voxtral 3 audio model family",
+        "publisher": "docs.mistral.ai",
+        "date": "2026-10-20"
+      }
+    ]
   }
 ]
