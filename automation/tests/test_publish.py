@@ -194,6 +194,24 @@ class TestEntries:
         # The shared resolver, used by the job tabs, is unchanged.
         assert resolve_company_slug("Mistral AI", mapping) == "mistral-ai"
 
+    def test_already_in_json_compares_name_for_advances(self):
+        # Two live milestones share one announcement and one day.
+        with open(os.path.join(publish.VERIFIED_DIR, "ai-milestones.json"),
+                  encoding="utf-8") as handle:
+            live = json.load(handle)
+        veo = next(e for e in live if e.get("name")
+                   == "Veo Announced (Text-to-Video)")
+        url = veo["sources"][0]["url"]
+        parsed = {"date": veo["date"], "url": url}
+        already = publish.already_in_json
+        assert already(live, parsed, {"Name": "Veo Announced (Text-to-Video)"})
+        assert already(live, parsed, {"Name": " imagen 3 unveiled "})
+        # A third milestone from the same page is new, not a repeat.
+        assert not already(live, parsed, {"Name": "Gemini 1.5 Flash"})
+        # Job rows have no Name: date + link is still enough.
+        assert already(live, parsed, {})
+        assert not already(live, {"date": "2031-01-01", "url": url}, {})
+
     def test_company_registry_file(self):
         entries = load_company_registry()
         ids = [entry["id"] for entry in entries]

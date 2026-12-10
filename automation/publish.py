@@ -1058,13 +1058,22 @@ def save_json_like(path, original_text, data):
 
 
 def already_in_json(entries, parsed, row):
-    """True when an entry with the same date and source URL exists."""
+    """
+    True when an entry with the same date and source URL exists. AI
+    Advances rows (the only ones with a Name) must also match on name:
+    one announcement can carry several milestones on the same day.
+    """
+    name = (row.get("Name") or "").strip().lower()
     for entry in entries:
         if entry.get("date") != parsed["date"]:
             continue
         urls = {s.get("url") for s in entry.get("sources", [])}
-        if parsed["url"] in urls:
-            return True
+        if parsed["url"] not in urls:
+            continue
+        entry_name = (entry.get("name") or entry.get("title") or "")
+        if name and entry_name.strip().lower() != name:
+            continue
+        return True
     return False
 
 

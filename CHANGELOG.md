@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-09 — Publish path: one change after an end-to-end review (owner: "Yes, apply it")
+
+### Fixed
+- Deploy built the previous commit after a publish: `publish.yml` now passes the pushed commit and `deploy.yml` checks out that commit (`ref` input; a push still builds the pushed commit).
+- Deploy failed about 1 run in 5: `deploy.yml` is now two jobs, `build` then `deploy` (GitHub's standard Pages layout).
+- `already_in_json` matched on date + source link only; AI Advances rows now also match on name, so a second milestone from the same announcement is not skipped.
+- Static company pages listed milestones in file order; `scripts/prerender-seo.mjs` now sorts by date.
+
+### Changed
+- Timeline cards link the entry's first source when the old `source` field is absent: all 424 cards now show "Source" (19 before).
+- `docs/PROJECT_ARCHITECTURE.md`: one line on the deploy steps.
+- Tests: 160 pass (1 new).
+
+## [Unreleased] - 2026-12-09 — First AI Advances publish (owner: "Yes, run Mistral")
+
+### Published
+- 3 Mistral AI milestones (ms-332 to ms-334) through Workflow B, limited with `only=Mistral`. Timeline 421 -> 424. Bot commit `3bf9fbe`.
+
+### Known issue
+- The deploy dispatched by the publish run built the previous commit (timing race after the push). Deploy re-run by hand; data verified live. Fixed in the entry above.
+
 ## [Unreleased] - 2026-12-09 — Company reference file (owner-approved: "Yes, build it")
 
 ### Added

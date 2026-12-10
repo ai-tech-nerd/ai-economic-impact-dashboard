@@ -128,7 +128,9 @@ jobs:
           git push origin HEAD:main
           # A failed dispatch must not skip finalize (the next run would
           # find nothing to commit and never deploy). Warn instead.
-          if ! gh workflow run deploy.yml --ref main; then
+          # Name the pushed commit: right after a push the branch name
+          # can still resolve to the previous commit.
+          if ! gh workflow run deploy.yml --ref main -f ref="$(git rev-parse HEAD)"; then
             echo "::warning::Could not dispatch deploy.yml. Run 'Deploy to GitHub Pages' manually."
           fi
 

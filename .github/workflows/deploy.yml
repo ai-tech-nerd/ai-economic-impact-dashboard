@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit to build (blank = latest on the branch)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -14,13 +19,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-deploy:
+  # Build and deploy are separate jobs (GitHub's standard Pages layout):
+  # the deploy job starts only after the build job, and its uploaded
+  # site, is complete. As one job, the deploy step sometimes asked for
+  # the upload before it was listed and failed.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # The publish workflow passes the commit it just pushed, so this
+      # builds exactly that commit. A push builds the pushed commit.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -39,5 +49,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

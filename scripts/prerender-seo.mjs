@@ -332,7 +332,7 @@ ${list(c.events, (e) => `<li>${esc(fmtDate(e.date))}: ${fmt(e.jobsCut)} jobs. ${
 ${c.planned.length ? `<h2>Planned cuts and hiring freezes</h2>` : ""}
 ${list(c.planned, (e) => `<li>${esc(fmtDate(e.date))}: ${fmt(e.jobsCut)} jobs. ${esc(e.reasonGiven || "")}</li>`)}
 ${c.milestones.length ? `<h2>AI milestones</h2>` : ""}
-${list(c.milestones.slice(-15).reverse(), (m) => `<li>${esc(fmtDate(m.date))}: ${esc(m.name || m.title)}</li>`)}
+${list([...c.milestones].sort((a, b) => a.date.localeCompare(b.date)).slice(-15).reverse(), (m) => `<li>${esc(fmtDate(m.date))}: ${esc(m.name || m.title)}</li>`)}
 ${NAV}`;
   let html = applyHead(shell, { title, description, path, image: `${SITE}/og/company/${c.id}.png` });
   html = html.replace('<div id="root">', `<div id="root">${body}`);

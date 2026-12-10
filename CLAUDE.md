@@ -282,6 +282,12 @@ A "$1–3 per run" estimate was wrong by 3–8x; the logs showed about $8–9. E
 ### Company names live in one file (2026-12-09)
 Timeline company and jurisdiction IDs, display names and other spellings are in `src/data/company-registry.json`. Publish reads it to pick an ID and adds a line for a new company; both pages and the share-image script read it for names; deploy fails if a timeline entry's company has no line. Do NOT add name tables to pages or to `publish.py`. Joint rows are filed under the first-named company (owner ruling).
 
+### A green deploy after publish can be the old commit (2026-12-09)
+A deploy dispatched by branch name right after a push can resolve to the previous commit and succeed without the new data. `publish.yml` now passes the pushed commit to `deploy.yml` (`ref` input). Do NOT go back to dispatching by branch name alone. After a live publish run, confirm the live data changed, not just that the deploy is green.
+
+### Review the whole path before a live run (2026-12-09)
+Owner: problems must be researched and foreseen in one pass and fixed once. Before a live run, review the workflows, the code and every reader of the data, rehearse the full run in a throwaway clone, and bring one list with one fix. Never run live on top of a known open issue.
+
 ### Data Verification Standards
 Every displacement event must link to primary sources. Cross-reference with research to distinguish AI-driven displacement from other factors.
 

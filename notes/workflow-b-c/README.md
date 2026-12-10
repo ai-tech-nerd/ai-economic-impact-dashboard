@@ -190,6 +190,48 @@ The owner said 87 rows were too many to approve by hand, so the first pass was d
 - First real run of the per-row `company id` log lines: worked. The reference-file code (auto-add, hold) was not in this run.
 - Evidence: `tests/dry-run-2026-12-09-plan.json`, `tests/dry-run-2026-12-09-advances-rows.json`, `tests/dry-run-2026-12-09-changes.txt`.
 
+## Company reference file pushed; repeat dry run (2026-12-09, owner: "Yes, push it")
+- Commit `ad612bd` pushed to main. Deploy run 48469963338 succeeded; its log shows "Company reference file OK (97 entries)", 153 company pages, 296 share images.
+- Live site checked in the browser: /companies has 153 companies, the 12 raw IDs now show names (Nvidia, Alibaba, SpaceX, Stripe, Japan Government...), none left raw; /ai-advances has 69 filter entries and 421 cards, no raw ID; /companies/nvidia heading is "Nvidia"; no console errors.
+- Repeat dry run 48470254594 on `ad612bd`: success, same result (70 would publish, 2 held), new "Validate company reference file" step passed. Its `ai-milestones.json`, `archive-manifest.json` and `meta.json` changes are identical to the first run's. The only differences are model-written wording on the two job rows (Vodafone Germany and Kroger descriptions, Kroger publisher text), which varies run to run. The reference file was not changed by the run (no company was new to it), so auto-add and the hold are still covered only by the offline test.
+- Next: limited live run. Candidate `only` = "Mistral" (rows 23, 24, 25; existing ID; matches no job row and none of rows 2, 6, 12, 13).
+
+## First live AI Advances run: Mistral only (2026-12-09, owner: "Yes, run Mistral")
+- Run 48471889597 on `ad612bd`, `dry_run=false`, `only=Mistral`. Success. 3 published, 0 held: rows 23, 24, 25 as ms-332 (Mistral Large 4, public preview), ms-333 (Timestral), ms-334 (Voxtral 3 audio model family), all under `mistral`. No job row matched.
+- Bot commit `3bf9fbe`: `ai-milestones.json` (+54 lines, 421 -> 424) and `meta.json` (2026-12-08 -> 2026-12-09). The reference file was not touched (no new company).
+- Sheet read back: the three rows show "Published 2026-12-09" and "ai-milestones.json ms-332/333/334". Row 22 (xAI) and row 26 (Google DeepMind) untouched.
+- BUG FOUND, deploy built the old commit. The workflow pushed at 04:26:38Z and dispatched `deploy.yml --ref main` at 04:26:40Z; GitHub still resolved `main` to `ad612bd`, so deploy 48471986145 succeeded but rebuilt the previous commit and the site stayed at 421. The Barclays run on 2026-12-08 did not hit this, so it is a timing race, not a constant.
+- Recovered by dispatching `deploy.yml` again by hand (run 48472299335, built `3bf9fbe`, success). Live check after it: site data has 424 milestones and meta 2026-12-09; /ai-advances shows 424 cards with the three entries labelled "Mistral AI", newest date Oct 20, 2026, filter "Mistral AI (8)", no raw ID; /companies/mistral lists all three; no console errors.
+- Not fixed (needs approval). Proposed: in `publish.yml`, after the push, wait until the GitHub API reports `main` at the pushed commit (poll up to about a minute) before dispatching the deploy. Until then: after every live run, compare the deploy run's commit with the publish commit and dispatch the deploy again if it is behind.
+- As expected and still open: the three cards show no Source link.
+
+## End-to-end review before the 65-row run (2026-12-09, after owner: "We need to stop running into bugs")
+Read-only. Nothing changed, nothing run live. Scope: `publish.yml`, `deploy.yml`, `publish.py` build and finalize, every reader of `ai-milestones.json` in `src/` and `scripts/`, and the 65 remaining Approved rows.
+
+Rehearsal: scratch clone of `3bf9fbe` with all 65 rows plus Vodafone Germany and Kroger added. Both checks pass, build, prerender and share images succeed: 489 milestones, 169 company pages (16 new), 312 share images. New company pages carry proper names (Palo Alto Networks, F5, Z.ai, Baseten, Saudi Aramco). Not covered: the pages rendered in a browser with 489 entries (the live page renders 424 with the same code).
+
+Problems, all of them:
+1. Deploy builds the wrong commit (found in the live run). The dispatch names the branch, not the commit.
+2. Deploy fails about 1 run in 5 (open since 2026-12-08): the publish step asks for the artifact before it is listed. The live run went ahead on top of this known issue.
+3. "Already published" check matches on date + source link only (`already_in_json`). Two different milestones from one announcement on one day would be treated as one: the second is skipped and stamped Published. Live data already has two such pairs (Veo / Imagen 3, 2024-05-14; Apple Intelligence / Apple-OpenAI, 2024-06-10). None among the 65.
+4. Static company pages list the last 15 milestones in file order (`prerender-seo.mjs:335`); every other reader sorts by date. Rehearsal shows Nvidia listed Nov 30, Dec 1, Dec 1, Nov 17.
+5. Already there, not new: the timeline card links only the old `source` field; 405 of 424 entries have `sources` and show no link.
+
+Checked and fine: a re-run after a failed finalize publishes nothing twice; stamps go to the planned row number, so rows sharing a company and date (6 pairs among the 65) are stamped correctly unless the sheet is re-sorted during the two-minute run; all types and significance values already in use; no empty fields, no future dates, all links https; no repeat of a live entry except the two below; concurrency groups stop two publishes or two deploys overlapping; keepalive workflow covers the 60-day cron rule.
+
+Content, owner's call (recommendations): row 19 "GPT-6 Sol and GPT-6 Luna (October 2026 update)" is a system-card update to the live Sep 22 entry (reject); rows 27 and 56 are Gemini 4 Carbon announced (Oct 28, limited) and generally available (Nov 10) (keep 27, reject 56); rows 2, 6, 12, 13 need the corrections already listed. A full run with no `only` also publishes Vodafone Germany (+2,300 on the headline) and Kroger planned, and stamps American Express and SAP SE "Needs Edit".
+
+One change proposed (not applied): (a) publish passes the pushed commit to the deploy and `deploy.yml` checks out that commit (actions/checkout `ref` accepts a SHA, per its README); (b) split `deploy.yml` into build and deploy jobs, GitHub's standard layout, UNTESTED until a few manual deploys run; (c) add the name to the already-published check for AI Advances, with a test on the Veo / Imagen 3 pair; (d) sort by date at `prerender-seo.mjs:335`; (e) if the owner wants Source links, the card reads `sources[0]`. Then: rehearsal again, a few manual deploys, one dry run, one live run.
+
+## The one change, applied (2026-12-09, owner: "Yes, apply it")
+- (a) `publish.yml` dispatches `deploy.yml` with `-f ref=<pushed commit>`; `deploy.yml` checks out `inputs.ref || github.sha`.
+- (b) `deploy.yml` split into `build` and `deploy` jobs.
+- (c) `already_in_json` also compares the name when the row has one (AI Advances). Test uses the live Veo / Imagen 3 pair.
+- (d) `scripts/prerender-seo.mjs` sorts a company's milestones by date before taking the last 15.
+- (e) Timeline card links `source` or, without it, the first of `sources`.
+- Verified before the push: 160 tests, `tsc`, eslint; rehearsal clone with 489 milestones rebuilt, all 71 company pages with milestones list newest first (Nvidia now Dec 1, Dec 1, Nov 30, Nov 17); preview: 424 of 424 cards have a Source link with an http(s) address, no console errors.
+- Deploy and dry-run results after the push: see the next section.
+
 ## Deploy to GitHub Pages failing (2026-12-08, open)
 - Three failures in a row after 22:00 UTC (run 48173625836 and its re-run, then 48183440426), on top of two earlier today. githubstatus.com showed Actions, Pages and API operational at the time.
 - Each time `actions/deploy-pages@v4` looked for the `github-pages` artifact about 6 seconds after the upload step finished and found 0; the re-run then found 2. So the upload works and the publish step asks before the artifact is listed.
@@ -198,7 +240,7 @@ The owner said 87 rows were too many to approve by hand, so the first pass was d
 - The next push deployed fine (run 48185940438, fbf1cf5), so the failure is intermittent: 3 of the last 14 deploy runs failed (counted 2026-12-08 23:30 UTC), plus one failed re-run. When it fails the live site stays on the last good deploy. Workflow B's publish depends on this deploy.
 
 ## Next Steps
-0. AI Advances staging: first pass done 2026-12-09 (45 Approved, 12 Rejected, 30 for the owner). Company IDs fixed and pushed the same day (9f6a6df). Next: owner rules on the 30 and on the corrections to rows 2, 6, 12, 13; company reference file built (not pushed); Workflow B dry run done 2026-12-09 (70 would publish, 2 held); push the reference file; limited live run on AI Advances (read the company-ID lines in its log); a live run limited to a few rows; check the live site; then the rest. Owner to decide on the missing Source link first.
+0. AI Advances staging: first pass done 2026-12-09 (45 Approved, 12 Rejected, 30 for the owner). Company IDs fixed and pushed the same day (9f6a6df). Next: owner rules on the 30 and on the corrections to rows 2, 6, 12, 13; company reference file built (not pushed); Workflow B dry run done twice 2026-12-09 (70 would publish, 2 held); reference file pushed and live (`ad612bd`); limited live run done 2026-12-09 (3 Mistral rows live); next: fix the deploy race in `publish.yml` (needs approval), settle rows 2, 6, 12, 13, then the remaining 65 rows on AI Advances (read the company-ID lines in its log); a live run limited to a few rows; check the live site; then the rest. Owner to decide on the missing Source link first.
 1. Monday 2026-12-14: first scheduled runs on the new code (Research 11:00 UTC, AI Advances 12:00 UTC). Read both digests: coverage line, any INCOMPLETE marker, cost line.
 2. Owner decides whether to turn on Workflow B's daily schedule (uncomment `schedule` in publish.yml). Once on, every Approved row is processed with no further check (published, or stamped Needs Edit / Needs Manual Capture). Approved and unpublished now: Vodafone Germany (passes the row checks in code: "about 2,300" reads as 2,300; would publish if the Invezz page captures) and American Express (Mode is blank, so it would be stamped Needs Edit). Neither outcome has been run.
 3. After Monday's AI Advances digest: check how many rows were rated low and whether the left-out list looks right; read the "Skipped as a repeat" lines and note any that were a different event.
@@ -206,6 +248,7 @@ The owner said 87 rows were too many to approve by hand, so the first pass was d
 4. Optional: make the Sheets append retry read back before re-sending; trim queries.yml if weekly cost (~$8–9) should come down.
 
 ## Lessons Learned
+- A deploy dispatched right after a push can build the previous commit (2026-12-09). A green deploy is not proof the data is live: check the deploy run's commit, or the live data count.
 - A run must tell "search failed" from "nothing found" in code; the model's wording is not a signal.
 - Probe with one batch (`max_units` 1, dry run) before any change to the search tool or batch size; quote cost from the run log.
 - A harness with the model removed exposed silent fallbacks: required facts must hold the row, not default.

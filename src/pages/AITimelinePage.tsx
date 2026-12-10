@@ -244,9 +244,9 @@ export function AITimelinePage({ milestones }: AITimelinePageProps) {
                 <p className="text-xs text-surface-400">
                   {COMPANY_NAMES[milestone.company] || milestone.company}
                 </p>
-                {milestone.source && (
+                {(milestone.source || milestone.sources?.[0]?.url) && (
                   <a
-                    href={milestone.source}
+                    href={milestone.source || milestone.sources?.[0]?.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-xs text-primary-500 hover:text-primary-600 font-medium no-underline"
