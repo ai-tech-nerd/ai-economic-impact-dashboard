@@ -1,0 +1,12 @@
+ .../source-archive/2026-10-08-honeybook/index.html |    2 +-
+ .../2026-10-13-kroger-planned-screenshot.png       |  Bin 0 -> 168520 bytes
+ .../2026-10-13-kroger-planned/index.html           |   95 ++
+ .../source-archive/2026-10-22-barclays/index.html  |    2 +-
+ .../2026-11-09-vodafone-germany-screenshot.png     |  Bin 0 -> 219359 bytes
+ .../2026-11-09-vodafone-germany/index.html         |   95 ++
+ public/data/source-archive/archive-manifest.json   |   26 +
+ public/data/verified/ai-milestones.json            | 1224 ++++++++++++++++++++
+ public/data/verified/job-displacement-events.json  |   28 +
+ public/data/verified/meta.json                     |    2 +-
+ public/data/verified/planned-layoffs.json          |   30 +
+ 11 files changed, 1501 insertions(+), 3 deletions(-)

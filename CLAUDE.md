@@ -224,6 +224,7 @@ Read session logs only when the user explicitly asks to review a previous sessio
 | `src/pages/*.tsx` | Page components |
 | `src/hooks/useData.ts` | Data fetching hook |
 | `public/data/verified/*.json` | Verified event data (CANONICAL — the root `data/verified/` is a stale legacy copy) |
+| `src/data/company-registry.json` | Company reference file: timeline company/jurisdiction IDs, display names, other spellings |
 | `docs/PRD.md` + `docs/PROJECT_ARCHITECTURE.md` | Official product and technical docs |
 | `docs/about-the-dashboard.md` | Full project description |
 
@@ -277,6 +278,9 @@ One API call per category came back empty with "Server tool use limit exceeded d
 
 ### Quote API cost from run logs, never from a guess (2026-12-08)
 A "$1–3 per run" estimate was wrong by 3–8x; the logs showed about $8–9. Every run logs tokens, searches and an estimated cost and the digest carries the same line. Re-read those numbers before quoting a cost, and say it is an estimate (the Anthropic Console has the billed figure).
+
+### Company names live in one file (2026-12-09)
+Timeline company and jurisdiction IDs, display names and other spellings are in `src/data/company-registry.json`. Publish reads it to pick an ID and adds a line for a new company; both pages and the share-image script read it for names; deploy fails if a timeline entry's company has no line. Do NOT add name tables to pages or to `publish.py`. Joint rows are filed under the first-named company (owner ruling).
 
 ### Data Verification Standards
 Every displacement event must link to primary sources. Cross-reference with research to distinguish AI-driven displacement from other factors.

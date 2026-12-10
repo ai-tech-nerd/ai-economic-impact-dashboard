@@ -1,0 +1,546 @@
+[
+ {
+  "row": 2,
+  "id": "ms-332",
+  "company": "anthropic",
+  "date": "2026-11-20",
+  "type": "company-launch",
+  "name": "Anthropic completes IPO on Nasdaq (ticker: ANT)"
+ },
+ {
+  "row": 3,
+  "id": "ms-333",
+  "company": "openai",
+  "date": "2026-10-26",
+  "type": "breakthrough",
+  "name": "OpenAI claims AI-made discoveries in math, CS, and physics"
+ },
+ {
+  "row": 4,
+  "id": "ms-334",
+  "company": "anthropic",
+  "date": "2026-11-30",
+  "type": "breakthrough",
+  "name": "Anthropic discloses AI-found weakness in lattice cryptography"
+ },
+ {
+  "row": 5,
+  "id": "ms-335",
+  "company": "openai",
+  "date": "2026-12-05",
+  "type": "breakthrough",
+  "name": "OpenAI and Anthropic joint statement on cryptography vulnerabilities"
+ },
+ {
+  "row": 6,
+  "id": "ms-336",
+  "company": "palo-alto-networks",
+  "date": "2026-11-19",
+  "type": "acquisition",
+  "name": "Palo Alto Networks acquires Applied Compute for $4.5B"
+ },
+ {
+  "row": 7,
+  "id": "ms-337",
+  "company": "eu",
+  "date": "2026-12-02",
+  "type": "regulation",
+  "name": "EU AI Act: retroactive marking duty and new prohibitions take effect"
+ },
+ {
+  "row": 8,
+  "id": "ms-338",
+  "company": "microsoft",
+  "date": "2026-12-08",
+  "type": "regulation",
+  "name": "Microsoft president urges Congress to pass AI safety law"
+ },
+ {
+  "row": 9,
+  "id": "ms-339",
+  "company": "openai",
+  "date": "2026-11-04",
+  "type": "acquisition",
+  "name": "OpenAI to acquire Pierre Computer Company"
+ },
+ {
+  "row": 10,
+  "id": "ms-340",
+  "company": "openai",
+  "date": "2026-11-05",
+  "type": "regulation",
+  "name": "OpenAI publishes self-regulatory data center 'Community Compact'"
+ },
+ {
+  "row": 11,
+  "id": "ms-341",
+  "company": "openai",
+  "date": "2026-12-07",
+  "type": "partnership",
+  "name": "OpenAI, Microsoft, Nvidia, Notion commit to 'Interoperable Context' agent standard"
+ },
+ {
+  "row": 12,
+  "id": "ms-342",
+  "company": "baseten",
+  "date": "2026-12-05",
+  "type": "partnership",
+  "name": "Baseten raises $3B Series G"
+ },
+ {
+  "row": 13,
+  "id": "ms-343",
+  "company": "cognition",
+  "date": "2026-12-05",
+  "type": "partnership",
+  "name": "Cognition raises over $3B at $78B valuation"
+ },
+ {
+  "row": 15,
+  "id": "ms-344",
+  "company": "deepseek",
+  "date": "2026-10-22",
+  "type": "partnership",
+  "name": "DeepSeek $15B funding round"
+ },
+ {
+  "row": 16,
+  "id": "ms-345",
+  "company": "typesafe",
+  "date": "2026-10-09",
+  "type": "partnership",
+  "name": "TypeSafe AI $870M Series A"
+ },
+ {
+  "row": 17,
+  "id": "ms-346",
+  "company": "meta",
+  "date": "2026-10-06",
+  "type": "partnership",
+  "name": "Meta and Sierra launch \"Personal Agent Protocol\" (Poppy)"
+ },
+ {
+  "row": 18,
+  "id": "ms-347",
+  "company": "google",
+  "date": "2026-10-08",
+  "type": "company-launch",
+  "name": "Google launches Gemini agent for work"
+ },
+ {
+  "row": 19,
+  "id": "ms-348",
+  "company": "openai",
+  "date": "2026-10-07",
+  "type": "model-release",
+  "name": "GPT-6 Sol and GPT-6 Luna (October 2026 update)"
+ },
+ {
+  "row": 20,
+  "id": "ms-349",
+  "company": "anthropic",
+  "date": "2026-10-07",
+  "type": "model-release",
+  "name": "Claude Haiku 5.5"
+ },
+ {
+  "row": 21,
+  "id": "ms-350",
+  "company": "meta",
+  "date": "2026-10-19",
+  "type": "model-release",
+  "name": "Muse Glimmer 30B"
+ },
+ {
+  "row": 22,
+  "id": "ms-351",
+  "company": "xai",
+  "date": "2026-10-14",
+  "type": "model-release",
+  "name": "Grok Voice 3.0"
+ },
+ {
+  "row": 23,
+  "id": "ms-352",
+  "company": "mistral",
+  "date": "2026-10-06",
+  "type": "model-release",
+  "name": "Mistral Large 4 (public preview)"
+ },
+ {
+  "row": 24,
+  "id": "ms-353",
+  "company": "mistral",
+  "date": "2026-10-15",
+  "type": "model-release",
+  "name": "Timestral"
+ },
+ {
+  "row": 25,
+  "id": "ms-354",
+  "company": "mistral",
+  "date": "2026-10-20",
+  "type": "model-release",
+  "name": "Voxtral 3 audio model family"
+ },
+ {
+  "row": 26,
+  "id": "ms-355",
+  "company": "google-deepmind",
+  "date": "2026-10-27",
+  "type": "model-release",
+  "name": "Genie 4 world model"
+ },
+ {
+  "row": 27,
+  "id": "ms-356",
+  "company": "google-deepmind",
+  "date": "2026-10-28",
+  "type": "model-release",
+  "name": "Gemini 4 Carbon announced"
+ },
+ {
+  "row": 28,
+  "id": "ms-357",
+  "company": "microsoft",
+  "date": "2026-10-27",
+  "type": "model-release",
+  "name": "MAI-Image-2.6 and MAI-Image-2.6-Flash general availability"
+ },
+ {
+  "row": 29,
+  "id": "ms-358",
+  "company": "liquid-ai",
+  "date": "2026-10-27",
+  "type": "model-release",
+  "name": "Liquid AI LFM3 model family released"
+ },
+ {
+  "row": 32,
+  "id": "ms-359",
+  "company": "upwind",
+  "date": "2026-10-28",
+  "type": "partnership",
+  "name": "Upwind raises $400M Series C"
+ },
+ {
+  "row": 33,
+  "id": "ms-360",
+  "company": "cohere",
+  "date": "2026-10-29",
+  "type": "partnership",
+  "name": "Canada takes equity stake in Cohere"
+ },
+ {
+  "row": 34,
+  "id": "ms-361",
+  "company": "anthropic",
+  "date": "2026-11-02",
+  "type": "partnership",
+  "name": "Anthropic files Japan securities registration ahead of IPO"
+ },
+ {
+  "row": 38,
+  "id": "ms-362",
+  "company": "anthropic",
+  "date": "2026-10-26",
+  "type": "partnership",
+  "name": "Anthropic files S-1 for IPO"
+ },
+ {
+  "row": 39,
+  "id": "ms-363",
+  "company": "guidewire",
+  "date": "2026-10-27",
+  "type": "acquisition",
+  "name": "Guidewire acquires hyperexponential"
+ },
+ {
+  "row": 42,
+  "id": "ms-364",
+  "company": "saudi-aramco",
+  "date": "2026-11-01",
+  "type": "acquisition",
+  "name": "Saudi Aramco completes 49% stake acquisition in Humain"
+ },
+ {
+  "row": 43,
+  "id": "ms-365",
+  "company": "marvell-technology",
+  "date": "2026-11-02",
+  "type": "acquisition",
+  "name": "Marvell to acquire Lumentum for ~$115 billion"
+ },
+ {
+  "row": 45,
+  "id": "ms-366",
+  "company": "anthropic",
+  "date": "2026-10-27",
+  "type": "partnership",
+  "name": "Anthropic expands GSA government agreement"
+ },
+ {
+  "row": 46,
+  "id": "ms-367",
+  "company": "openai",
+  "date": "2026-11-04",
+  "type": "model-release",
+  "name": "ChatGPT Images 2.6 (GPT-Image-2.6 Sunburst and Flare)"
+ },
+ {
+  "row": 47,
+  "id": "ms-368",
+  "company": "openai",
+  "date": "2026-11-05",
+  "type": "model-release",
+  "name": "GPT-6 Cyber"
+ },
+ {
+  "row": 48,
+  "id": "ms-369",
+  "company": "anthropic",
+  "date": "2026-11-09",
+  "type": "model-release",
+  "name": "Claude Fable 5.2 and Claude Mythos 5.2"
+ },
+ {
+  "row": 49,
+  "id": "ms-370",
+  "company": "nvidia",
+  "date": "2026-11-05",
+  "type": "model-release",
+  "name": "Cosmos 3 Nano open-weight checkpoints"
+ },
+ {
+  "row": 51,
+  "id": "ms-371",
+  "company": "meta",
+  "date": "2026-11-05",
+  "type": "company-launch",
+  "name": "Meta Muse Voice (real-time avatar video/voice calls) rolled out to all US users"
+ },
+ {
+  "row": 52,
+  "id": "ms-372",
+  "company": "five9",
+  "date": "2026-11-05",
+  "type": "acquisition",
+  "name": "Five9 to acquire Level AI"
+ },
+ {
+  "row": 54,
+  "id": "ms-373",
+  "company": "zipline",
+  "date": "2026-11-05",
+  "type": "partnership",
+  "name": "Zipline raises $1.5B at $21.5B valuation"
+ },
+ {
+  "row": 55,
+  "id": "ms-374",
+  "company": "meta",
+  "date": "2026-11-04",
+  "type": "acquisition",
+  "name": "Meta acquires AI coding startup Conductor"
+ },
+ {
+  "row": 56,
+  "id": "ms-375",
+  "company": "google-deepmind",
+  "date": "2026-11-10",
+  "type": "model-release",
+  "name": "Gemini 4 Carbon general availability"
+ },
+ {
+  "row": 57,
+  "id": "ms-376",
+  "company": "google-deepmind",
+  "date": "2026-11-10",
+  "type": "model-release",
+  "name": "Gemini Robotics 2.5 released"
+ },
+ {
+  "row": 59,
+  "id": "ms-377",
+  "company": "alibaba",
+  "date": "2026-11-16",
+  "type": "model-release",
+  "name": "Qwen4-Max released"
+ },
+ {
+  "row": 63,
+  "id": "ms-378",
+  "company": "us",
+  "date": "2026-11-16",
+  "type": "regulation",
+  "name": "BIS rule restricting remote access to advanced AI chips"
+ },
+ {
+  "row": 68,
+  "id": "ms-379",
+  "company": "openai",
+  "date": "2026-11-17",
+  "type": "model-release",
+  "name": "GPT-6.2 Astra and Sol"
+ },
+ {
+  "row": 69,
+  "id": "ms-380",
+  "company": "google",
+  "date": "2026-11-18",
+  "type": "model-release",
+  "name": "Genie 4 (world model)"
+ },
+ {
+  "row": 74,
+  "id": "ms-381",
+  "company": "nvidia",
+  "date": "2026-11-17",
+  "type": "regulation",
+  "name": "Nvidia halts licensed AI chip shipments to China"
+ },
+ {
+  "row": 76,
+  "id": "ms-382",
+  "company": "us",
+  "date": "2026-11-17",
+  "type": "regulation",
+  "name": "New York launches AG AI enforcement unit (ASSET)"
+ },
+ {
+  "row": 78,
+  "id": "ms-383",
+  "company": "isomorphic-labs",
+  "date": "2026-11-17",
+  "type": "partnership",
+  "name": "Isomorphic Labs $5B Series C"
+ },
+ {
+  "row": 81,
+  "id": "ms-384",
+  "company": "openai",
+  "date": "2026-11-17",
+  "type": "partnership",
+  "name": "OpenAI–NATO Daybreak cyber defense partnership"
+ },
+ {
+  "row": 82,
+  "id": "ms-385",
+  "company": "openai",
+  "date": "2026-11-18",
+  "type": "breakthrough",
+  "name": "OpenAI–AMD AI-assisted chip design results"
+ },
+ {
+  "row": 85,
+  "id": "ms-386",
+  "company": "uk",
+  "date": "2026-11-24",
+  "type": "regulation",
+  "name": "FCA issues first guidance on Agentic AI"
+ },
+ {
+  "row": 86,
+  "id": "ms-387",
+  "company": "elastic",
+  "date": "2026-11-19",
+  "type": "acquisition",
+  "name": "Elastic acquires HoneyHive"
+ },
+ {
+  "row": 89,
+  "id": "ms-388",
+  "company": "google-deepmind",
+  "date": "2026-12-02",
+  "type": "model-release",
+  "name": "Gemini 4 Live and Gemini 4 Live Translate"
+ },
+ {
+  "row": 91,
+  "id": "ms-389",
+  "company": "z-ai",
+  "date": "2026-12-02",
+  "type": "model-release",
+  "name": "GLM-5.4 released, available via Mistral Cloud"
+ },
+ {
+  "row": 92,
+  "id": "ms-390",
+  "company": "alibaba",
+  "date": "2026-12-04",
+  "type": "model-release",
+  "name": "Qwen4-35B-A3B open-weight release"
+ },
+ {
+  "row": 93,
+  "id": "ms-391",
+  "company": "amazon",
+  "date": "2026-12-01",
+  "type": "model-release",
+  "name": "Amazon Ergo (open-weight frontier model)"
+ },
+ {
+  "row": 98,
+  "id": "ms-392",
+  "company": "amd",
+  "date": "2026-12-07",
+  "type": "acquisition",
+  "name": "AMD acquires Robotec.ai"
+ },
+ {
+  "row": 101,
+  "id": "ms-393",
+  "company": "f5",
+  "date": "2026-12-03",
+  "type": "acquisition",
+  "name": "F5 to acquire Zenity for ~$700M"
+ },
+ {
+  "row": 102,
+  "id": "ms-394",
+  "company": "openai",
+  "date": "2026-12-02",
+  "type": "partnership",
+  "name": "OpenAI and Salesforce expand partnership"
+ },
+ {
+  "row": 105,
+  "id": "ms-395",
+  "company": "meta",
+  "date": "2026-12-03",
+  "type": "company-launch",
+  "name": "Meta unveils Muse Charm AI companion device"
+ },
+ {
+  "row": 108,
+  "id": "ms-396",
+  "company": "openai",
+  "date": "2026-12-02",
+  "type": "partnership",
+  "name": "OpenAI reverses Cursor/Grok Build model cutoff"
+ },
+ {
+  "row": 110,
+  "id": "ms-397",
+  "company": "nvidia",
+  "date": "2026-12-01",
+  "type": "partnership",
+  "name": "Nvidia outlines $500B US advanced computing infrastructure plan"
+ },
+ {
+  "row": 111,
+  "id": "ms-398",
+  "company": "nvidia",
+  "date": "2026-12-01",
+  "type": "partnership",
+  "name": "Nvidia and SpaceX unveil Kyber Galaxy orbital AI hardware"
+ },
+ {
+  "row": 112,
+  "id": "ms-399",
+  "company": "nvidia",
+  "date": "2026-11-30",
+  "type": "partnership",
+  "name": "Nvidia-led AI factory build-out in Israel"
+ }
+]

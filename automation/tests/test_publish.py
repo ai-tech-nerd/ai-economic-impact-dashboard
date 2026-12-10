@@ -2,17 +2,21 @@
 
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+import publish  # noqa: E402
+from research import normalize_company  # noqa: E402
 from publish import (  # noqa: E402
     build_entry, clean_described, description_is_grounded,
     description_problems,
     insert_manifest_entry, json_dump_like, make_excerpt, nav_html,
     next_id, normalize_date, parse_count, render_archive_page,
     replace_nav, resolve_company_slug, resolve_milestone_company,
-    company_slug_map, tracker_row,
+    company_slug_map, company_registry_lookup, dump_company_registry,
+    load_company_registry, new_registry_entry, tracker_row,
     unique_dir_name, validate_row,
 )
 
@@ -111,12 +115,11 @@ class TestEntries:
             == "2026-11-09-vodafone-germany-2"
 
     def test_milestone_company_ids(self):
-        # IDs already on the timeline, as company_slug_map sees them.
-        mapping = company_slug_map([{"company": slug} for slug in (
-            "openai", "anthropic", "meta", "mistral", "typesafe",
-            "cognition", "google", "google-deepmind", "microsoft",
-            "nvidia", "alibaba", "amazon", "amd", "eu", "us", "uk",
-            "canada")])
+        # IDs, names and spellings come from the real reference file;
+        # `mapping` stands in for company IDs found in the job data.
+        mapping = company_slug_map([{"company": "salesforce",
+                                     "companyName": "Salesforce"}])
+        lookup = company_registry_lookup(load_company_registry())
         cases = {
             # other spellings of a company already on the timeline
             "Mistral AI": "mistral",
@@ -169,9 +172,81 @@ class TestEntries:
             "Tencent (Hunyuan)": "tencent",
         }
         for name, expected in cases.items():
-            assert resolve_milestone_company(name, mapping) == expected, name
+            assert resolve_milestone_company(name, mapping, lookup) \
+                == expected, name
+        # A company known only from the job data keeps that ID.
+        assert resolve_milestone_company("Salesforce, Inc.", mapping,
+                                         lookup) == "salesforce"
+        assert resolve_milestone_company("US Government", mapping,
+                                         lookup) == "us"
+        # A joint name is filed under its first company only when that
+        # company is in the file; otherwise the row waits (None).
+        assert resolve_milestone_company("Anthropic + Acme Robotics",
+                                         mapping, lookup) == "anthropic"
+        for joint in ("Acme Robotics and OpenAI", "Acme / Beta Labs",
+                      "Ernst and Young"):
+            assert resolve_milestone_company(joint, mapping, lookup) \
+                is None, joint
+        # A name that gives no ID waits too (never an empty ID).
+        for no_id in ("", "智谱", "!!!"):
+            assert resolve_milestone_company(no_id, mapping, lookup) \
+                is None, no_id
         # The shared resolver, used by the job tabs, is unchanged.
         assert resolve_company_slug("Mistral AI", mapping) == "mistral-ai"
+
+    def test_company_registry_file(self):
+        entries = load_company_registry()
+        ids = [entry["id"] for entry in entries]
+        assert len(ids) == len(set(ids))
+        for entry in entries:
+            assert re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", entry["id"]), entry
+            assert entry["name"].strip(), entry
+            assert entry["kind"] in ("company", "jurisdiction"), entry
+            assert isinstance(entry["aliases"], list), entry
+        # Loading and saving must not rewrite the file.
+        with open(publish.COMPANY_REGISTRY_PATH, encoding="utf-8") as handle:
+            assert dump_company_registry(entries) == handle.read()
+        # A spelling may not also be another entry's ID, spelling or
+        # name, and two entries may not share a display name, except
+        # the old `us-government` ID, which `us` deliberately covers
+        # ("US Government" and "United States" both resolve to `us`).
+        shared_names = {("us", "us-government")}
+        owner = {}
+        for entry in entries:
+            keys = {normalize_company(entry["id"].replace("-", " "))}
+            keys |= {normalize_company(a) for a in entry["aliases"]}
+            for key in keys:
+                first = owner.setdefault(key, entry["id"])
+                assert first == entry["id"] or (first, entry["id"]) \
+                    in shared_names, (key, first, entry["id"])
+        names = {}
+        for entry in entries:
+            key = normalize_company(entry["name"])
+            first = names.setdefault(key, entry["id"])
+            taken = owner.get(key, entry["id"])
+            assert taken == entry["id"] or (taken, entry["id"]) \
+                in shared_names, (key, taken, entry["id"])
+            assert first == entry["id"] or (first, entry["id"]) \
+                in shared_names, (key, first, entry["id"])
+        # Every company ID on the timeline has a line.
+        with open(os.path.join(publish.VERIFIED_DIR, "ai-milestones.json"),
+                  encoding="utf-8") as handle:
+            live = {entry["company"] for entry in json.load(handle)}
+        assert not live - set(ids), sorted(live - set(ids))
+
+    def test_new_registry_entry(self):
+        assert new_registry_entry("acme-robotics", "Acme Robotics, Inc. "
+                                  "(robot arm)", "2026-12-10") == {
+            "id": "acme-robotics", "name": "Acme Robotics",
+            "kind": "company", "aliases": [], "added": "publish 2026-12-10"}
+        assert new_registry_entry("peru", "Government of Peru",
+                                  "2026-12-10") == {
+            "id": "peru", "name": "Peru", "kind": "jurisdiction",
+            "aliases": [], "added": "publish 2026-12-10"}
+        line = dump_company_registry([new_registry_entry(
+            "zed", "Zed", "2026-12-10")])
+        assert line == ('[\n  {"id": "zed", "name": "Zed", "kind": "company",'
+                        ' "aliases": [], "added": "publish 2026-12-10"}\n]\n')
 
     def test_tracker_row_uses_labels(self):
         row = losses_row(Category="customer-support, operations")
@@ -263,3 +338,90 @@ class TestArchive:
             with open(os.path.join(root, rel), encoding="utf-8") as handle:
                 text = handle.read()
             assert json_dump_like(text, json.loads(text)) == text
+
+
+def test_build_advances_company_ids_offline(monkeypatch, tmp_path, capsys):
+    """
+    The build loop on AI Advances rows, with copies of the data files
+    and a made-up staging tab: known spellings land on existing IDs, a
+    new company gets one line in the reference file, and an unlisted
+    joint name is held and adds nothing.
+    """
+    import shutil
+
+    verified = tmp_path / "verified"
+    shutil.copytree(publish.VERIFIED_DIR, verified)
+    archive = tmp_path / "source-archive"
+    archive.mkdir()
+    shutil.copy(publish.MANIFEST_PATH, archive / "archive-manifest.json")
+    registry_path = tmp_path / "company-registry.json"
+    shutil.copy(publish.COMPANY_REGISTRY_PATH, registry_path)
+    monkeypatch.setattr(publish, "VERIFIED_DIR", str(verified))
+    monkeypatch.setattr(publish, "META_PATH", str(verified / "meta.json"))
+    monkeypatch.setattr(publish, "ARCHIVE_DIR", str(archive))
+    monkeypatch.setattr(publish, "MANIFEST_PATH",
+                        str(archive / "archive-manifest.json"))
+    monkeypatch.setattr(publish, "COMPANY_REGISTRY_PATH", str(registry_path))
+    monkeypatch.setattr(publish, "PLAN_PATH", str(tmp_path / "plan.json"))
+    monkeypatch.setenv("SHEET_STAGING_ID", "offline-test")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(publish, "get_sheets_service", lambda: None)
+
+    header = ["Date", "Company", "Type", "Name", "Description", "Category",
+              "Significance", "Source Link", "Confidence", "Attribution",
+              "Quote", "Approval", "Archive Status", "Archive Link"]
+
+    def staged(day, company, approval="Approved"):
+        return [f"2031-01-{day:02d}", company, "partnership",
+                f"Test milestone {day}", "Test description.", "", "medium",
+                f"https://example.com/test-{day}", "90", "Test", "",
+                approval, "", ""]
+
+    rows = [header,
+            staged(1, "Mistral AI"),
+            staged(2, "OpenAI and Anthropic"),
+            staged(3, "Acme Robotics, Inc. (robot arm)"),
+            staged(4, "Acme Robotics"),
+            staged(5, "Zeta Labs and OpenAI"),
+            staged(6, "Government of Peru"),
+            staged(7, "U.S. Department of Commerce (BIS)"),
+            staged(8, "Never Approved Co", approval="")]
+    monkeypatch.setattr(publish, "read_staging", lambda service, sheet_id: {
+        "advances": ("AI Advances", header, rows)})
+
+    publish.build(dry_run=True)
+
+    with open(verified / "ai-milestones.json", encoding="utf-8") as handle:
+        published = {entry["name"]: entry["company"]
+                     for entry in json.load(handle)
+                     if entry.get("name", "").startswith("Test milestone")}
+    assert published == {
+        "Test milestone 1": "mistral", "Test milestone 2": "openai",
+        "Test milestone 3": "acme-robotics",
+        "Test milestone 4": "acme-robotics",
+        "Test milestone 6": "peru", "Test milestone 7": "us"}
+
+    before = load_company_registry(os.path.join(
+        os.path.dirname(__file__), "..", "..", "src", "data",
+        "company-registry.json"))
+    after = load_company_registry(str(registry_path))
+    assert after[:len(before)] == before
+    added = after[len(before):]
+    assert [(e["id"], e["name"], e["kind"]) for e in added] == [
+        ("acme-robotics", "Acme Robotics", "company"),
+        ("peru", "Peru", "jurisdiction")]
+    assert all(e["added"].startswith("publish ") for e in added)
+    with open(registry_path, encoding="utf-8") as handle:
+        assert handle.read() == dump_company_registry(after)
+
+    with open(tmp_path / "plan.json", encoding="utf-8") as handle:
+        plan = json.load(handle)
+    assert [e["id"] for e in plan["new_companies"]] == ["acme-robotics",
+                                                        "peru"]
+    held = [s for s in plan["stamps"] if s["company"] == "Zeta Labs and "
+            "OpenAI"]
+    assert len(held) == 1 and held[0]["status"].startswith("Needs Edit")
+    log = capsys.readouterr().out
+    assert "company id: mistral" in log
+    assert "NEW company added to the reference file: acme-robotics" in log
+    assert log.count("NEW company added") == 2

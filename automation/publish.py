@@ -63,6 +63,10 @@ VERIFIED_DIR = os.path.join(REPO_ROOT, "public", "data", "verified")
 ARCHIVE_DIR = os.path.join(REPO_ROOT, "public", "data", "source-archive")
 MANIFEST_PATH = os.path.join(ARCHIVE_DIR, "archive-manifest.json")
 META_PATH = os.path.join(VERIFIED_DIR, "meta.json")
+# One line per timeline company or jurisdiction: ID, display name, other
+# spellings. Read here for company IDs and by the site for names.
+COMPANY_REGISTRY_PATH = os.path.join(REPO_ROOT, "src", "data",
+                                     "company-registry.json")
 MANUAL_CAPTURE_DIR = os.path.join(REPO_ROOT, "automation", "manual-captures")
 PLAN_PATH = os.path.join(REPO_ROOT, "automation", "out", "publish-plan.json")
 SITE = "https://aishift.michaelkristof.com"
@@ -366,45 +370,69 @@ def resolve_company_slug(name, mapping):
 
 
 # ------------------------------------------------------------
-# AI Advances: company IDs
+# AI Advances: company IDs (company reference file)
 # ------------------------------------------------------------
 # The timeline groups and filters milestones by `company`, so a staged
 # Company cell has to land on the ID the timeline already uses. The
 # staged text is never edited for this (it also feeds research's repeat
-# check); the mapping lives here. Keys are written as they appear in
-# staging and normalised once at import with normalize_company.
+# check). IDs, display names and other spellings live in
+# src/data/company-registry.json, which the site reads too.
 #
-# Filing rules (owner can overrule any line):
-#   - other spellings of a company already on the timeline -> its ID
-#   - joint rows -> the first-named company, or the acquirer
+# Filing rules (owner-confirmed 2026-12-09):
+#   - a name, ID or listed spelling in the file -> that ID
 #   - government bodies -> their jurisdiction ("us", "eu", "uk"), the
 #     way earlier entries were filed (ms-144, ms-285, ms-295)
-MILESTONE_COMPANY_ALIASES = {
-    # Other spellings of a company already on the timeline.
-    "Mistral AI": "mistral",
-    "TypeSafe AI": "typesafe",
-    "Cognition AI": "cognition",
-    # Corporate suffix after a comma ("F5, Inc.").
-    "F5, Inc.": "f5",
-    # Joint rows: first-named company, or the acquirer.
-    "OpenAI and Anthropic": "openai",
-    "Anthropic and OpenAI": "anthropic",
-    "OpenAI, Microsoft, Nvidia, Notion": "openai",
-    "Meta Platforms / Sierra": "meta",
-    "Saudi Aramco / Humain": "saudi-aramco",
-    # US state bodies -> "us".
-    "Colorado Department of Law": "us",
-    "New York Attorney General's Office": "us",
-    # Other government bodies.
-    "White House": "us",
-    "Financial Conduct Authority": "uk",
-}
+#   - joint rows -> the first-named company, when it is in the file
+#   - anything else is a new company and gets a line in the file
 
-# Jurisdiction rules for names the table cannot list in advance. A name
-# matches when it is one of `starts` exactly ("United States"), or
-# starts with one and, where `needs` is set, also contains one of those
-# words ("U.S. Department of Commerce" is the US government; "U.S.
-# Steel" is not).
+REGISTRY_KINDS = ("company", "jurisdiction")
+REGISTRY_KEYS = ("id", "name", "kind", "aliases", "added")
+
+
+def dump_company_registry(entries):
+    """
+    The reference file's text: a JSON array with one entry per line, so
+    it reads as a list and a new company is a one-line diff.
+    """
+    lines = []
+    for entry in entries:
+        ordered = {key: entry[key] for key in REGISTRY_KEYS if key in entry}
+        ordered.update({k: v for k, v in entry.items() if k not in ordered})
+        lines.append("  " + json.dumps(ordered, ensure_ascii=False))
+    return "[\n" + ",\n".join(lines) + "\n]\n"
+
+
+def load_company_registry(path=None):
+    """Entries of the company reference file (list of dicts)."""
+    with open(path or COMPANY_REGISTRY_PATH, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def company_registry_lookup(entries):
+    """
+    normalized text -> ID, for every listed spelling, ID and display
+    name. Spellings win over IDs ("US Government" is listed under `us`,
+    not the old `us-government` ID) and IDs over names; within one kind
+    the first entry wins ("United States" is `us`, which is listed
+    before `us-government`).
+    """
+    lookup = {}
+    for entry in entries:
+        for alias in entry.get("aliases", []):
+            lookup.setdefault(normalize_company(alias), entry["id"])
+    for entry in entries:
+        lookup.setdefault(normalize_company(entry["id"].replace("-", " ")),
+                          entry["id"])
+    for entry in entries:
+        lookup.setdefault(normalize_company(entry["name"]), entry["id"])
+    return lookup
+
+
+# Jurisdiction rules for government names the file cannot list in
+# advance. A name matches when it is one of `starts` exactly ("United
+# States"), or starts with one and, where `needs` is set, also contains
+# one of those words ("U.S. Department of Commerce" is the US
+# government; "U.S. Steel" is not).
 MILESTONE_GOVERNMENT_WORDS = {
     "department", "congress", "senate", "house", "bureau", "commission",
     "agency", "office", "administration", "government", "court",
@@ -421,8 +449,13 @@ MILESTONE_JURISDICTION_RULES = [
      "needs": None},
 ]
 
-_MILESTONE_ALIAS_LOOKUP = {normalize_company(name): slug
-                           for name, slug in MILESTONE_COMPANY_ALIASES.items()}
+# What separates the companies of a joint row ("OpenAI and Anthropic",
+# "Meta Platforms / Sierra", "OpenAI, Microsoft, Nvidia, Notion").
+JOINT_NAME_SPLIT = re.compile(r"\s+and\s+|\s*/\s*|\s*,\s*|\s*\+\s*", re.I)
+# A corporate suffix after a comma is not a second company ("F5, Inc.").
+TRAILING_SUFFIX = re.compile(
+    r",?\s+(inc|corp|corporation|ltd|llc|plc)\.?$", re.I)
+GOVERNMENT_OF = re.compile(r"^governments? of (the )?", re.I)
 
 
 def milestone_company_core(name):
@@ -431,19 +464,27 @@ def milestone_company_core(name):
     return text.split("(")[0].strip() or text.strip()
 
 
-def resolve_milestone_company(name, mapping):
-    """
-    Company ID for an AI Advances row.
+def milestone_company_display(name):
+    """Core name without a trailing corporate suffix: "F5, Inc." -> "F5"."""
+    return TRAILING_SUFFIX.sub("", milestone_company_core(name)).strip()
 
-    Order: the alias table (full text, then the text before the first
-    bracket), the jurisdiction rules, then the shared resolver on the
-    text before the first bracket (an existing ID when the name is
-    known, else a slug of the name). "Government of X" resolves as X.
-    Job tabs do not use this.
+
+def resolve_milestone_company(name, mapping, lookup):
+    """
+    Company ID for an AI Advances row, or None when the row must wait.
+
+    Order: the reference file (full text, then the text before the
+    first bracket); the jurisdiction rules; "Government of X" as X; for
+    a joint name, its first-named company when that is in the file
+    (None otherwise: a joint name is never added as a company); then
+    the shared resolver on the text before the first bracket (an ID
+    from the job data when the name is known there, else a slug of the
+    name). `lookup` comes from company_registry_lookup. Job tabs do not
+    use this.
     """
     core = milestone_company_core(name)
     for candidate in (name, core):
-        slug = _MILESTONE_ALIAS_LOOKUP.get(normalize_company(candidate))
+        slug = lookup.get(normalize_company(candidate))
         if slug:
             return slug
     key = normalize_company(core)
@@ -455,10 +496,26 @@ def resolve_milestone_company(name, mapping):
         if starts and (rule["needs"] is None or words & rule["needs"]):
             return rule["slug"]
     # "Government of Vietnam" -> "vietnam" (or the country's existing ID).
-    country = re.sub(r"^government of (the )?", "", key)
+    country = normalize_company(GOVERNMENT_OF.sub("", core))
     if country and country != key:
-        return mapping.get(country) or slugify(country)
-    return resolve_company_slug(core, mapping)
+        return lookup.get(country) or slugify(country) or None
+    display = milestone_company_display(name)
+    parts = [part for part in JOINT_NAME_SPLIT.split(display) if part]
+    if len(parts) > 1:
+        return lookup.get(normalize_company(parts[0]))
+    # A name with no Latin letters or digits has no slug: the row waits.
+    return resolve_company_slug(display, mapping) or None
+
+
+def new_registry_entry(slug, name, today):
+    """The line publish adds for a company the reference file lacks."""
+    core = milestone_company_core(name)
+    if GOVERNMENT_OF.match(core):
+        return {"id": slug, "name": GOVERNMENT_OF.sub("", core).strip(),
+                "kind": "jurisdiction", "aliases": [],
+                "added": f"publish {today}"}
+    return {"id": slug, "name": milestone_company_display(name),
+            "kind": "company", "aliases": [], "added": f"publish {today}"}
 
 
 def unique_dir_name(date, company, suffix, existing):
@@ -1045,12 +1102,14 @@ def build(dry_run=False, limit=None, only=None):
     today = today_central()
 
     plan = {"run_date": today.isoformat(), "dry_run": dry_run,
-            "published": [], "stamps": []}
+            "published": [], "stamps": [], "new_companies": []}
     changed_dirs = []
     published_count = 0
-    # Company IDs already on the timeline, to flag new ones in the log.
-    milestone_ids = {e.get("company") for e in files["advances"][1]}
-    new_company_ids = {}
+    # Company reference file: IDs, names and spellings for the timeline.
+    registry = load_company_registry()
+    registry_ids = {entry["id"] for entry in registry}
+    registry_lookup = company_registry_lookup(registry)
+    registry_added = []
 
     for kind, (title, header, rows) in staging.items():
         config = TABS[kind]
@@ -1150,17 +1209,31 @@ def build(dry_run=False, limit=None, only=None):
                 or parsed["date"],
             }
             if kind == "advances":
-                company_slug = resolve_milestone_company(row["Company"],
-                                                         slug_map)
-                # Shown in the dry run so a new name is seen before it
-                # becomes a new company on the timeline.
-                is_new = company_slug not in milestone_ids
-                print(f"  -> company id: {company_slug}"
-                      + (" (NEW: not on the timeline yet)" if is_new
-                         else ""))
-                if is_new:
-                    new_company_ids.setdefault(company_slug, row["Company"])
-                milestone_ids.add(company_slug)
+                company_slug = resolve_milestone_company(
+                    row["Company"], slug_map, registry_lookup)
+                if not company_slug:
+                    # A joint name whose first company is not in the
+                    # file (never added as a company of its own), or a
+                    # name that gives no ID (no Latin letters or digits).
+                    note = ("Needs Edit: Company has no company ID: it "
+                            "names several companies and the first is not "
+                            "in the company reference file, or it has no "
+                            "Latin letters (add it as a spelling in "
+                            "src/data/company-registry.json)")
+                    print(f"  -> {note}")
+                    plan["stamps"].append({**ident, "status": note,
+                                           "link": ""})
+                    continue
+                print(f"  -> company id: {company_slug}")
+                if company_slug not in registry_ids:
+                    added = new_registry_entry(company_slug, row["Company"],
+                                               today.isoformat())
+                    registry.append(added)
+                    registry_ids.add(company_slug)
+                    registry_lookup = company_registry_lookup(registry)
+                    registry_added.append(added)
+                    print(f"  -> NEW company added to the reference file: "
+                          f"{added['id']} = {added['name']} ({added['kind']})")
             else:
                 company_slug = resolve_company_slug(row["Company"],
                                                     slug_map)
@@ -1232,6 +1305,9 @@ def build(dry_run=False, limit=None, only=None):
                 on_disk = handle.read()
             if json_dump_like(on_disk, entries) != on_disk:
                 save_json_like(path, on_disk, entries)
+        if registry_added:
+            with open(COMPANY_REGISTRY_PATH, "w", encoding="utf-8") as handle:
+                handle.write(dump_company_registry(registry))
         if changed_dirs:
             # Rebuild nav for each new page and its two neighbours.
             index_of = {e["dir_name"]: i for i, e in enumerate(manifest)}
@@ -1257,19 +1333,19 @@ def build(dry_run=False, limit=None, only=None):
         meta["dataLastUpdated"] = today.isoformat()
         save_json_like(META_PATH, meta_text, meta)
 
+    plan["new_companies"] = registry_added
     os.makedirs(os.path.dirname(PLAN_PATH), exist_ok=True)
     with open(PLAN_PATH, "w", encoding="utf-8") as handle:
         json.dump(plan, handle, indent=2, ensure_ascii=False)
     print(f"\nBuild done: {len(new_items)} published, "
           f"{len(plan['published']) - len(new_items)} already published, "
           f"{len(plan['stamps'])} held. Plan: {PLAN_PATH}")
-    if new_company_ids:
-        print("New timeline company IDs (add a display name in "
-              "src/pages/AITimelinePage.tsx, or an alias in "
-              "MILESTONE_COMPANY_ALIASES if it is a known company):")
-        for slug, name in sorted(new_company_ids.items()):
-            print(f"  {slug}  <-  {name}")
-
+    if registry_added:
+        print("New companies added to src/data/company-registry.json "
+              "(check the name; if one is another spelling of a listed "
+              "company, move it to that company's aliases):")
+        for added in registry_added:
+            print(f"  {added['id']} = {added['name']} ({added['kind']})")
 
 # ============================================================
 # FINALIZE PHASE

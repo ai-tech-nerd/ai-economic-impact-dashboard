@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-09 — Company reference file (owner-approved: "Yes, build it")
+
+### Added
+- `src/data/company-registry.json`: one line per timeline company or jurisdiction (97): ID, display name, other spellings, kind. Seeded from the timeline's tables; the three tables it replaces agreed on every name.
+- `src/utils/companyRegistry.ts`: names and the jurisdiction list for the pages.
+- `scripts/validate-company-registry.mjs`: fails deploy (and the publish run) when the file is malformed or a timeline company has no line.
+
+### Changed
+- `automation/publish.py`: AI Advances company IDs come from the file. A company not in it gets a line added in the same commit; a joint name is filed under its first company only when that company is listed, otherwise the row is stamped Needs Edit. The alias table added earlier today is gone; the jurisdiction rules stay in code.
+- `src/pages/AITimelinePage.tsx`, `src/pages/CompanyPage.tsx`, `scripts/og/site-data.mjs`: names and jurisdictions read from the file. Descriptions stay in `CompanyPage.tsx`.
+- AI Companies page: 12 companies that showed a raw ID now show their name (Nvidia, Alibaba, SpaceX, Stripe...). Static pages: "Japan GOV" is now "Japan Government", "Spacex" is "SpaceX". Same 153 companies before and after.
+- `.github/workflows/publish.yml`: commits the reference file with the data; runs the new check. `deploy.yml`: runs the new check.
+- `docs/PROJECT_ARCHITECTURE.md`: four lines describing the old tables and the deploy steps.
+- Tests: 159 pass (3 new, one of which runs the publish build loop offline on made-up AI Advances rows: known spellings, a new company added once, an unlisted joint name held). UNTESTED against the live sheet.
+
 ## [Unreleased] - 2026-12-09 — AI Advances staging first pass (owner-requested)
 
 ### Changed (staging sheet only, no code or site data)

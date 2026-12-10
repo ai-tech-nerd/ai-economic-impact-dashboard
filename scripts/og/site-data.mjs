@@ -3,7 +3,7 @@
  * Mirrors the app's company listing (src/pages/CompanyPage.tsx): every
  * company key found in milestones, layoffs, planned or creation data,
  * minus country/jurisdiction slugs. Display names and the jurisdiction list
- * are parsed from CompanyPage.tsx so the two can't drift apart.
+ * are read from src/data/company-registry.json, the file the app uses.
  */
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
@@ -23,22 +23,15 @@ export const archive = JSON.parse(
   readFileSync(resolve(ROOT, "public", "data", "source-archive", "archive-manifest.json"), "utf8"),
 );
 
-const companySrc = readFileSync(resolve(ROOT, "src", "pages", "CompanyPage.tsx"), "utf8");
-const displayBlock = companySrc.slice(
-  companySrc.indexOf("const COMPANY_DISPLAY"),
-  companySrc.indexOf("const COUNTRY_SLUGS"),
+// Display names and the jurisdiction list come from the company reference
+// file, the same one the app and the publish step read.
+const registry = JSON.parse(
+  readFileSync(resolve(ROOT, "src", "data", "company-registry.json"), "utf8"),
 );
-const DISPLAY_NAMES = Object.fromEntries(
-  [...displayBlock.matchAll(/^\s{2}'?([a-z0-9-]+)'?:\s*\{\s*\n\s*name:\s*'((?:[^'\\]|\\.)*)'/gm)].map(
-    ([, key, name]) => [key, name.replace(/\\'/g, "'")],
-  ),
-);
-const countryBlock = companySrc.slice(companySrc.indexOf("const COUNTRY_SLUGS"));
-const COUNTRY_SLUGS = new Set(
-  [...countryBlock.slice(0, countryBlock.indexOf("]);")).matchAll(/'([a-z-]+)'/g)].map((m) => m[1]),
-);
+const DISPLAY_NAMES = Object.fromEntries(registry.map((c) => [c.id, c.name]));
+const COUNTRY_SLUGS = new Set(registry.filter((c) => c.kind === "jurisdiction").map((c) => c.id));
 if (Object.keys(DISPLAY_NAMES).length < 10 || COUNTRY_SLUGS.size < 5) {
-  throw new Error("site-data: failed to parse COMPANY_DISPLAY / COUNTRY_SLUGS from CompanyPage.tsx");
+  throw new Error("site-data: src/data/company-registry.json is missing entries");
 }
 
 export const JOB_LABELS = {

@@ -256,11 +256,17 @@ untouched). Use `only` to publish one chosen row: `limit 1` takes the first
 Approved row in sheet order.
 
 AI Advances rows get their timeline company ID from
-`resolve_milestone_company` (alias table `MILESTONE_COMPANY_ALIASES` and
-jurisdiction rules in `publish.py`), so "Mistral AI" lands on `mistral` and
-a US agency on `us`. The build log prints each row's company ID, marks IDs
-not yet on the timeline as NEW and lists them at the end: add an alias if
-it is a known company, or a display name in `src/pages/AITimelinePage.tsx`.
+`resolve_milestone_company`, which reads the company reference file
+`src/data/company-registry.json` (ID, display name, other spellings, company
+or jurisdiction; the site reads the same file for names). "Mistral AI"
+lands on `mistral`, a US agency on `us` (jurisdiction rules in `publish.py`),
+a joint row on its first-named company. A company not in the file gets a
+line added in the same commit (marked `"added": "publish <date>"`) and is
+listed at the end of the build log: check its name, or move it to another
+company's `aliases` if it is a spelling of one. A joint name whose first
+company is not in the file, or a name with no Latin letters, is stamped
+`Needs Edit` instead; adding it to a company's `aliases` clears the hold on
+the next run.
 
 AI Advances rows the research run rates low significance never reach
 staging; the digest lists them under "Left out, low significance".

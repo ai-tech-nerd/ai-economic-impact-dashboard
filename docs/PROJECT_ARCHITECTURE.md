@@ -25,7 +25,7 @@ The dashboard is a fully static React single-page application. There is no backe
                 │  push to main
                 ▼
    .github/workflows/deploy.yml
-   (npm ci → validate-job-categories → build → prerender-seo → og/generate → Pages)
+   (npm ci → validate-job-categories → validate-company-registry → build → prerender-seo → og/generate → Pages)
                 │
                 ▼
 ┌──────────────────── GitHub Pages (aishift.michaelkristof.com) ──────────┐
@@ -93,6 +93,7 @@ ai-economic-impact-dashboard/
 │   ├── prerender-seo.mjs        Post-build per-route and per-company static HTML, meta injection, sitemap (Section 4.6)
 │   ├── job-categories.mjs       The 13 canonical job categories
 │   ├── validate-job-categories.mjs  Deploy gate: fails on a non-canonical jobTypes value
+│   ├── validate-company-registry.mjs  Deploy gate: fails when a timeline company has no line in src/data/company-registry.json
 │   └── og/                      Share-image generation: cards.mjs, site-data.mjs, generate.mjs (Section 4.7)
 ├── src/                         React application (see Section 4)
 │   ├── App.tsx                  Routing (site, /embed/*, /widget/*)
@@ -218,7 +219,7 @@ Search-facing naming: the home H1 and titles are search-phrase-led ("Jobs Lost t
 | File | Role |
 |---|---|
 | `cards.mjs` | satori + resvg card templates (`dashboardCard`, `routeCard`, `companyCard`, `archiveCard`), Inter font loaded from `@fontsource/inter`, `renderPng()` |
-| `site-data.mjs` | Shared data loader (the six verified datasets plus the archive manifest) and `companyRecords()`, which mirrors the Companies page list by parsing `COMPANY_DISPLAY` and `COUNTRY_SLUGS` out of `src/pages/CompanyPage.tsx` (it throws if the parse fails, so a refactor of that file breaks the build loudly) |
+| `site-data.mjs` | Shared data loader (the six verified datasets plus the archive manifest) and `companyRecords()`, which mirrors the Companies page list. Display names and the jurisdiction list come from `src/data/company-registry.json` (updated 2026-12-09), the company reference file the app (`src/utils/companyRegistry.ts`) and `automation/publish.py` also read; it throws if the file is missing entries |
 | `generate.mjs` | Writes `dist/og/<route>.png` (6 section pages), `dist/og/company/<id>.png` (147), and `dist/og/archive/<dir>.png` (131), and injects share tags into the deployed copies of the static archive pages |
 
 About 284 images, roughly 50 seconds and 31 MB per run. Image paths are fixed so `prerender-seo.mjs` and `Seo.tsx` can reference them without waiting for generation. Archive cards show our own summary without quotation marks (not a quote). LinkedIn and Facebook cache link previews for about 7 days; re-scrape changed links with LinkedIn Post Inspector or the Facebook Sharing Debugger.
@@ -457,7 +458,7 @@ The article body is **excerpt-only** (copyright remediation completed 2026-08-10
 ## 7. Build and Deploy
 
 - **Trigger:** push to `main`, or manual `workflow_dispatch` (`.github/workflows/deploy.yml`).
-- **Steps (updated 2026-10-03):** checkout → Node 20 (npm cache) → `npm ci` → `node scripts/validate-job-categories.mjs` (fails the deploy on a non-canonical job category) → `npm run build` (`tsc -b && vite build`) → `node scripts/prerender-seo.mjs` (per-route and per-company static HTML plus `dist/sitemap.xml`, Section 4.6) → `node scripts/og/generate.mjs` (share images, Section 4.7) → configure-pages → upload `dist/` artifact → `deploy-pages`. The old `cp -r data/verified dist/data/verified` legacy step has been **removed**.
+- **Steps (updated 2026-10-03):** checkout → Node 20 (npm cache) → `npm ci` → `node scripts/validate-job-categories.mjs` (fails the deploy on a non-canonical job category) → `node scripts/validate-company-registry.mjs` (added 2026-12-09: fails the deploy when a timeline company has no line in the company reference file) → `npm run build` (`tsc -b && vite build`) → `node scripts/prerender-seo.mjs` (per-route and per-company static HTML plus `dist/sitemap.xml`, Section 4.6) → `node scripts/og/generate.mjs` (share images, Section 4.7) → configure-pages → upload `dist/` artifact → `deploy-pages`. The old `cp -r data/verified dist/data/verified` legacy step has been **removed**.
 - **Permissions:** `contents: read`, `pages: write`, `id-token: write`; concurrency group `pages`.
 - **Serving:** GitHub Pages with custom domain `aishift.michaelkristof.com` via `public/CNAME` (copied into `dist/` by Vite). `vite.config.ts` `base: '/'` matches the custom-domain root. Pages' extensionless resolution serves `/predictions` from `predictions.html` (HTTP 200) and company pages from `companies/<id>.html`; `404.html` handles everything else.
 - **Data in the build:** Vite copies all of `public/` (including `data/verified/` and the entire `source-archive/`) into `dist/`; the prerender script then reads the same JSON to generate the static route HTML.

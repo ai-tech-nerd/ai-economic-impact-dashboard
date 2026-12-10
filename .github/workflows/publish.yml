@@ -88,11 +88,16 @@ jobs:
       - name: Validate job categories
         run: node scripts/validate-job-categories.mjs
 
+      - name: Validate company reference file
+        run: node scripts/validate-company-registry.mjs
+
       - name: Save changes for review
         if: always()
         run: |
           mkdir -p automation/out
-          git add -A public/data
+          # The build step adds a line to the company reference file
+          # when it publishes a company that is not listed yet.
+          git add -A public/data src/data/company-registry.json
           git diff --cached --stat > automation/out/publish-changes.txt || true
           git diff --cached -- '*.json' '*.html' > automation/out/publish.diff || true
 

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { PageLayout } from '../components/layout/PageLayout';
 import { Seo } from '../components/shared/Seo';
 import { formatDate } from '../utils/formatters';
+import { COMPANY_NAMES, JURISDICTION_IDS } from '../utils/companyRegistry';
 import type { AIMilestone } from '../types';
 
 interface AITimelinePageProps {
@@ -27,121 +28,6 @@ const TYPE_LABELS: Record<string, string> = {
   breakthrough: 'Breakthrough',
 };
 
-const COMPANY_LABELS: Record<string, string> = {
-  openai: 'OpenAI',
-  anthropic: 'Anthropic',
-  google: 'Google',
-  'google-deepmind': 'Google DeepMind',
-  meta: 'Meta',
-  'stability-ai': 'Stability AI',
-  github: 'GitHub',
-  midjourney: 'Midjourney',
-  mistral: 'Mistral AI',
-  xai: 'xAI',
-  deepseek: 'DeepSeek',
-  perplexity: 'Perplexity',
-  apple: 'Apple',
-  adobe: 'Adobe',
-  'inflection-ai': 'Inflection AI',
-  'black-forest-labs': 'Black Forest Labs',
-  runway: 'Runway',
-  pika: 'Pika',
-  suno: 'Suno',
-  elevenlabs: 'ElevenLabs',
-  heygen: 'HeyGen',
-  synthesia: 'Synthesia',
-  cursor: 'Cursor',
-  bolt: 'Bolt',
-  lovable: 'Lovable',
-  replit: 'Replit',
-  manus: 'Manus',
-  academic: 'Academic',
-  mit: 'MIT',
-  stanford: 'Stanford',
-  darpa: 'DARPA',
-  ibm: 'IBM',
-  irobot: 'iRobot',
-  deepmind: 'DeepMind',
-  'japan-gov': 'Japan Government',
-  'hugging-face': 'Hugging Face',
-  databricks: 'Databricks',
-  cognition: 'Cognition',
-  amazon: 'Amazon',
-  // Already on the timeline without a display name (showed the raw ID).
-  nvidia: 'Nvidia',
-  microsoft: 'Microsoft',
-  alibaba: 'Alibaba',
-  amd: 'AMD',
-  spacex: 'SpaceX',
-  oracle: 'Oracle',
-  sap: 'SAP',
-  stripe: 'Stripe',
-  xiaomi: 'Xiaomi',
-  helsing: 'Helsing',
-  ideogram: 'Ideogram',
-  tavus: 'Tavus',
-  instinct: 'Instinct',
-  typesafe: 'TypeSafe AI',
-  subquadratic: 'Subquadratic',
-  'kling-ai': 'Kling AI',
-  'moonshot-ai': 'Moonshot AI',
-  'sakana-ai': 'Sakana AI',
-  'project-prometheus': 'Project Prometheus',
-  // Companies in the AI Advances staging rows of 2026-12 (IDs come from
-  // resolve_milestone_company in automation/publish.py). A company
-  // published without a line here shows its raw ID; the publish run
-  // lists such new IDs at the end of its log.
-  baseten: 'Baseten',
-  cohere: 'Cohere',
-  datologyai: 'DatologyAI',
-  'discovery-loop': 'Discovery Loop',
-  elastic: 'Elastic',
-  epochal: 'Epochal',
-  f5: 'F5',
-  five9: 'Five9',
-  fractile: 'Fractile',
-  furiosaai: 'FuriosaAI',
-  guidewire: 'Guidewire',
-  'isomorphic-labs': 'Isomorphic Labs',
-  'liblib-ai': 'LibLib AI',
-  'liquid-ai': 'Liquid AI',
-  'marvell-technology': 'Marvell Technology',
-  noeri: 'Noeri',
-  'palo-alto-networks': 'Palo Alto Networks',
-  'saudi-aramco': 'Saudi Aramco',
-  sierra: 'Sierra',
-  tencent: 'Tencent',
-  'thinking-machines-lab': 'Thinking Machines Lab',
-  upwind: 'Upwind',
-  'z-ai': 'Z.ai',
-  zipline: 'Zipline',
-};
-
-// Country/jurisdiction slugs used for regulation entries
-const COUNTRY_SLUGS = new Set([
-  'eu', 'us', 'uk', 'china', 'singapore', 'canada', 'brazil',
-  'south-korea', 'india', 'oecd', 'unesco',
-  'us-government', 'un', 'vietnam', 'international',
-]);
-
-const COUNTRY_LABELS: Record<string, string> = {
-  eu: 'European Union',
-  us: 'United States',
-  'us-government': 'United States',
-  uk: 'United Kingdom',
-  china: 'China',
-  singapore: 'Singapore',
-  canada: 'Canada',
-  brazil: 'Brazil',
-  'south-korea': 'South Korea',
-  india: 'India',
-  oecd: 'OECD',
-  unesco: 'UNESCO',
-  un: 'United Nations',
-  vietnam: 'Vietnam',
-  international: 'International',
-};
-
 export function AITimelinePage({ milestones }: AITimelinePageProps) {
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [companyFilter, setCompanyFilter] = useState<string>('all');
@@ -153,7 +39,7 @@ export function AITimelinePage({ milestones }: AITimelinePageProps) {
     const cc: Record<string, number> = {};
     const jc: Record<string, number> = {};
     for (const m of milestones) {
-      if (COUNTRY_SLUGS.has(m.company)) {
+      if (JURISDICTION_IDS.has(m.company)) {
         jc[m.company] = (jc[m.company] || 0) + 1;
       } else {
         cc[m.company] = (cc[m.company] || 0) + 1;
@@ -161,11 +47,11 @@ export function AITimelinePage({ milestones }: AITimelinePageProps) {
     }
     return {
       companyKeys: Object.keys(cc).sort((a, b) =>
-        (COMPANY_LABELS[a] || a).localeCompare(COMPANY_LABELS[b] || b),
+        (COMPANY_NAMES[a] || a).localeCompare(COMPANY_NAMES[b] || b),
       ),
       companyCounts: cc,
       countryKeys: Object.keys(jc).sort((a, b) =>
-        (COUNTRY_LABELS[a] || a).localeCompare(COUNTRY_LABELS[b] || b),
+        (COMPANY_NAMES[a] || a).localeCompare(COMPANY_NAMES[b] || b),
       ),
       countryCounts: jc,
     };
@@ -265,7 +151,7 @@ export function AITimelinePage({ milestones }: AITimelinePageProps) {
           <option value="all">All companies</option>
           {companyKeys.map((key) => (
             <option key={key} value={key}>
-              {COMPANY_LABELS[key] || key} ({companyCounts[key]})
+              {COMPANY_NAMES[key] || key} ({companyCounts[key]})
             </option>
           ))}
         </select>
@@ -285,7 +171,7 @@ export function AITimelinePage({ milestones }: AITimelinePageProps) {
             <option value="all">All countries</option>
             {countryKeys.map((key) => (
               <option key={key} value={key}>
-                {COUNTRY_LABELS[key] || key} ({countryCounts[key]})
+                {COMPANY_NAMES[key] || key} ({countryCounts[key]})
               </option>
             ))}
           </select>
@@ -356,7 +242,7 @@ export function AITimelinePage({ milestones }: AITimelinePageProps) {
               <p className="text-sm text-surface-600 mt-1">{milestone.description}</p>
               <div className="flex items-center justify-between mt-2">
                 <p className="text-xs text-surface-400">
-                  {COMPANY_LABELS[milestone.company] || COUNTRY_LABELS[milestone.company] || milestone.company}
+                  {COMPANY_NAMES[milestone.company] || milestone.company}
                 </p>
                 {milestone.source && (
                   <a

@@ -8,6 +8,7 @@ import { SourceCitation } from '../components/shared/SourceCitation';
 import { RoboticsBadge, isRobotics } from '../components/shared/RoboticsBadge';
 import type { DisplacementEvent, CompanyProfile, AIMilestone } from '../types';
 import { JOB_TYPE_LABELS } from '../utils/constants';
+import { COMPANY_NAMES, JURISDICTION_IDS } from '../utils/companyRegistry';
 
 interface CompanyPageProps {
   events: DisplacementEvent[];
@@ -17,186 +18,139 @@ interface CompanyPageProps {
   milestones: AIMilestone[];
 }
 
-const COMPANY_DISPLAY: Record<string, { name: string; description: string }> = {
+// One-line description per company. Display names come from the company
+// reference file (src/data/company-registry.json).
+const COMPANY_DISPLAY: Record<string, { description: string }> = {
   openai: {
-    name: 'OpenAI',
     description: 'Creator of ChatGPT, GPT-4, DALL·E, and Codex. The company that ignited the generative AI revolution.',
   },
   anthropic: {
-    name: 'Anthropic',
     description: 'AI safety company behind Claude. Founded by former OpenAI researchers with a focus on building safe, reliable AI.',
   },
   google: {
-    name: 'Google',
     description: 'Maker of Gemini, NotebookLM, and Vertex AI. Integrating AI across Search, Workspace, and Cloud.',
   },
   'google-deepmind': {
-    name: 'Google DeepMind',
     description: 'Google\'s AI research lab behind AlphaFold, Gemini models, Veo, Imagen, and SynthID.',
   },
   meta: {
-    name: 'Meta',
     description: 'Open-source AI leader with the Llama model family, Meta AI assistant, and AI Studio.',
   },
   'stability-ai': {
-    name: 'Stability AI',
     description: 'Pioneer of open-source image generation with Stable Diffusion.',
   },
   github: {
-    name: 'GitHub',
     description: 'Home of Copilot, the first widely-adopted AI coding assistant.',
   },
   midjourney: {
-    name: 'Midjourney',
     description: 'Independent AI lab creating one of the most popular image generation tools.',
   },
   mistral: {
-    name: 'Mistral AI',
     description: 'French AI company building open-weight language models and Le Chat assistant.',
   },
   xai: {
-    name: 'xAI',
     description: 'Elon Musk\'s AI company behind Grok, integrated with the X platform.',
   },
   deepseek: {
-    name: 'DeepSeek',
     description: 'Chinese AI lab producing high-performance open-weight models.',
   },
   perplexity: {
-    name: 'Perplexity',
     description: 'AI-powered answer engine combining search with language model responses.',
   },
   apple: {
-    name: 'Apple',
     description: 'Integrating AI across iPhone, iPad, and Mac with Apple Intelligence.',
   },
   adobe: {
-    name: 'Adobe',
     description: 'Creative software giant with Firefly generative AI for images and design.',
   },
   'inflection-ai': {
-    name: 'Inflection AI',
     description: 'Creator of Pi personal assistant. Key team later joined Microsoft.',
   },
   'black-forest-labs': {
-    name: 'Black Forest Labs',
     description: 'Creators of FLUX, an advanced open-source image generation model.',
   },
   runway: {
-    name: 'Runway',
     description: 'AI video generation pioneer with Gen-1 through Gen-4 models.',
   },
   pika: {
-    name: 'Pika',
     description: 'AI video generation startup focused on creative video tools.',
   },
   suno: {
-    name: 'Suno',
     description: 'AI music generation platform creating songs from text prompts.',
   },
   elevenlabs: {
-    name: 'ElevenLabs',
     description: 'Leading AI voice synthesis and cloning platform.',
   },
   heygen: {
-    name: 'HeyGen',
     description: 'AI avatar and video creation platform for business communications.',
   },
   synthesia: {
-    name: 'Synthesia',
     description: 'AI video platform creating presenters from text, used by enterprises worldwide.',
   },
   cursor: {
-    name: 'Cursor',
     description: 'AI-native code editor built on VS Code with deep AI integration.',
   },
   bolt: {
-    name: 'Bolt',
     description: 'StackBlitz\'s AI app builder for creating full-stack web apps from prompts.',
   },
   lovable: {
-    name: 'Lovable',
     description: 'AI-powered web app builder turning ideas into working applications.',
   },
   replit: {
-    name: 'Replit',
     description: 'Cloud IDE with AI coding agent for building software collaboratively.',
   },
   manus: {
-    name: 'Manus',
     description: 'AI agent platform acquired by Meta to advance autonomous AI capabilities.',
   },
   academic: {
-    name: 'Academic',
     description: 'Foundational AI research from universities and conferences that shaped the field.',
   },
   mit: {
-    name: 'MIT',
     description: 'Massachusetts Institute of Technology — pioneering AI research including early chatbots and robotics.',
   },
   stanford: {
-    name: 'Stanford',
     description: 'Stanford University and SRI International — home of Shakey the Robot and key autonomous vehicle research.',
   },
   darpa: {
-    name: 'DARPA',
     description: 'Defense Advanced Research Projects Agency — funded foundational AI and autonomous vehicle competitions.',
   },
   ibm: {
-    name: 'IBM',
     description: 'Built Deep Blue and Watson, pioneering AI in chess, Jeopardy!, and enterprise applications.',
   },
   irobot: {
-    name: 'iRobot',
     description: 'Creator of the Roomba, bringing AI-powered autonomous navigation into consumer homes.',
   },
   deepmind: {
-    name: 'DeepMind',
     description: 'AI research lab behind AlphaGo, AlphaFold, and foundational reinforcement learning breakthroughs. Acquired by Google in 2014.',
   },
   'hugging-face': {
-    name: 'Hugging Face',
     description: 'Open-source AI platform and model hub, home to thousands of community models and datasets.',
   },
   databricks: {
-    name: 'Databricks',
     description: 'Data and AI platform building the lakehouse architecture, with major acquisitions in AI-native data infrastructure.',
   },
   cognition: {
-    name: 'Cognition',
     description: 'Creator of Devin, the first autonomous AI software engineer, and acquirer of Windsurf AI coding IDE.',
   },
   amazon: {
-    name: 'Amazon',
     description: 'AWS cloud leader investing heavily in AI infrastructure, Alexa+, and AI-powered logistics and automation.',
   },
   amd: {
-    name: 'AMD',
     description: 'Chipmaker competing with Nvidia in AI accelerators; acquiring World Labs for spatial intelligence and world models.',
   },
   typesafe: {
-    name: 'TypeSafe AI',
     description: 'AI lab building "System One" models that return typed, probability-calibrated decisions as a fast alternative to LLMs.',
   },
   xiaomi: {
-    name: 'Xiaomi',
     description: 'Consumer electronics maker whose MiMo models became a leading open-weight LLM family in 2026.',
   },
   tavus: {
-    name: 'Tavus',
     description: 'AI research lab building real-time conversational video models; claims Griffin passed a video Turing test.',
   },
   instinct: {
-    name: 'Instinct',
     description: 'Personal AI agent startup that books and buys on users\' behalf; raised $1B at a $10B valuation in 2026.',
   },
 };
-
-// Country/jurisdiction slugs to exclude from company listings
-const COUNTRY_SLUGS = new Set([
-  'eu', 'us', 'uk', 'china', 'singapore', 'canada', 'brazil',
-  'south-korea', 'india', 'oecd', 'unesco', 'us-government', 'un',
-]);
 
 const TYPE_COLORS: Record<string, string> = {
   'model-release': 'bg-primary-500',
@@ -244,7 +198,7 @@ function CompanyList({
   const companyMilestones = useMemo(() => {
     const map: Record<string, AIMilestone[]> = {};
     for (const m of milestones) {
-      if (COUNTRY_SLUGS.has(m.company)) continue;
+      if (JURISDICTION_IDS.has(m.company)) continue;
       if (!map[m.company]) map[m.company] = [];
       map[m.company].push(m);
     }
@@ -304,7 +258,7 @@ function CompanyList({
 
   // Helper to get formal display name for a company slug
   const getCompanyName = (key: string) =>
-    COMPANY_DISPLAY[key]?.name || companyNames[key] || key;
+    COMPANY_NAMES[key] || companyNames[key] || key;
 
   // Get all unique companies from milestones + displacement + planned + creation
   const companyKeys = useMemo(() => {
@@ -316,13 +270,13 @@ function CompanyList({
     ]);
     return Array.from(allKeys)
       .filter((key) => {
-        const name = COMPANY_DISPLAY[key]?.name || companyNames[key] || key;
+        const name = COMPANY_NAMES[key] || companyNames[key] || key;
         return !search || name.toLowerCase().includes(search.toLowerCase());
       })
       .sort((a, b) => {
         if (sortBy === 'alpha') {
-          const nameA = COMPANY_DISPLAY[a]?.name || companyNames[a] || a;
-          const nameB = COMPANY_DISPLAY[b]?.name || companyNames[b] || b;
+          const nameA = COMPANY_NAMES[a] || companyNames[a] || a;
+          const nameB = COMPANY_NAMES[b] || companyNames[b] || b;
           return nameA.localeCompare(nameB);
         }
         return (companyMilestones[b]?.length || 0) - (companyMilestones[a]?.length || 0);
@@ -457,7 +411,7 @@ function CompanyDetail({
 
   const profile = companies.find((c) => c.id === id);
   const display = COMPANY_DISPLAY[id];
-  const name = display?.name || profile?.name || companyEvents[0]?.companyName || companyPlannedEvents[0]?.companyName || id;
+  const name = COMPANY_NAMES[id] || profile?.name || companyEvents[0]?.companyName || companyPlannedEvents[0]?.companyName || id;
   const description = display?.description || profile?.description || '';
   const totalDisplaced = companyEvents.reduce((s, e) => s + e.jobsCut, 0);
   const totalPlanned = companyPlannedEvents.reduce((s, e) => s + e.jobsCut, 0);
