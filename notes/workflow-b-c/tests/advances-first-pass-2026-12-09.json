@@ -1,0 +1,199 @@
+{
+ "keep": [
+  26,
+  27,
+  28,
+  29,
+  46,
+  47,
+  48,
+  49,
+  51,
+  52,
+  55,
+  56,
+  57,
+  68,
+  69,
+  78,
+  89,
+  91,
+  92,
+  93,
+  101,
+  102,
+  108,
+  111
+ ],
+ "newlink": [
+  32,
+  33,
+  34,
+  39,
+  42,
+  43,
+  54,
+  59,
+  74,
+  76,
+  81,
+  82,
+  85,
+  98,
+  105,
+  110,
+  38,
+  45,
+  86,
+  112,
+  63
+ ],
+ "hold": {
+  "37": "unnamed sources (FT report)",
+  "40": "unnamed sources",
+  "53": "unnamed sources; 'closes' overstated",
+  "87": "unnamed sources; wrong company/amount/date",
+  "97": "unnamed sources",
+  "31": "weak source only",
+  "36": "press release link blocked; only a repost opened",
+  "61": "weak source only",
+  "64": "press release link blocked; only a minor outlet opened",
+  "75": "weak source only",
+  "79": "weak source only",
+  "80": "weak source only",
+  "83": "weak source; hearing date in doubt",
+  "88": "$100M is 'reportedly'; minor outlet",
+  "103": "weak source only",
+  "106": "weak source; date unverified",
+  "107": "weak source only",
+  "84": "not confirmed (order dated April)",
+  "77": "date unverified",
+  "44": "description wrong (no debt offering)",
+  "50": "nine companies, not ten",
+  "65": "$8.2B not on AMD release",
+  "66": "$7B valuation is an estimate",
+  "71": "Realtime 1 and 98%/40% claim not on Microsoft page",
+  "73": "'seven companies' and $107.3B not in source",
+  "100": "lead investors wrong",
+  "109": "lawmaker's account, not Huang's words",
+  "62": "weights release date unverified (repo created Nov 4)",
+  "90": "date not on Mistral's page",
+  "72": "release date not on the page (repo created Nov 17, row says Nov 18)"
+ },
+ "reject": {
+  "30": "Repeat of row 27",
+  "35": "Date not supported (sources give 2 Dec); same event as row 7",
+  "41": "Already published as ms-312 (announced 2026-09-28)",
+  "58": "Repeat of row 56",
+  "60": "Repeat of row 59",
+  "67": "Repeat of row 63",
+  "70": "Repeat of row 21; Nov 18 date not supported",
+  "94": "Repeat of row 92",
+  "95": "Repeat of row 4",
+  "96": "Repeat of row 7",
+  "99": "Repeat of row 13",
+  "104": "Repeat of row 5"
+ },
+ "url": {
+  "32": "https://techcrunch.com/2026/10/28/upwind-raises-400m-after-walking-away-from-datadog-acquisition-offer/",
+  "33": "https://www.pm.gc.ca/en/news/news-releases/2026/10/29/canada-announces-landmark-investment-cohere-scale-secure-sovereign-ai",
+  "34": "https://www.sec.gov/Archives/edgar/data/0002130357/000162828026073045/anthropicpbc-fwpjapanamend.htm",
+  "39": "https://www.sec.gov/Archives/edgar/data/0001528396/000119312526432656/d121813dex991.htm",
+  "42": "https://arabnews.com/finance/aramco-closes-26bn-deal-for-49-stake-in-humain-3009220",
+  "43": "https://www.sec.gov/Archives/edgar/data/0001633978/000119312526442758/d163169dex991.htm",
+  "54": "https://www.zipline.com/newsroom/zipline-raises-1-5-billion-to-build-nationwide-drone-delivery-network",
+  "59": "https://www.alibabacloud.com/press-room/alibaba-unveils-qwen4-max",
+  "74": "https://www.timeslive.co.za/news/sci-tech/2026-11-18-nvidia-stops-shipping-us-approved-ai-chips-to-china/",
+  "76": "https://ag.ny.gov/press-release/2026/attorney-general-james-announces-creation-ai-safety-standards-enforcement-and",
+  "81": "https://www.defenseone.com/technology/2026/11/openai-gives-nato-access-most-advanced-cybersecurity-ai/417296/",
+  "82": "https://openai.com/index/advancing-chip-design-with-our-models/",
+  "85": "https://www.fca.org.uk/firms/innovation/ai-approach/agentic-ai",
+  "98": "https://newsroom.amd.com/news/amd-deal-advances-physical-ai-robotics-simulation/",
+  "105": "https://about.fb.com/news/2026/12/meet-muse-charm-the-on-the-go-device-made-just-for-your-muse/",
+  "110": "https://nvidianews.nvidia.com/news/nvidia-and-partners-expand-us-manufacturing-create-jobs-and-invest-in-american-workers",
+  "38": "https://www.anthropic.com/news/s1-sec",
+  "45": "https://www.anthropic.com/news/expanding-partnership-gsa",
+  "86": "https://elastic.co/blog/elastic-and-honeyhive",
+  "112": "https://nvidianews.nvidia.com/news/nvidia-and-partners-power-israels-ai-infrastructure-buildout",
+  "63": "https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors"
+ },
+ "attr": {
+  "32": "Upwind funding round (reported by TechCrunch)",
+  "33": "Prime Minister of Canada news release",
+  "34": "Anthropic free writing prospectus (SEC filing)",
+  "38": "Anthropic announcement",
+  "39": "Guidewire press release (SEC filing)",
+  "42": "Deal closing reported by Arab News",
+  "43": "Marvell and Lumentum joint press release (SEC filing)",
+  "45": "Anthropic announcement",
+  "54": "Zipline announcement",
+  "59": "Alibaba Cloud press release",
+  "63": "BIS interim final rule (Federal Register)",
+  "74": "Nvidia CFO Colette Kress, earnings call (Reuters via TimesLive)",
+  "76": "New York Attorney General press release",
+  "81": "OpenAI statement (reported by Defense One)",
+  "82": "OpenAI research publication",
+  "85": "FCA publication",
+  "86": "Elastic announcement",
+  "98": "AMD press release",
+  "105": "Meta announcement",
+  "110": "NVIDIA press release",
+  "112": "NVIDIA press release"
+ },
+ "owner_link": {
+  "2": [
+   "https://www.anthropic.com/news/ipo-close",
+   "Anthropic press release"
+  ],
+  "3": [
+   "https://openai.com/index/building-scientific-understanding-with-academic-communities/",
+   "OpenAI announcement"
+  ],
+  "4": [
+   "https://gulfnews.com/technology/anthropic-makes-cryptography-breakthrough-delays-new-ai-model-over-safety-1.500766999",
+   "AP/AFP report (via Gulf News)"
+  ],
+  "6": [
+   "https://www.sec.gov/Archives/edgar/data/0001327567/000132756726000030/ex992pressrelease_november.htm",
+   "Palo Alto Networks press release (SEC filing)"
+  ],
+  "9": [
+   "https://openai.com/index/openai-to-acquire-pierre/",
+   "OpenAI announcement"
+  ],
+  "12": [
+   "https://www.baseten.co/blog/announcing-our-series-g/",
+   "Baseten announcement"
+  ],
+  "13": [
+   "https://cognition.com/blog/cognition-at-78b",
+   "Cognition announcement"
+  ],
+  "15": [
+   "https://semafor.com/article/10/22/2026/chinas-ai-leader-deepseek-raises-15b",
+   "⚠ Semafor report (no company confirmation found)"
+  ],
+  "17": [
+   "https://sierra.ai/blog/poppy",
+   "Sierra announcement (with Meta)"
+  ],
+  "18": [
+   "https://techcrunch.com/2026/10/08/google-brings-agentic-ai-to-gemini-starting-with-businesses/",
+   "Google announcement (reported by TechCrunch)"
+  ],
+  "21": [
+   "https://ai.meta.com/research/publications/muse-glimmer-30b-an-on-device-agentic-model/",
+   "Meta AI research publication"
+  ],
+  "24": [
+   "https://mistral.ai/news/timestral/",
+   "Mistral AI news announcement"
+  ]
+ },
+ "datefix": {
+  "38": "2026-10-26",
+  "45": "2026-10-27",
+  "86": "2026-11-19",
+  "112": "2026-11-30"
+ }
+}

@@ -67,13 +67,61 @@ const COMPANY_LABELS: Record<string, string> = {
   databricks: 'Databricks',
   cognition: 'Cognition',
   amazon: 'Amazon',
+  // Already on the timeline without a display name (showed the raw ID).
+  nvidia: 'Nvidia',
+  microsoft: 'Microsoft',
+  alibaba: 'Alibaba',
+  amd: 'AMD',
+  spacex: 'SpaceX',
+  oracle: 'Oracle',
+  sap: 'SAP',
+  stripe: 'Stripe',
+  xiaomi: 'Xiaomi',
+  helsing: 'Helsing',
+  ideogram: 'Ideogram',
+  tavus: 'Tavus',
+  instinct: 'Instinct',
+  typesafe: 'TypeSafe AI',
+  subquadratic: 'Subquadratic',
+  'kling-ai': 'Kling AI',
+  'moonshot-ai': 'Moonshot AI',
+  'sakana-ai': 'Sakana AI',
+  'project-prometheus': 'Project Prometheus',
+  // Companies in the AI Advances staging rows of 2026-12 (IDs come from
+  // resolve_milestone_company in automation/publish.py). A company
+  // published without a line here shows its raw ID; the publish run
+  // lists such new IDs at the end of its log.
+  baseten: 'Baseten',
+  cohere: 'Cohere',
+  datologyai: 'DatologyAI',
+  'discovery-loop': 'Discovery Loop',
+  elastic: 'Elastic',
+  epochal: 'Epochal',
+  f5: 'F5',
+  five9: 'Five9',
+  fractile: 'Fractile',
+  furiosaai: 'FuriosaAI',
+  guidewire: 'Guidewire',
+  'isomorphic-labs': 'Isomorphic Labs',
+  'liblib-ai': 'LibLib AI',
+  'liquid-ai': 'Liquid AI',
+  'marvell-technology': 'Marvell Technology',
+  noeri: 'Noeri',
+  'palo-alto-networks': 'Palo Alto Networks',
+  'saudi-aramco': 'Saudi Aramco',
+  sierra: 'Sierra',
+  tencent: 'Tencent',
+  'thinking-machines-lab': 'Thinking Machines Lab',
+  upwind: 'Upwind',
+  'z-ai': 'Z.ai',
+  zipline: 'Zipline',
 };
 
 // Country/jurisdiction slugs used for regulation entries
 const COUNTRY_SLUGS = new Set([
   'eu', 'us', 'uk', 'china', 'singapore', 'canada', 'brazil',
   'south-korea', 'india', 'oecd', 'unesco',
-  'us-government',
+  'us-government', 'un', 'vietnam', 'international',
 ]);
 
 const COUNTRY_LABELS: Record<string, string> = {
@@ -89,6 +137,9 @@ const COUNTRY_LABELS: Record<string, string> = {
   india: 'India',
   oecd: 'OECD',
   unesco: 'UNESCO',
+  un: 'United Nations',
+  vietnam: 'Vietnam',
+  international: 'International',
 };
 
 export function AITimelinePage({ milestones }: AITimelinePageProps) {

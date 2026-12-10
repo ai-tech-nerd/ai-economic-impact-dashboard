@@ -365,6 +365,102 @@ def resolve_company_slug(name, mapping):
     return mapping.get(short) or slugify(re.sub(r"\(.*?\)", "", name) or name)
 
 
+# ------------------------------------------------------------
+# AI Advances: company IDs
+# ------------------------------------------------------------
+# The timeline groups and filters milestones by `company`, so a staged
+# Company cell has to land on the ID the timeline already uses. The
+# staged text is never edited for this (it also feeds research's repeat
+# check); the mapping lives here. Keys are written as they appear in
+# staging and normalised once at import with normalize_company.
+#
+# Filing rules (owner can overrule any line):
+#   - other spellings of a company already on the timeline -> its ID
+#   - joint rows -> the first-named company, or the acquirer
+#   - government bodies -> their jurisdiction ("us", "eu", "uk"), the
+#     way earlier entries were filed (ms-144, ms-285, ms-295)
+MILESTONE_COMPANY_ALIASES = {
+    # Other spellings of a company already on the timeline.
+    "Mistral AI": "mistral",
+    "TypeSafe AI": "typesafe",
+    "Cognition AI": "cognition",
+    # Corporate suffix after a comma ("F5, Inc.").
+    "F5, Inc.": "f5",
+    # Joint rows: first-named company, or the acquirer.
+    "OpenAI and Anthropic": "openai",
+    "Anthropic and OpenAI": "anthropic",
+    "OpenAI, Microsoft, Nvidia, Notion": "openai",
+    "Meta Platforms / Sierra": "meta",
+    "Saudi Aramco / Humain": "saudi-aramco",
+    # US state bodies -> "us".
+    "Colorado Department of Law": "us",
+    "New York Attorney General's Office": "us",
+    # Other government bodies.
+    "White House": "us",
+    "Financial Conduct Authority": "uk",
+}
+
+# Jurisdiction rules for names the table cannot list in advance. A name
+# matches when it is one of `starts` exactly ("United States"), or
+# starts with one and, where `needs` is set, also contains one of those
+# words ("U.S. Department of Commerce" is the US government; "U.S.
+# Steel" is not).
+MILESTONE_GOVERNMENT_WORDS = {
+    "department", "congress", "senate", "house", "bureau", "commission",
+    "agency", "office", "administration", "government", "court",
+}
+MILESTONE_JURISDICTION_RULES = [
+    {"slug": "us", "starts": ("u s", "us", "united states"),
+     "needs": MILESTONE_GOVERNMENT_WORDS},
+    {"slug": "uk", "starts": ("u k", "uk", "united kingdom"),
+     "needs": MILESTONE_GOVERNMENT_WORDS},
+    {"slug": "eu", "starts": ("european union", "european commission",
+                              "eu"), "needs": None},
+    # Declarations signed by several governments have no single owner.
+    {"slug": "international", "starts": ("governments of",),
+     "needs": None},
+]
+
+_MILESTONE_ALIAS_LOOKUP = {normalize_company(name): slug
+                           for name, slug in MILESTONE_COMPANY_ALIASES.items()}
+
+
+def milestone_company_core(name):
+    """Company text before its first bracket: "Alibaba (Qwen)" -> "Alibaba"."""
+    text = str(name or "")
+    return text.split("(")[0].strip() or text.strip()
+
+
+def resolve_milestone_company(name, mapping):
+    """
+    Company ID for an AI Advances row.
+
+    Order: the alias table (full text, then the text before the first
+    bracket), the jurisdiction rules, then the shared resolver on the
+    text before the first bracket (an existing ID when the name is
+    known, else a slug of the name). "Government of X" resolves as X.
+    Job tabs do not use this.
+    """
+    core = milestone_company_core(name)
+    for candidate in (name, core):
+        slug = _MILESTONE_ALIAS_LOOKUP.get(normalize_company(candidate))
+        if slug:
+            return slug
+    key = normalize_company(core)
+    words = set(key.split())
+    for rule in MILESTONE_JURISDICTION_RULES:
+        if key in rule["starts"]:
+            return rule["slug"]
+        starts = any(key.startswith(start + " ") for start in rule["starts"])
+        if starts and (rule["needs"] is None or words & rule["needs"]):
+            return rule["slug"]
+    # "Government of Vietnam" -> "vietnam" (or the country's existing ID).
+    country = re.sub(r"^government of (the )?", "", key)
+    if country and country != key:
+        return mapping.get(country) or slugify(country)
+    return resolve_company_slug(core, mapping)
+
+
 def unique_dir_name(date, company, suffix, existing):
     """YYYY-MM-DD-company[-suffix], de-duplicated against existing dirs."""
     base = f"{date}-{slugify(re.sub(r'[(].*?[)]', '', company))}{suffix}"
@@ -952,6 +1048,9 @@ def build(dry_run=False, limit=None, only=None):
             "published": [], "stamps": []}
     changed_dirs = []
     published_count = 0
+    # Company IDs already on the timeline, to flag new ones in the log.
+    milestone_ids = {e.get("company") for e in files["advances"][1]}
+    new_company_ids = {}
 
     for kind, (title, header, rows) in staging.items():
         config = TABS[kind]
@@ -1050,7 +1149,21 @@ def build(dry_run=False, limit=None, only=None):
                 "date": normalize_date(capture["published"])
                 or parsed["date"],
             }
-            company_slug = resolve_company_slug(row["Company"], slug_map)
+            if kind == "advances":
+                company_slug = resolve_milestone_company(row["Company"],
+                                                         slug_map)
+                # Shown in the dry run so a new name is seen before it
+                # becomes a new company on the timeline.
+                is_new = company_slug not in milestone_ids
+                print(f"  -> company id: {company_slug}"
+                      + (" (NEW: not on the timeline yet)" if is_new
+                         else ""))
+                if is_new:
+                    new_company_ids.setdefault(company_slug, row["Company"])
+                milestone_ids.add(company_slug)
+            else:
+                company_slug = resolve_company_slug(row["Company"],
+                                                    slug_map)
             entry_id = next_id(entries, config["id_prefix"],
                                config["id_width"])
             entry = build_entry(kind, row, parsed, info, entry_id,
@@ -1150,6 +1263,12 @@ def build(dry_run=False, limit=None, only=None):
     print(f"\nBuild done: {len(new_items)} published, "
           f"{len(plan['published']) - len(new_items)} already published, "
           f"{len(plan['stamps'])} held. Plan: {PLAN_PATH}")
+    if new_company_ids:
+        print("New timeline company IDs (add a display name in "
+              "src/pages/AITimelinePage.tsx, or an alias in "
+              "MILESTONE_COMPANY_ALIASES if it is a known company):")
+        for slug, name in sorted(new_company_ids.items()):
+            print(f"  {slug}  <-  {name}")
 
 
 # ============================================================

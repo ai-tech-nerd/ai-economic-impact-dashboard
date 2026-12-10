@@ -1,0 +1,65 @@
+Company ID each staged AI Advances row resolves to (resolve_milestone_company, 2026-12-09).
+Columns: ID | ms = already on the timeline, NEW = new ID | one letter per row (A approved, R rejected, - blank) | staged Company text
+
+alibaba                                       | ms  | A      | Alibaba (Qwen team)
+alibaba                                       | ms  | R      | Alibaba (Qwen Team)
+alibaba                                       | ms  | RA     | Alibaba (Qwen)
+amazon                                        | ms  | A      | Amazon (AWS)
+amd                                           | ms  | R-A    | AMD
+anthropic                                     | ms  | AAAAAAA-R | Anthropic
+anthropic                                     | ms  | R      | Anthropic and OpenAI
+baseten                                       | NEW | A      | Baseten
+cognition                                     | ms  | A      | Cognition
+cognition                                     | ms  | R      | Cognition AI
+cohere                                        | NEW | A-     | Cohere
+us                                            | ms  | -      | Colorado Department of Law (Attorney General)
+datologyai                                    | NEW | -      | DatologyAI
+deepseek                                      | ms  | A---   | DeepSeek
+discovery-loop                                | NEW | -      | Discovery Loop
+elastic                                       | NEW | A      | Elastic
+epochal                                       | NEW | -      | Epochal
+eu                                            | ms  | A      | European Union (AI Office)
+eu                                            | ms  | R      | European Union (EU AI Office)
+eu                                            | ms  | R      | European Union (Regulation (EU) 2026/1744 / AI Act)
+f5                                            | NEW | A      | F5, Inc.
+uk                                            | ms  | A      | Financial Conduct Authority (UK)
+five9                                         | NEW | A      | Five9
+fractile                                      | NEW | -      | Fractile
+furiosaai                                     | NEW | -      | FuriosaAI
+google                                        | ms  | ARRA   | Google
+google-deepmind                               | ms  | AAAAA  | Google DeepMind
+vietnam                                       | NEW | -      | Government of Vietnam
+international                                 | NEW | -      | Governments of Bahrain, Canada, Finland, France, Norway, the Netherlan
+guidewire                                     | NEW | A      | Guidewire
+isomorphic-labs                               | NEW | A      | Isomorphic Labs
+liblib-ai                                     | NEW | -      | LibLib AI
+liquid-ai                                     | NEW | A      | Liquid AI
+marvell-technology                            | NEW | A      | Marvell Technology
+meta                                          | ms  | ARA    | Meta
+meta                                          | ms  | A      | Meta Platforms
+meta                                          | ms  | A      | Meta Platforms / Sierra
+meta                                          | ms  | -A     | Meta Platforms, Inc.
+microsoft                                     | ms  | A-     | Microsoft
+microsoft                                     | ms  | A      | Microsoft (Microsoft AI)
+mistral                                       | ms  | AAA-   | Mistral AI
+us                                            | ms  | A      | New York Attorney General's Office
+noeri                                         | NEW | -      | Noeri
+nvidia                                        | ms  | AA     | Nvidia
+nvidia                                        | ms  | -AAA   | NVIDIA
+openai                                        | ms  | AAARA--AA-AAAAA | OpenAI
+openai                                        | ms  | A      | OpenAI and Anthropic
+openai                                        | ms  | A      | OpenAI, Microsoft, Nvidia, Notion
+palo-alto-networks                            | NEW | A      | Palo Alto Networks
+saudi-aramco                                  | NEW | A      | Saudi Aramco / Humain
+sierra                                        | NEW | -      | Sierra
+tencent                                       | NEW | -      | Tencent
+tencent                                       | NEW | -      | Tencent (Hunyuan)
+thinking-machines-lab                         | NEW | -      | Thinking Machines Lab
+typesafe                                      | ms  | A      | TypeSafe AI
+us                                            | ms  | -      | U.S. Congress (Senate Banking Committee)
+us                                            | ms  | R      | U.S. Department of Commerce (Bureau of Industry and Security)
+us                                            | ms  | A      | U.S. Department of Commerce / Bureau of Industry and Security (BIS)
+upwind                                        | NEW | A      | Upwind
+xai                                           | ms  | A--    | xAI
+z-ai                                          | NEW | A      | Z.ai
+zipline                                       | NEW | A      | Zipline

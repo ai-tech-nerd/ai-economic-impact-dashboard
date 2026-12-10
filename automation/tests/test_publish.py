@@ -11,7 +11,8 @@ from publish import (  # noqa: E402
     description_problems,
     insert_manifest_entry, json_dump_like, make_excerpt, nav_html,
     next_id, normalize_date, parse_count, render_archive_page,
-    replace_nav, resolve_company_slug, company_slug_map, tracker_row,
+    replace_nav, resolve_company_slug, resolve_milestone_company,
+    company_slug_map, tracker_row,
     unique_dir_name, validate_row,
 )
 
@@ -108,6 +109,69 @@ class TestEntries:
         assert unique_dir_name("2026-11-09", "Vodafone Germany (VD)", "",
                                {"2026-11-09-vodafone-germany"}) \
             == "2026-11-09-vodafone-germany-2"
+
+    def test_milestone_company_ids(self):
+        # IDs already on the timeline, as company_slug_map sees them.
+        mapping = company_slug_map([{"company": slug} for slug in (
+            "openai", "anthropic", "meta", "mistral", "typesafe",
+            "cognition", "google", "google-deepmind", "microsoft",
+            "nvidia", "alibaba", "amazon", "amd", "eu", "us", "uk",
+            "canada")])
+        cases = {
+            # other spellings of a company already on the timeline
+            "Mistral AI": "mistral",
+            "TypeSafe AI": "typesafe",
+            "Cognition AI": "cognition",
+            "NVIDIA": "nvidia",
+            "Meta Platforms, Inc.": "meta",
+            "Google DeepMind": "google-deepmind",
+            # bracketed asides, including nested brackets
+            "Alibaba (Qwen team)": "alibaba",
+            "Amazon (AWS)": "amazon",
+            "Microsoft (Microsoft AI)": "microsoft",
+            "European Union (AI Office)": "eu",
+            "European Union (Regulation (EU) 2026/1744 / AI Act)": "eu",
+            # joint rows: first-named company, or the acquirer
+            "OpenAI and Anthropic": "openai",
+            "Anthropic and OpenAI": "anthropic",
+            "OpenAI, Microsoft, Nvidia, Notion": "openai",
+            "Meta Platforms / Sierra": "meta",
+            "Saudi Aramco / Humain": "saudi-aramco",
+            # government bodies -> jurisdiction
+            "U.S. Department of Commerce / Bureau of Industry and "
+            "Security (BIS)": "us",
+            "U.S. Congress (Senate Banking Committee)": "us",
+            "United States Department of Justice": "us",
+            "Colorado Department of Law (Attorney General)": "us",
+            "New York Attorney General's Office": "us",
+            "Financial Conduct Authority (UK)": "uk",
+            "European Commission": "eu",
+            "Government of Vietnam": "vietnam",
+            "Government of Canada": "canada",
+            "White House": "us",
+            "UK Government": "uk",
+            # bare jurisdiction names need no government word
+            "United States": "us",
+            "U.S.": "us",
+            "United Kingdom": "uk",
+            "European Union": "eu",
+            "Governments of Bahrain, Canada + 10 AI companies (Anthropic)":
+                "international",
+            # a company whose name only starts like a government's
+            "U.S. Steel": "u-s-steel",
+            "US Foods": "us-foods",
+            "UK Biobank": "uk-biobank",
+            "Eugene Labs": "eugene-labs",
+            # new single companies get a plain slug
+            "F5, Inc.": "f5",
+            "Z.ai": "z-ai",
+            "Palo Alto Networks": "palo-alto-networks",
+            "Tencent (Hunyuan)": "tencent",
+        }
+        for name, expected in cases.items():
+            assert resolve_milestone_company(name, mapping) == expected, name
+        # The shared resolver, used by the job tabs, is unchanged.
+        assert resolve_company_slug("Mistral AI", mapping) == "mistral-ai"
 
     def test_tracker_row_uses_labels(self):
         row = losses_row(Category="customer-support, operations")

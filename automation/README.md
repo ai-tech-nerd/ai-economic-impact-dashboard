@@ -255,6 +255,13 @@ rows whose Company contains this text, e.g. `Barclays`; other rows are left
 untouched). Use `only` to publish one chosen row: `limit 1` takes the first
 Approved row in sheet order.
 
+AI Advances rows get their timeline company ID from
+`resolve_milestone_company` (alias table `MILESTONE_COMPANY_ALIASES` and
+jurisdiction rules in `publish.py`), so "Mistral AI" lands on `mistral` and
+a US agency on `us`. The build log prints each row's company ID, marks IDs
+not yet on the timeline as NEW and lists them at the end: add an alias if
+it is a known company, or a display name in `src/pages/AITimelinePage.tsx`.
+
 AI Advances rows the research run rates low significance never reach
 staging; the digest lists them under "Left out, low significance".
 A row that repeats one already staged or published (one company name's

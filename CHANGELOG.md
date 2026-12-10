@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-09 — AI Advances staging first pass (owner-requested)
+
+### Changed (staging sheet only, no code or site data)
+- First pass on the 87 unreviewed AI Advances rows: 45 Approved, 12 Rejected, 30 left blank for the owner. 33 source links replaced with primary pages (12 of them on rows the owner had already approved), 4 dates corrected. Record: `notes/workflow-b-c/tests/advances-first-pass-2026-12-09.md`.
+
+### Open
+- Nothing published. Workflow B has not been run on AI Advances.
+
+### Fixed (owner-approved: "Yes, fix IDs")
+- `automation/publish.py`: AI Advances rows now get their company ID from `resolve_milestone_company` (alias table, jurisdiction rules, text before the first bracket), so "Mistral AI" lands on `mistral`, EU bodies on `eu`, US agencies and states on `us`, and joint rows on the first-named company instead of creating new IDs. The job tabs still use `resolve_company_slug`, unchanged. The build log prints each row's company ID and lists new ones.
+- `src/pages/AITimelinePage.tsx`: display names for 20 live companies that showed a raw ID (Nvidia, Microsoft, AMD, Alibaba...) and for 24 companies in the staged rows; `un`, `vietnam`, `international` added to the jurisdiction list.
+- Tests: 156 pass (1 new). UNTESTED against the live sheet until the Workflow B dry run.
+
 ## [Unreleased] - 2026-12-09 — AI Advances duplicate check (owner-approved)
 
 ### Why

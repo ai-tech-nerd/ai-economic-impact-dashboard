@@ -132,6 +132,35 @@ The full dry run would have staged 31 rows in one week. Owner ruling: stage high
 - `advances_keys_from_local_json()` run for real: 421 keys, each with a type (114 model releases).
 - 155 offline tests pass (7 new). UNTESTED live until Monday 2026-12-14.
 
+## AI Advances staging first pass (2026-12-09, owner asked: "Yes, do it")
+
+The owner said 87 rows were too many to approve by hand, so the first pass was done for him. Full per-row record: `tests/advances-first-pass-2026-12-09.md` (decisions as data: `.json` beside it; raw checker output: `tests/advances-verify-rows-*.json`).
+
+- Result on the 87 new rows (sheet rows 26-112): 46 Approved, 12 Rejected (11 repeats or already published, 1 with an unsupported date), 29 left blank for the owner (unnamed-source reports, weak sources, unverified dates, descriptions with a contradicted detail).
+- 21 of the 45 Approved rows had a roundup, tracker or blocked link replaced with the organisation's own page, a filing, a government page or a major outlet; 4 had the date corrected to the primary page (rows 38, 45, 86, 112).
+- Owner's 23 earlier Approved rows: link and attribution replaced on 12; nothing else touched. Rows 2, 6, 12 and 13 now link to a page that contradicts the row (IPO price, Palo Alto date and terms, Baseten and Cognition dates) and would publish wrong; fixes listed in the record, NOT applied.
+- "Approved" here means event, date and source confirmed. Description details were not all checked; rows with a contradicted detail were held.
+- Method: six Sonnet subagents (one trial batch first), then every replacement link re-fetched directly and compared with raw page text. Subagent fetches return summaries, so every link on an Approved row was re-fetched and read as raw text (quote and date) by the main session.
+- NOT done: no Workflow B run. Milestone publishing has still never run live.
+
+**Company IDs: fixed 2026-12-09, see the next section.**
+
+**Duplicate check gap:** row 41 (AMD to acquire World Labs, staged as 2026-10-27) is already published as ms-312 (2026-09-28). A candidate with a date wrong by a month passes the same-month-or-3-days rule.
+
+## AI Advances company IDs (2026-12-09, owner-approved: "Yes, fix IDs")
+- Problem: publish built the timeline's company ID by slugging the staged Company cell, so 68 Approved rows would have created `mistral-ai` beside `mistral`, `european-union` beside `eu`, `typesafe-ai` beside `typesafe`, separate IDs for US agencies and states, and one joined ID per multi-company row. The timeline also showed the raw ID for any company without a display name (live for `nvidia`, `microsoft`, `alibaba`, `amd` and 16 others).
+- Fix in `automation/publish.py`: `resolve_milestone_company`, used only for AI Advances rows. Order: `MILESTONE_COMPANY_ALIASES` (full text, then the text before the first bracket), jurisdiction rules, then the shared `resolve_company_slug` on the text before the first bracket. `resolve_company_slug` itself is unchanged, so the job tabs behave as before. Staged Company cells are not edited.
+- Filing rules: other spellings go to the existing ID; joint rows go to the first-named company or the acquirer (owner confirmed 2026-12-09: "keep first named"; the entry then shows under that company only) (OpenAI and Anthropic -> `openai`, Meta Platforms / Sierra -> `meta`, Saudi Aramco / Humain -> `saudi-aramco`); government bodies go to their jurisdiction the way ms-144, ms-285 and ms-295 were filed (US agencies, Congress, Colorado, New York -> `us`; FCA -> `uk`; EU AI Office -> `eu`); "Government of X" -> X (`vietnam`); a bare "United States", "United Kingdom" or "European Union" -> `us`, `uk`, `eu`; the multi-government Paris declaration -> `international` (a new ID, invented here).
+- The US and UK rules need a government word (department, congress, bureau...) unless the name is the bare country, so "U.S. Steel" and "UK Biobank" stay companies.
+- The build log now prints each AI Advances row's company ID, marks IDs not yet on the timeline as NEW, and lists them at the end of the run.
+- `src/pages/AITimelinePage.tsx`: display names for the 20 live IDs that had none and for the 24 new company IDs the staged rows produce; `un`, `vietnam` and `international` added to the jurisdiction list.
+- Tested: 156 automation tests pass (new `test_milestone_company_ids`, 40 names); the resolver run over the Company text of all 111 staged rows gives 44 IDs, every one a single intended company or jurisdiction (`tests/advances-company-ids-2026-12-09.txt`); a script confirmed every live ID (69) and every staged ID has a display name; `tsc -b` clean; local preview of /ai-advances shows no raw ID in the 69 filter entries or the 421 cards.
+- UNTESTED: against the live sheet. The Workflow B dry run is the first real check, and it needs these changes pushed.
+- Limit: a new company published later still shows its raw ID until a display name is added; the publish log lists it.
+- Proposed to the owner 2026-12-09, not built: one company reference file (ID, display name, other spellings, company or jurisdiction) read by publish, the timeline, the AI Companies page and the share-image script, with a deploy check that every ID in the data has a line. It would replace the three tables.
+- Not changed, needs approval: the AI Companies page (`src/pages/CompanyPage.tsx`) has its own name table (`COMPANY_DISPLAY`) and its own jurisdiction list, which `scripts/og/site-data.mjs` reads for the static company pages and share images. Every milestone company gets a page there. A company with no entry and no job data shows its raw ID in the app (seen in the local preview of /companies 2026-12-09: 12 of 153 entries, among them alibaba, nvidia, spacex, stripe, helsing) and a prettified ID on the static page ("Z AI", "Datologyai"). The 68 Approved rows add 14 such companies. `vietnam` and `international` are not in that page's jurisdiction list (only held rows 50 and 77 produce them).
+- Not changed, proposed: (1) the timeline card's "Source" link reads `source`, publish writes `sources`, so new entries would show no source link (402 of the 421 live entries have only `sources` and show none today; 19 have `source`); (2) research's repeat check compares the staged company text with the published ID, so "U.S. Department of Commerce" does not match a published `us` entry; staged rows staying in the sheet cover this for now.
+
 ## Deploy to GitHub Pages failing (2026-12-08, open)
 - Three failures in a row after 22:00 UTC (run 48173625836 and its re-run, then 48183440426), on top of two earlier today. githubstatus.com showed Actions, Pages and API operational at the time.
 - Each time `actions/deploy-pages@v4` looked for the `github-pages` artifact about 6 seconds after the upload step finished and found 0; the re-run then found 2. So the upload works and the publish step asks before the artifact is listed.
@@ -140,7 +169,7 @@ The full dry run would have staged 31 rows in one week. Owner ruling: stage high
 - The next push deployed fine (run 48185940438, fbf1cf5), so the failure is intermittent: 3 of the last 14 deploy runs failed (counted 2026-12-08 23:30 UTC), plus one failed re-run. When it fails the live site stays on the last good deploy. Workflow B's publish depends on this deploy.
 
 ## Next Steps
-0. AI Advances catch-up for November and December (section above), then owner review of the staged rows so they can be published.
+0. AI Advances staging: first pass done 2026-12-09 (45 Approved, 12 Rejected, 30 for the owner). Company IDs fixed locally the same day (not pushed). Next: owner rules on the 30 and on the corrections to rows 2, 6, 12, 13; push; Workflow B dry run on AI Advances (read the company-ID lines in its log); a live run limited to a few rows; check the live site; then the rest. Owner to decide on the missing Source link first.
 1. Monday 2026-12-14: first scheduled runs on the new code (Research 11:00 UTC, AI Advances 12:00 UTC). Read both digests: coverage line, any INCOMPLETE marker, cost line.
 2. Owner decides whether to turn on Workflow B's daily schedule (uncomment `schedule` in publish.yml). Once on, every Approved row is processed with no further check (published, or stamped Needs Edit / Needs Manual Capture). Approved and unpublished now: Vodafone Germany (passes the row checks in code: "about 2,300" reads as 2,300; would publish if the Invezz page captures) and American Express (Mode is blank, so it would be stamped Needs Edit). Neither outcome has been run.
 3. After Monday's AI Advances digest: check how many rows were rated low and whether the left-out list looks right; read the "Skipped as a repeat" lines and note any that were a different event.
@@ -152,6 +181,8 @@ The full dry run would have staged 31 rows in one week. Owner ruling: stage high
 - Probe with one batch (`max_units` 1, dry run) before any change to the search tool or batch size; quote cost from the run log.
 - A harness with the model removed exposed silent fallbacks: required facts must hold the row, not default.
 - Render placeholders for anything a later pass replaces by regex.
+- Staged AI Advances rows are leads: about a third carried a description detail the source did not contain or contradicted, and most roundup links had a primary page behind them. Publishing copies the Description as written, so check it against the primary page before approving.
+- Checker subagents return fetch summaries; re-fetch the raw page before writing a link or date to the sheet.
 
 ## Test Files
-None in tests/ (harness lived in the session scratchpad). `automation/out/` is now git-ignored (dry-run output only). Unit tests in `automation/tests/`; real-response fixture `automation/tests/fixtures/probe-losses-unit.json`.
+`tests/advances-first-pass-2026-12-09.md` + `.json` (per-row record of the staging first pass), `tests/advances-company-ids-2026-12-09.txt` (company ID per staged row after the ID fix) and `tests/advances-verify-rows-*.json` (raw checker results, six files). Harness for earlier work lived in the session scratchpad. `automation/out/` is now git-ignored (dry-run output only). Unit tests in `automation/tests/`; real-response fixture `automation/tests/fixtures/probe-losses-unit.json`.
