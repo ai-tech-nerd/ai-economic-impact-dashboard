@@ -148,7 +148,7 @@ BLOCK_MARKERS = [
 CONSENT_BUTTONS = [
     "Accept all", "Accept All", "Accept", "I agree", "I Agree", "Agree",
     "Allow all", "Got it", "OK", "Reject all", "Only necessary",
-    "Kun nødvendige",
+    "Kun nødvendige", "Alle ablehnen",
 ]
 MIN_ARTICLE_CHARS = 600
 EXCERPT_MAX_WORDS = 75

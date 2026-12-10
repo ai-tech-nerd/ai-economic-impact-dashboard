@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-09 — Screenshot step: German cookie dialogs
+
+### Fixed
+- `automation/publish.py`: "Alle ablehnen" added to `CONSENT_BUTTONS`. Vodafone Germany's newsroom page captured "ok" with its cookie dialog covering the screenshot; with the label the dialog is declined first. Other non-English consent dialogs can still do this.
+
 ## [Unreleased] - 2026-12-09 — Full publish run: 63 AI Advances and Kroger
 
 ### Data
