@@ -611,5 +611,35 @@
     "verificationStatus": "verified",
     "status": "announced",
     "timeline": "over the next few years"
+  },
+  {
+    "id": "plan-022",
+    "company": "vodafone-germany",
+    "companyName": "Vodafone Germany (Vodafone Deutschland)",
+    "date": "2026-11-09",
+    "jobsCut": 2300,
+    "jobTypes": [
+      "company-wide"
+    ],
+    "jobTypesDetail": [
+      "Company-wide; roles not specified by the company"
+    ],
+    "industry": "Telecommunications",
+    "region": "Europe",
+    "country": "DE",
+    "aiReplacement": true,
+    "reasonGiven": "Vodafone Germany said its restructuring and increased use of AI bring savings in material, operating and personnel costs, and that headcount will be reduced by about 2,300 positions over the next two fiscal years. It also cited price competition and general cost pressure. Talks with employee representatives start early in the coming calendar year.",
+    "description": "Vodafone Germany announced plans to reduce its workforce by about 2,300 positions over the next two fiscal years as part of a broader restructuring effort. The company said the cuts stem from simplified structures, increased use of AI and automation, and ongoing price competition and cost pressure in the telecommunications market. Detailed talks with employee representatives on the plans are set to begin early next year.",
+    "sources": [
+      {
+        "url": "https://unternehmen.vodafone.de/newsroom/beschleunigter-umbau-durch-einfachere-strukturen-mehr-ki-staerkere-wettbewerbsfaehigkeit",
+        "title": "Vodafone beschleunigt Umbau: Einfachere Strukturen, mehr KI & st\u00e4rkere Wettbewerbsf\u00e4higkeit",
+        "publisher": "Vodafone Deutschland Newsroom",
+        "date": "2026-11-09"
+      }
+    ],
+    "verificationStatus": "verified",
+    "status": "announced",
+    "timeline": "over the next two fiscal years"
   }
 ]
