@@ -93,5 +93,9 @@
   {"id": "unesco", "name": "UNESCO", "kind": "jurisdiction", "aliases": []},
   {"id": "us", "name": "United States", "kind": "jurisdiction", "aliases": ["US Government", "White House", "Colorado Department of Law", "New York Attorney General's Office"]},
   {"id": "us-government", "name": "United States", "kind": "jurisdiction", "aliases": []},
-  {"id": "vietnam", "name": "Vietnam", "kind": "jurisdiction", "aliases": []}
+  {"id": "vietnam", "name": "Vietnam", "kind": "jurisdiction", "aliases": []},
+  {"id": "uae-government", "name": "UAE Government", "kind": "company", "aliases": [], "added": "publish 2026-12-21"},
+  {"id": "samsung-electronics", "name": "Samsung Electronics", "kind": "company", "aliases": [], "added": "publish 2026-12-21"},
+  {"id": "pixverse", "name": "PixVerse", "kind": "company", "aliases": [], "added": "publish 2026-12-21"},
+  {"id": "american-association-for-the-advancement-of-science", "name": "American Association for the Advancement of Science", "kind": "company", "aliases": [], "added": "publish 2026-12-21"}
 ]

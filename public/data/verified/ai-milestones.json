@@ -9057,5 +9057,563 @@
         "date": "2026-11-30"
       }
     ]
+  },
+  {
+    "id": "ms-398",
+    "company": "anthropic",
+    "date": "2026-11-18",
+    "type": "partnership",
+    "name": "Anthropic prices record $81.3 billion IPO",
+    "description": "Anthropic priced its IPO at $83 per share, above its $70-$78 marketed range, raising $81.3 billion and valuing the company at roughly $1.5 trillion on a fully diluted basis; separately seven companies including Nvidia, Google and Microsoft agreed to buy $26 billion of nonvoting stock in a private placement, bringing total raised to $107.3 billion.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://www.cnbc.com/2026/11/18/anthropic-ipo-ai-offering-price.html",
+        "title": "Anthropic prices record $81.3 billion IPO",
+        "publisher": "cnbc.com",
+        "date": "2026-11-18"
+      }
+    ]
+  },
+  {
+    "id": "ms-399",
+    "company": "xai",
+    "date": "2026-12-01",
+    "type": "regulation",
+    "name": "New Mexico sues xAI and Musk over Grok CSAM",
+    "description": "The New Mexico Department of Justice announced a lawsuit against Elon Musk and xAI on December 1, 2026, which alleges Grok generated child sexual abuse material and nonconsensual intimate imagery, including sexualized images depicting real New Mexico children.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://shattered.io/spacex-grok-lawsuits-20-cases-western-district-arkansas-dec-15",
+        "title": "New Mexico sues xAI and Musk over Grok CSAM",
+        "publisher": "shattered.io",
+        "date": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "ms-400",
+    "company": "google",
+    "date": "2026-12-08",
+    "type": "model-release",
+    "name": "Nano Banana 3 image model released",
+    "description": "Google launched Nano Banana 3, its newest image generation and editing model, enabling object isolation, layered image edits, transparent backgrounds, and consistent multi-turn edits, rolling out in the Gemini app, Google AI Studio, and partner tools like Adobe and Figma.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/?hl=en",
+        "title": "Nano Banana 3 image model released",
+        "publisher": "blog.google",
+        "date": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "ms-401",
+    "company": "uae-government",
+    "date": "2026-12-08",
+    "type": "regulation",
+    "name": "UAE Federal Decree-Law on Government AI Use",
+    "description": "The UAE government issued a federal decree-law on the use of AI systems in federal entities, allowing them to use AI to carry out their functions and make decisions without the need to amend each piece of legislation separately, while competent entities remain responsible and human oversight continues to apply.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://www.wam.ae/en/article/c3ncxte-uae-government-issues-federal-decree-law",
+        "title": "UAE Federal Decree-Law on Government AI Use",
+        "publisher": "wam.ae",
+        "date": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "ms-402",
+    "company": "samsung-electronics",
+    "date": "2026-12-08",
+    "type": "acquisition",
+    "name": "Samsung to acquire Modexus Solutions for $14.5B (AI data center cooling)",
+    "description": "Samsung Electronics agreed to acquire Modexus Solutions (formerly Modine) for $267.35 per share in cash, an equity value of about $14.5 billion, to expand its AI data center cooling business alongside its FläktGroup unit.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://news.samsung.com/global/samsung-electronics-to-acquire-modexus-solutions-expanding-ai-data-center-cooling-solutions-for-future-growth",
+        "title": "Samsung to acquire Modexus Solutions for $14.5B (AI data center cooling)",
+        "publisher": "news.samsung.com",
+        "date": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "ms-403",
+    "company": "nvidia",
+    "date": "2026-12-08",
+    "type": "partnership",
+    "name": "Perplexity Computer rolled out internally on NVIDIA hardware",
+    "description": "NVIDIA announced on December 8, 2026, that Perplexity Computer is available to employees worldwide following an internal pilot, with a local variant called Portable Computer using Nemotron models to run agents on-device via DGX Spark and RTX hardware; the rollout is internal to NVIDIA employees and is explicitly not a public launch.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://blogs.nvidia.com/blog/perplexity-computer-accelerated-computing-productivity/",
+        "title": "Perplexity Computer rolled out internally on NVIDIA hardware",
+        "publisher": "blogs.nvidia.com",
+        "date": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "id": "ms-404",
+    "company": "black-forest-labs",
+    "date": "2026-12-10",
+    "type": "acquisition",
+    "name": "Black Forest Labs acquires mimic robotics",
+    "description": "Black Forest Labs agreed to buy Zurich robotics startup mimic for an undisclosed nine-figure sum, creating a new division called Black Forest Labs Robotics; BFL described it as the largest robotics-startup acquisition in Europe.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://aifundingtracker.com/black-forest-labs-mimic-acquisition",
+        "title": "Black Forest Labs acquires mimic robotics",
+        "publisher": "aifundingtracker.com",
+        "date": "2026-12-10"
+      }
+    ]
+  },
+  {
+    "id": "ms-405",
+    "company": "anthropic",
+    "date": "2026-12-10",
+    "type": "company-launch",
+    "name": "Anthropic launches Claude Duet broadly (150+ countries)",
+    "description": "Anthropic dropped the waitlist for Claude Duet, its proactive AI work agent, launching it in more than 150 countries for paid Claude plan users.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://ashutoshai.com/ai-compass/2026/12/10/",
+        "title": "Anthropic launches Claude Duet broadly (150+ countries)",
+        "publisher": "ashutoshai.com",
+        "date": "2026-12-10"
+      }
+    ]
+  },
+  {
+    "id": "ms-406",
+    "company": "nvidia",
+    "date": "2026-12-10",
+    "type": "regulation",
+    "name": "Nvidia pledges to retain ownership of AI systems sold to regional cloud providers",
+    "description": "Facing a third congressional hearing in ten days amid a chip-diversion scandal, Nvidia CEO Jensen Huang told the House Intelligence Committee that Nvidia CEO Jensen Huang said the company will retain ownership of its newest Vera Rubin AI systems and lease them to regional cloud providers, with inspections and \"Fleet Intelligence\" software to verify chip location and users.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://www.yahoo.com/news/politics/articles/jensen-huang-unveils-sweeping-plan-191701014.html",
+        "title": "Nvidia pledges to retain ownership of AI systems sold to regional cloud providers",
+        "publisher": "yahoo.com",
+        "date": "2026-12-10"
+      }
+    ]
+  },
+  {
+    "id": "ms-407",
+    "company": "openai",
+    "date": "2026-12-11",
+    "type": "model-release",
+    "name": "GPT-6.3 Astra released",
+    "description": "OpenAI introduced GPT-6.3 Astra, its new flagship model, with improvements in coding, visual design, native audio and video understanding, and a new persistent mode letting the model work on tasks for extended periods.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://community.openai.com/t/introducing-gpt-6-3-astra-with-stronger-coding-native-audio-and-video-understanding-and-persistent-mode/1429732",
+        "title": "GPT-6.3 Astra released",
+        "publisher": "community.openai.com",
+        "date": "2026-12-11"
+      }
+    ]
+  },
+  {
+    "id": "ms-408",
+    "company": "xai",
+    "date": "2026-12-11",
+    "type": "model-release",
+    "name": "Grok 1.6T",
+    "description": "A newly disclosed xAI model, \"Grok 1.6T,\" was placed on the EU market on 11 December 2026 per the company's required public training-content summary; no separate marketing blog post for this model was found in this search, so capability details beyond the training-data disclosure are unconfirmed.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://media.x.ai/v1/website/public-summary-of-training-content-for-grok-1.6t-aeab7182.pdf",
+        "title": "Grok 1.6T",
+        "publisher": "media.x.ai",
+        "date": "2026-12-11"
+      }
+    ]
+  },
+  {
+    "id": "ms-409",
+    "company": "openai",
+    "date": "2026-12-12",
+    "type": "breakthrough",
+    "name": "OpenAI's Extended Riemann Hypothesis proof passes Lean checks",
+    "description": "A verification run published on December 12, 2026 reports that OpenAI's Lean 4 formalization of the Extended Riemann Hypothesis passes every check applied to it. Mathematicians caution the claim is still being scrutinized, with one professor calling it \"a psychedelic dream conjured up by a superhuman AI, bearing little resemblance to recognisable human mathematics.\"",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://www.math.uwaterloo.ca/~mrubinst/openai_erh/",
+        "title": "OpenAI's Extended Riemann Hypothesis proof passes Lean checks",
+        "publisher": "math.uwaterloo.ca",
+        "date": "2026-12-12"
+      }
+    ]
+  },
+  {
+    "id": "ms-410",
+    "company": "xai",
+    "date": "2026-12-13",
+    "type": "company-launch",
+    "name": "Cursor rebranded as Grok Build",
+    "description": "xAI made it official: the Cursor app becomes the Grok Build desktop app plus a terminal app, with cloud agents, IDE, and model choice unchanged. xAI's Grok Build CLI starts at $8/month with Grok 4.7 at $2/$6 per million tokens, against $8/$40 for GPT-6.3 Astra.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://agihunt.info/en/daily/2026-12-13",
+        "title": "Cursor rebranded as Grok Build",
+        "publisher": "agihunt.info",
+        "date": "2026-12-13"
+      }
+    ]
+  },
+  {
+    "id": "ms-411",
+    "company": "perplexity",
+    "date": "2026-12-14",
+    "type": "partnership",
+    "name": "Perplexity closes funding round at $35B valuation with Nvidia backing",
+    "description": "Perplexity closed a new funding round at a $35 billion valuation with \"substantial backing from Nvidia,\" according to CEO Aravind Srinivas, who did not disclose the size of the round.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://techcrunch.com/2026/12/14/perplexity-raises-at-35-billion-valuation-with-participation-from-nvidia",
+        "title": "Perplexity closes funding round at $35B valuation with Nvidia backing",
+        "publisher": "techcrunch.com",
+        "date": "2026-12-14"
+      }
+    ]
+  },
+  {
+    "id": "ms-412",
+    "company": "meta",
+    "date": "2026-12-14",
+    "type": "regulation",
+    "name": "UK CMA orders Meta to restore rival AI agents' WhatsApp access",
+    "description": "Following a December 9 investigation into Meta allegedly blocking rival AI assistants from WhatsApp while giving its own Muse agent prominent access, the UK's CMA issued an interim order on December 14 requiring Meta to restore rivals' access on prior terms.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://uk.finance.yahoo.com/news/meta-ordered-allow-ai-rivals-192207385.html",
+        "title": "UK CMA orders Meta to restore rival AI agents' WhatsApp access",
+        "publisher": "uk.finance.yahoo.com",
+        "date": "2026-12-14"
+      }
+    ]
+  },
+  {
+    "id": "ms-413",
+    "company": "deepseek",
+    "date": "2026-12-14",
+    "type": "model-release",
+    "name": "DeepSeek-V4.1-Flash-1214 released",
+    "description": "DeepSeek updated its open-weight DeepSeek V4.1 Flash model to version 1214, which the company says brings a comprehensive enhancement of agent capabilities, focusing on long-horizon complex tasks, with improved computer-use and vibe-coding abilities; the model is live across Web, App & API, with stronger agentic capabilities and faster task completion and weights are posted on Hugging Face under an open license.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://api-docs.deepseek.com/news/news261214/",
+        "title": "DeepSeek-V4.1-Flash-1214 released",
+        "publisher": "api-docs.deepseek.com",
+        "date": "2026-12-14"
+      }
+    ]
+  },
+  {
+    "id": "ms-414",
+    "company": "openai",
+    "date": "2026-12-14",
+    "type": "company-launch",
+    "name": "OpenAI launches Skydive computer-use agent",
+    "description": "OpenAI announced Skydive, which allows you to operate your computer from the ChatGPT desktop app.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://openai.com/index/meet-skydive/",
+        "title": "OpenAI launches Skydive computer-use agent",
+        "publisher": "openai.com",
+        "date": "2026-12-14"
+      }
+    ]
+  },
+  {
+    "id": "ms-415",
+    "company": "pixverse",
+    "date": "2026-12-15",
+    "type": "model-release",
+    "name": "PixVerse V7 video model",
+    "description": "PixVerse launched PixVerse V7, a flagship text-to-video and image-to-video model built on its \"PixVerse OmniCore\" architecture, supporting up to 60 seconds of continuous video with native audio (beta) and 0.1-second timing control; the company claims it ranks first on Artificial Analysis's text-to-video and image-to-video leaderboards.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://pixverse.ai/en/blog/pixverse-unveils-v7",
+        "title": "PixVerse V7 video model",
+        "publisher": "pixverse.ai",
+        "date": "2026-12-15"
+      }
+    ]
+  },
+  {
+    "id": "ms-416",
+    "company": "google",
+    "date": "2026-12-15",
+    "type": "model-release",
+    "name": "Gemini Decision 2",
+    "description": "Google released Gemini Decision 2, its latest decision model, saying it \"is frontier on the Artificial Analysis Decision Index, up 13 points, with native text, image, audio, video, and PDF support,\" available now in Google AI Studio and in public preview with Gemini for business.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/?amp=&amp=&amp=",
+        "title": "Gemini Decision 2",
+        "publisher": "blog.google",
+        "date": "2026-12-15"
+      }
+    ]
+  },
+  {
+    "id": "ms-417",
+    "company": "google",
+    "date": "2026-12-16",
+    "type": "model-release",
+    "name": "Gemini Live 1 and Gemini Live Duplex 1",
+    "description": "Google launched Gemini Live 1, an upgraded production voice-agent engine, and Gemini Live Duplex 1, its first full-duplex model that \"can see, listen, and speak at the same time,\" both available via Google AI Studio and the Live Interactions API, with Live 1 also live in the Gemini app.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/",
+        "title": "Gemini Live 1 and Gemini Live Duplex 1",
+        "publisher": "blog.google",
+        "date": "2026-12-16"
+      }
+    ]
+  },
+  {
+    "id": "ms-418",
+    "company": "google",
+    "date": "2026-12-16",
+    "type": "model-release",
+    "name": "Gemini Titanium",
+    "description": "Google DeepMind introduced Gemini Titanium, described as \"our frontier cybersecurity model with state-of-the-art performance for cyber defense,\" made available to approved partners through a new, more tightly governed \"Fairwind Beacon\" tier requiring additional vetting.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/?amp=",
+        "title": "Gemini Titanium",
+        "publisher": "blog.google",
+        "date": "2026-12-16"
+      }
+    ]
+  },
+  {
+    "id": "ms-419",
+    "company": "meta",
+    "date": "2026-12-16",
+    "type": "model-release",
+    "name": "Muse Video 2 and Muse Image 2 released",
+    "description": "Meta introduced Muse Video 2 and Muse Image 2, new video and image generation/editing models that power story creation with synchronized sound, dialogue and consistent characters, rolling out in Muse, Meta AI, Instagram, Edits, WhatsApp and the Meta Model API.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+        "title": "Muse Video 2 and Muse Image 2 released",
+        "publisher": "about.fb.com",
+        "date": "2026-12-16"
+      }
+    ]
+  },
+  {
+    "id": "ms-420",
+    "company": "replit",
+    "date": "2026-12-16",
+    "type": "acquisition",
+    "name": "Replit acquires Cline",
+    "description": "Replit acquired open-source AI coding agent Cline for approximately $110 million, described as Replit's largest acquisition to date.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://www.saasrise.com/blog/this-week-in-saas-and-ai-december-15-21-2026",
+        "title": "Replit acquires Cline",
+        "publisher": "saasrise.com",
+        "date": "2026-12-16"
+      }
+    ]
+  },
+  {
+    "id": "ms-421",
+    "company": "cognition",
+    "date": "2026-12-16",
+    "type": "acquisition",
+    "name": "Cognition acquires Zellic",
+    "description": "Cognition, maker of the Devin AI coding agent, acquired security-research firm Zellic in its second cybersecurity deal in two months, adding offensive security research capabilities to Devin Security and Devin Red Teaming.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://www.saasrise.com/blog/this-week-in-saas-and-ai-december-15-21-2026",
+        "title": "Cognition acquires Zellic",
+        "publisher": "saasrise.com",
+        "date": "2026-12-16"
+      }
+    ]
+  },
+  {
+    "id": "ms-422",
+    "company": "anthropic",
+    "date": "2026-12-16",
+    "type": "partnership",
+    "name": "Anthropic and Arm extend Model Hardware Standard",
+    "description": "Anthropic, Arm and HHMI Janelia Research Campus are extending the Model Hardware Standard (MHS) from laboratory instruments to networked fleets of robots, cameras and low-power sensors, with Anthropic's December 16, 2026 announcement naming Arm as a leading co-developer of the standard, which remains in research preview and is being prepared for open-source release.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://siliconangle.com/2026/12/16/anthropic-brings-arm-onboard-to-advance-the-model-hardware-standard-for-physical-ai-devices/",
+        "title": "Anthropic and Arm extend Model Hardware Standard",
+        "publisher": "siliconangle.com",
+        "date": "2026-12-16"
+      }
+    ]
+  },
+  {
+    "id": "ms-423",
+    "company": "mistral",
+    "date": "2026-12-17",
+    "type": "model-release",
+    "name": "Mistral 5 Nano and Flash released",
+    "description": "Mistral, developed with NVIDIA, released Mistral 5 Nano (95B total/6.7B active parameters) and Mistral 5 Flash (422B total/24.1B active parameters), two open-weight Mixture-of-Experts models for agentic and reasoning workloads, with Mistral claiming Mistral 5 Flash \"matches the performance of the latest models from DeepSeek, GLM, and Qwen.\"",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://mistral.ai/news/mistral-5/",
+        "title": "Mistral 5 Nano and Flash released",
+        "publisher": "mistral.ai",
+        "date": "2026-12-17"
+      }
+    ]
+  },
+  {
+    "id": "ms-424",
+    "company": "american-association-for-the-advancement-of-science",
+    "date": "2026-12-17",
+    "type": "breakthrough",
+    "name": "Science names AI's impact on math 2026 Breakthrough of the Year",
+    "description": "Science magazine's Breakthrough of the Year went to AI's role in mathematics; the journal cited hundreds of AI-generated manuscripts, challenges to assumptions in theoretical computer science and a reported AI solution to the 167-year-old Riemann hypothesis, while also noting the proofs remain hard to verify.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://mlq.ai/news/science-names-ais-transformation-of-math-its-2026-breakthrough-of-the-year/",
+        "title": "Science names AI's impact on math 2026 Breakthrough of the Year",
+        "publisher": "mlq.ai",
+        "date": "2026-12-17"
+      }
+    ]
+  },
+  {
+    "id": "ms-425",
+    "company": "openai",
+    "date": "2026-12-18",
+    "type": "model-release",
+    "name": "GPT-Live-1.2 with full-duplex video",
+    "description": "OpenAI introduced GPT-Live-1.2, which it calls its smartest and most natural-sounding voice model yet, adding native full-duplex video so ChatGPT can listen, speak, and see at the same time, and made it the default voice model for Plus, Pro, Business, and Enterprise users.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://openai.com/index/introducing-gpt-live-1-2/",
+        "title": "GPT-Live-1.2 with full-duplex video",
+        "publisher": "openai.com",
+        "date": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "ms-426",
+    "company": "google",
+    "date": "2026-12-18",
+    "type": "model-release",
+    "name": "Gemini Helium",
+    "description": "Google released Gemini Helium, which it describes as bringing \"best-in-class intelligence with speed and efficiency for high-volume workloads, parallel subagents, and complex everyday tasks,\" rolling out in the Gemini API, Google AI Studio, the Gemini app, and Google Search's AI Mode.",
+    "category": "",
+    "significance": "medium",
+    "sources": [
+      {
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+        "title": "Gemini Helium",
+        "publisher": "blog.google",
+        "date": "2026-12-18"
+      }
+    ]
+  },
+  {
+    "id": "ms-427",
+    "company": "openai",
+    "date": "2026-12-21",
+    "type": "model-release",
+    "name": "OpenAI Voyager program / GPT-Ada model",
+    "description": "OpenAI introduced OpenAI Voyager, described as a new program giving companies and researchers access to the next major leaps in AI capabilities, with GPT-Ada as its first model; OpenAI said it is offering GPT-Ada through OpenAI and cloud partners in a limited, invitation-only preview for a select group of trusted enterprises, with an accompanying system card addendum assessing the model at Critical cybersecurity and High biological/chemical and AI self-improvement capability thresholds.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://openai.com/index/voyager/",
+        "title": "OpenAI Voyager program / GPT-Ada model",
+        "publisher": "openai.com",
+        "date": "2026-12-21"
+      }
+    ]
+  },
+  {
+    "id": "ms-428",
+    "company": "anthropic",
+    "date": "2026-12-21",
+    "type": "model-release",
+    "name": "Claude Opus 5.6 and Claude Sonnet 5.6",
+    "description": "Anthropic released Claude Opus 5.6 and Claude Sonnet 5.6, available today across Claude apps, the API, and major cloud platforms, with Opus 5.6 bringing \"new depth to complex coding and 3D design\" and Sonnet 5.6 aimed at everyday reports, reviews, and bug fixes; Anthropic also said Opus 5.6 meets its CB-2 biological/chemical weapons safeguard threshold.",
+    "category": "",
+    "significance": "high",
+    "sources": [
+      {
+        "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+        "title": "Claude Opus 5.6 and Claude Sonnet 5.6",
+        "publisher": "anthropic.com",
+        "date": "2026-12-21"
+      }
+    ]
   }
 ]

@@ -1,5 +1,57 @@
 [
   {
+    "dir_name": "2026-12-16-waste-management-never",
+    "date": "2026-12-16",
+    "company": "Waste Management",
+    "jobs": "more than 1,200",
+    "category": "COO Tara Hemmer said on an earnings call that automation let the company skip hiring for more than 1,200 hard-to-fill positions, while the company said it was i",
+    "tab": "never",
+    "type": "never-created",
+    "reason": "COO Tara Hemmer said on an earnings call that automation let the company skip hiring for more than 1,200 hard-to-fill positions, while the company said it was investing in training existing employees.",
+    "source_url": "https://explainx.ai/blog/ai-silent-hiring-freeze-wsj-unfilled-roles-servicenow-waste-management-meta-december-2026",
+    "screenshot_file": "2026-12-16-waste-management-never-screenshot.png",
+    "article_file": ""
+  },
+  {
+    "dir_name": "2026-12-15-servicenow-never",
+    "date": "2026-12-15",
+    "company": "ServiceNow",
+    "jobs": "9,500",
+    "category": "CEO Bill McDermott said the company's usual double-digit annual headcount growth did not happen this year because AI-driven productivity let ServiceNow hold hea",
+    "tab": "never",
+    "type": "never-created",
+    "reason": "CEO Bill McDermott said the company's usual double-digit annual headcount growth did not happen this year because AI-driven productivity let ServiceNow hold headcount flat instead of adding the roles it normally would have.",
+    "source_url": "https://www.techtimes.co.uk/ai-reducing-hiring-companies-leave-jobs-unfilled-1811179",
+    "screenshot_file": "2026-12-15-servicenow-never-screenshot.png",
+    "article_file": ""
+  },
+  {
+    "dir_name": "2026-12-15-waste-management-planned",
+    "date": "2026-12-15",
+    "company": "Waste Management",
+    "jobs": "1,200 (hard-to-fill roles)",
+    "category": "hard-to-fill operational/field roles",
+    "tab": "planned",
+    "type": "planned",
+    "reason": "Waste Management said automation has let it bypass hiring for more than 1,200 hard-to-fill positions, with COO Tara Hemmer calling the resulting hiring reduction a positive outcome of its automation push during an earnings call.",
+    "source_url": "https://book.st-hakky.com/en/news/ai-not-taking-jobs-opportunities",
+    "screenshot_file": "2026-12-15-waste-management-planned-screenshot.png",
+    "article_file": ""
+  },
+  {
+    "dir_name": "2026-12-15-servicenow-planned",
+    "date": "2026-12-15",
+    "company": "ServiceNow",
+    "jobs": "about 9,500 (headcount growth avoided)",
+    "category": "unspecified corporate roles (overall headcount growth)",
+    "tab": "planned",
+    "type": "planned",
+    "reason": "CEO Bill McDermott said AI productivity gains let the company hold headcount flat instead of adding the roughly 9,500 employees it would normally have hired this year.",
+    "source_url": "https://maccus.fr/en/servicenow-ai-hires/",
+    "screenshot_file": "2026-12-15-servicenow-planned-screenshot.png",
+    "article_file": ""
+  },
+  {
     "dir_name": "2026-11-09-vodafone-germany-planned",
     "date": "2026-11-09",
     "company": "Vodafone Germany (Vodafone Deutschland)",

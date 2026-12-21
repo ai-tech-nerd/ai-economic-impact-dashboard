@@ -75,5 +75,47 @@
       }
     ],
     "isProjection": true
+  },
+  {
+    "id": "never-004",
+    "company": "waste-management",
+    "companyName": "Waste Management",
+    "date": "2026-12-16",
+    "context": "COO Tara Hemmer said on an earnings call that automation let the company skip hiring for more than 1,200 hard-to-fill positions, while the company said it was investing in training existing employees.",
+    "jobsNeverCreated": 1200,
+    "estimateBasis": "COO-stated count of 1,200+ hard-to-fill roles for which hiring was skipped due to automation; no separate baseline given beyond the stated figure",
+    "displacementMode": "robotics",
+    "status": "verified",
+    "quote": "automation helped the company avoid hiring for more than 1,200 hard-to-fill positions",
+    "description": "COO Tara Hemmer said on an earnings call that automation allowed the company to avoid hiring for more than 1,200 hard-to-fill positions. The company said it was instead investing in training its existing employees. The figure was reported by the Wall Street Journal in December 2026.",
+    "sources": [
+      {
+        "url": "https://explainx.ai/blog/ai-silent-hiring-freeze-wsj-unfilled-roles-servicenow-waste-management-meta-december-2026",
+        "title": "AI's Silent Hiring Freeze: Unfilled Roles, Not Layoffs, WSJ Report Says",
+        "publisher": "explainx.ai",
+        "date": "2026-12-16"
+      }
+    ]
+  },
+  {
+    "id": "never-005",
+    "company": "servicenow",
+    "companyName": "ServiceNow",
+    "date": "2026-12-15",
+    "context": "CEO Bill McDermott said the company's usual double-digit annual headcount growth did not happen this year because AI-driven productivity let ServiceNow hold headcount flat instead of adding the roles it normally would have.",
+    "jobsNeverCreated": 9500,
+    "estimateBasis": "CEO-stated counterfactual: headcount 'should have' risen by 9,500 this year under business-as-usual growth (from a base of roughly 29,000 employees as of September) but instead stayed flat.",
+    "displacementMode": "software",
+    "status": "verified",
+    "quote": "I should have gone up 9,500 head count this year if I had just done business as usual",
+    "description": "ServiceNow CEO Bill McDermott said the company's headcount stayed flat this year instead of rising by about 9,500 as it would have under business-as-usual growth, from a base of roughly 29,000 employees as of September. He attributed the change to AI-driven productivity gains that reduced the need for additional hires.",
+    "sources": [
+      {
+        "url": "https://www.techtimes.co.uk/ai-reducing-hiring-companies-leave-jobs-unfilled-1811179",
+        "title": "Companies Are Using AI to Cut Jobs Without Firing Workers in a Silent Hiring Freeze as Jobseekers Lose Options",
+        "publisher": "Tech Times UK",
+        "date": "2026-12-16"
+      }
+    ]
   }
 ]

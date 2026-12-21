@@ -641,5 +641,63 @@
     "verificationStatus": "verified",
     "status": "announced",
     "timeline": "over the next two fiscal years"
+  },
+  {
+    "id": "plan-023",
+    "company": "servicenow",
+    "companyName": "ServiceNow",
+    "date": "2026-12-15",
+    "jobsCut": 9500,
+    "jobTypes": [
+      "company-wide"
+    ],
+    "jobTypesDetail": [
+      "unspecified corporate roles (overall headcount growth)"
+    ],
+    "industry": "Software",
+    "region": "North America",
+    "country": "US",
+    "aiReplacement": true,
+    "reasonGiven": "CEO Bill McDermott said AI productivity gains let the company hold headcount flat instead of adding the roughly 9,500 employees it would normally have hired this year.",
+    "description": "ServiceNow CEO Bill McDermott said AI productivity gains let the company hold headcount flat in 2026 instead of adding roughly 9,500 employees it would normally have hired, a figure he said combines about 6,000 typical new hires and 3,500 employees from acquisitions. The company has still carried out several rounds of layoffs in 2026, with severance costs tied in its own filings to AI-driven efficiencies.",
+    "sources": [
+      {
+        "url": "https://maccus.fr/en/servicenow-ai-hires/",
+        "title": "ServiceNow\u2019s CEO says AI erased the need to add about 9,500 people",
+        "publisher": "Maccus",
+        "date": "2026-12-03"
+      }
+    ],
+    "verificationStatus": "verified",
+    "status": "hiring-freeze"
+  },
+  {
+    "id": "plan-024",
+    "company": "waste-management",
+    "companyName": "Waste Management",
+    "date": "2026-12-15",
+    "jobsCut": 1200,
+    "jobTypes": [
+      "operations"
+    ],
+    "jobTypesDetail": [
+      "hard-to-fill operational/field roles"
+    ],
+    "industry": "Waste Management Services",
+    "region": "North America",
+    "country": "US",
+    "aiReplacement": true,
+    "reasonGiven": "Waste Management said automation has let it bypass hiring for more than 1,200 hard-to-fill positions, with COO Tara Hemmer calling the resulting hiring reduction a positive outcome of its automation push during an earnings call.",
+    "description": "Waste Management said automation has allowed it to bypass hiring for more than 1,200 hard-to-fill operational and field roles. COO Tara Hemmer described the resulting reduction in hiring as a positive outcome of the company's automation push during an earnings call, as reported by the Wall Street Journal.",
+    "sources": [
+      {
+        "url": "https://book.st-hakky.com/en/news/ai-not-taking-jobs-opportunities",
+        "title": "AI Adoption: Hiring Slowdowns Over Layoffs",
+        "publisher": "St-Hakky (citing Wall Street Journal)",
+        "date": "2026-12-15"
+      }
+    ],
+    "verificationStatus": "verified",
+    "status": "hiring-freeze"
   }
 ]
