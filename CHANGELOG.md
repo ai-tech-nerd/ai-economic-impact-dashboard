@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-21 — Publish run; two duplicate planned cuts removed (owner: "Yes, remove both")
+
+### Data
+- Publish run 50907795469 (commit 74d1684, owner-run): 35 rows live (31 AI Advances ms-398 to ms-428, 2 planned, 2 Jobs Never Created). Held: American Express (Mode), Vanta (jobs number), SAP SE (jobs number, Category, Mode), TSMC (source blocked, HTTP 403).
+- ServiceNow (`plan-023`) and Waste Management (`plan-024`) removed with their archive pages: the same hiring that did not happen is already in Jobs Never Created (`never-005`, `never-004`). Planned cuts 22 → 20, 168,885 → 158,185. Headline unchanged by the removal (345,066).
+
 ## [Unreleased] - 2026-12-10 — SYNC DOCS
 
 ### Docs

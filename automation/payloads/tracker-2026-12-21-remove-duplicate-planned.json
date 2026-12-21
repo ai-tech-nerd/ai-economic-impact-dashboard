@@ -1,0 +1,22 @@
+{
+  "deletes": [
+    {
+      "tab_aliases": [
+        "Planned/Announced"
+      ],
+      "match": {
+        "Company": "ServiceNow",
+        "Date Announced": "2026-12-15"
+      }
+    },
+    {
+      "tab_aliases": [
+        "Planned/Announced"
+      ],
+      "match": {
+        "Company": "Waste Management",
+        "Date Announced": "2026-12-15"
+      }
+    }
+  ]
+}

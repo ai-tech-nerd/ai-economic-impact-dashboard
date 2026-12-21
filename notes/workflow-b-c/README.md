@@ -298,6 +298,13 @@ Each company page was re-read from raw page text the same evening (curl for anth
 - Checks: 160 tests (one expectation updated), both data checks, tsc, eslint, build, prerender (170 sitemap URLs), og (309 images). Data rewritten byte-identically apart from the changed lines (roundtrip tested first). Preview: /companies/google shows 74 milestones and 12,400 layoffs incl. Google Cloud, new blurb; /ai-advances filter has one "Google (74)", 486 cards; no console errors.
 - Limits: old company URLs gone; future layoff rows still get a name-based ID.
 
+## Publish run and two duplicate planned cuts (2026-12-21, owner: "Yes, remove both")
+
+- Run 50907795469 published 35 rows, held 4 (American Express, Vanta, SAP SE, TSMC). Deploy built the publish commit; live data checked.
+- ServiceNow and Waste Management were staged and approved under both Planned_Announced and Jobs Never Created. Hiring that did not happen belongs in Jobs Never Created only, so plan-023 and plan-024 were removed (data, archive pages, tracker rows via `automation/payloads/tracker-2026-12-21-remove-duplicate-planned.json`, staging rows set to Rejected).
+- Research and publish do not compare rows across categories, so this can happen again (no fix proposed yet).
+- Open: ServiceNow's 9,500 may include about 3,500 people from acquisitions (per the removed entry's text); the never-004 and never-005 sources are secondary sites. Primary sources not checked.
+
 ## Deploy to GitHub Pages failing (2026-12-08, open)
 - Three failures in a row after 22:00 UTC (run 48173625836 and its re-run, then 48183440426), on top of two earlier today. githubstatus.com showed Actions, Pages and API operational at the time.
 - Each time `actions/deploy-pages@v4` looked for the `github-pages` artifact about 6 seconds after the upload step finished and found 0; the re-run then found 2. So the upload works and the publish step asks before the artifact is listed.
