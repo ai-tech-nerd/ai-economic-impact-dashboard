@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-21 — ServiceNow and Waste Management corrected from better sources (owner: "Yes, correct both")
+
+### Data
+- `never-005` ServiceNow: 9,500 → 6,000. The CEO's 9,500 was about 6,000 hires not made plus 3,500 employees from two acquisitions; only the hires count. Date 2026-11-30 (interview release); sources now CTech and ITPro.
+- `never-004` Waste Management: stays 1,200. Date 2026-07-29 (earnings call), the company's own words as the quote, attributed to the company; sources now the call transcript and the WSJ article.
+- Headline 345,066 → 341,566; realized Jobs Never Created 11,900 → 8,400. Archive pages and screenshots replaced, folder names kept so links still work.
+
 ## [Unreleased] - 2026-12-21 — Publish run; two duplicate planned cuts removed (owner: "Yes, remove both")
 
 ### Data

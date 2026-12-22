@@ -303,7 +303,8 @@ Each company page was re-read from raw page text the same evening (curl for anth
 - Run 50907795469 published 35 rows, held 4 (American Express, Vanta, SAP SE, TSMC). Deploy built the publish commit; live data checked.
 - ServiceNow and Waste Management were staged and approved under both Planned_Announced and Jobs Never Created. Hiring that did not happen belongs in Jobs Never Created only, so plan-023 and plan-024 were removed (data, archive pages, tracker rows via `automation/payloads/tracker-2026-12-21-remove-duplicate-planned.json`, staging rows set to Rejected).
 - Research and publish do not compare rows across categories, so this can happen again (no fix proposed yet).
-- Open: ServiceNow's 9,500 may include about 3,500 people from acquisitions (per the removed entry's text); the never-004 and never-005 sources are secondary sites. Primary sources not checked.
+- Source check (owner: "Yes, correct both"): ServiceNow is 6,000 (the CEO's 9,500 includes 3,500 acquired employees, per CTech and ITPro; the interview itself was not watched). Waste Management's 1,200 is in the July 29 call transcript; speaker unconfirmed (WSJ says COO Tara Hemmer, the transcript labels CFO David Reed), so it is attributed to the company. The company said "automation", not AI; kept under the robotics ruling.
+- Lesson: a CEO's "headcount avoided" figure can include acquired staff. Check what the number is made of before publishing. The archive folder dates for these two differ from the entry dates on purpose.
 
 ## Deploy to GitHub Pages failing (2026-12-08, open)
 - Three failures in a row after 22:00 UTC (run 48173625836 and its re-run, then 48183440426), on top of two earlier today. githubstatus.com showed Actions, Pages and API operational at the time.
