@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-21 — Meta 15,800 removed from layoffs; repeat check added to publish (owner: "Yes, both")
+
+### Data
+- `evt-065` Meta (2026-03-13, 15,800) removed: its only source was a Reuters report of cuts under discussion, which Meta called speculative. The same report stays in Planned (`plan-007`).
+- Headline 341,566 → 325,766 (layoffs 333,166 → 317,366 across 98 events, plus 8,400 Jobs Never Created).
+- Archive page `2026-03-13-meta` kept: it already reads "Planned" and is the only copy of the Reuters article behind `plan-007`. Its archive listing moved from layoffs to planned.
+
+### Automation
+- `publish.py` holds an approved row when the same company is already in another of Layoffs, Planned or Jobs Never Created, within 30 days or with the same number within a year. Two staged copies are both held. Typing "Not a repeat" at the start of Archive Status publishes the row and survives a later hold. 6 new tests (166 pass).
+
 ## [Unreleased] - 2026-12-21 — ServiceNow and Waste Management corrected from better sources (owner: "Yes, correct both")
 
 ### Data

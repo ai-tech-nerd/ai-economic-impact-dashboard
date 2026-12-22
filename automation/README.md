@@ -245,10 +245,16 @@ Status notes it writes back to Archive Status:
 | `Needs Edit: ...` | Fix the listed cells (e.g. Category, Mode, one whole number); retried next run |
 | `Needs Manual Capture (...)` | Source blocked capture: upload `automation/manual-captures/<dir>.png`; retried next run |
 | `Retry next run: ...` | Description model step failed; retried automatically |
+| `Possible repeat of ...` | The same company is already in another of Layoffs, Planned or Jobs Never Created, within 30 days or with the same number within a year. Set Approval to Rejected, or type `Not a repeat` at the start of Archive Status to publish it |
 
 Run order: Actions → **Staging to Dashboard** → dry run (default) → download
 `publish-output` artifact → re-run with dry run off. Requires the same
 secrets as Workflow A. Deploy is dispatched automatically after the commit.
+
+Repeat check: two staged copies of one story are both held, so the owner picks
+which to keep. If both are separate stories, type `Not a repeat` on both rows.
+AI Job Creation is not checked (a company can cut and create at once). It
+misses a company staged under a different name ("WM" for Waste Management).
 
 Inputs: `dry_run`, `limit` (publish at most N rows) and `only` (publish only
 rows whose Company contains this text, e.g. `Barclays`; other rows are left

@@ -1,0 +1,13 @@
+{
+  "deletes": [
+    {
+      "tab_aliases": [
+        "AI Job Losses Tracker"
+      ],
+      "match": {
+        "Company": "Meta",
+        "Date": "2026-03-13"
+      }
+    }
+  ]
+}

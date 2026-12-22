@@ -1077,6 +1077,85 @@ def already_in_json(entries, parsed, row):
     return False
 
 
+# ------------------------------------------------------------
+# Repeat check: one story must not sit in two job categories
+# ------------------------------------------------------------
+# AI Job Creation is left out on purpose (a company can cut and create
+# jobs at once), and AI Advances has its own repeat check in research.
+REPEAT_COUNT_FIELDS = {"losses": "jobsCut", "planned": "jobsCut",
+                       "never": "jobsNeverCreated"}
+REPEAT_LABELS = {"losses": "Layoffs", "planned": "Planned",
+                 "never": "Jobs Never Created"}
+REPEAT_NEAR_DAYS = 30
+REPEAT_SAME_COUNT_DAYS = 365
+# Typed by the owner at the start of Archive Status to clear a hold.
+NOT_A_REPEAT = "Not a repeat"
+
+
+def is_cleared_repeat(status):
+    return str(status or "").strip().lower().startswith(NOT_A_REPEAT.lower())
+
+
+def pending_repeat_rows(staging, slug_map):
+    """
+    Approved rows still waiting to publish, whatever `only` or `limit`
+    says, so two staged copies of one story hold each other.
+    """
+    pending = []
+    for kind, (_, header, rows) in staging.items():
+        if kind not in REPEAT_COUNT_FIELDS:
+            continue
+        config = TABS[kind]
+        for number, raw in enumerate(rows[1:], start=2):
+            row = row_dict(header, raw)
+            date = normalize_date(row.get(config["date_col"]))
+            if (row.get("Approval", "").lower() != "approved"
+                    or is_published(row.get("Archive Status"))
+                    or not date or not row.get("Company")):
+                continue
+            pending.append({
+                "kind": kind, "ref": f"staging row {number}", "date": date,
+                "company": resolve_company_slug(row["Company"], slug_map),
+                "count": parse_count(row.get(config["count_col"]))})
+    return pending
+
+
+def find_repeat(kind, company_slug, parsed, files, pending):
+    """
+    The entry in ANOTHER job category that this row may repeat, or None:
+    same company, and either dated within REPEAT_NEAR_DAYS or carrying
+    the same number within REPEAT_SAME_COUNT_DAYS. Same number wins.
+    """
+    if kind not in REPEAT_COUNT_FIELDS:
+        return None
+    candidates = [
+        {"kind": other, "ref": entry["id"], "date": entry["date"],
+         "company": entry.get("company"), "count": entry.get(field)}
+        for other, field in REPEAT_COUNT_FIELDS.items()
+        for entry in files[other][1]] + pending
+    day = datetime.date.fromisoformat(parsed["date"])
+    near = None
+    for item in candidates:
+        if item["kind"] == kind or item["company"] != company_slug:
+            continue
+        gap = abs((datetime.date.fromisoformat(item["date"]) - day).days)
+        if (parsed["count"] and item["count"] == parsed["count"]
+                and gap <= REPEAT_SAME_COUNT_DAYS):
+            return item
+        if near is None and gap <= REPEAT_NEAR_DAYS:
+            near = item
+    return near
+
+
+def repeat_note(item):
+    """Archive Status text for a held row (starts with "Possible")."""
+    count = f", {item['count']:,} jobs" if item["count"] else ""
+    return (f"Possible repeat of {item['ref']} in "
+            f"{REPEAT_LABELS[item['kind']]} ({item['date']}{count}). Set "
+            f"Approval to Rejected, or type \"{NOT_A_REPEAT}\" here to "
+            "publish it")
+
+
 def build(dry_run=False, limit=None, only=None):
     """
     Phase 1: write files for every publishable Approved row.
@@ -1119,6 +1198,8 @@ def build(dry_run=False, limit=None, only=None):
     registry_ids = {entry["id"] for entry in registry}
     registry_lookup = company_registry_lookup(registry)
     registry_added = []
+    pending = pending_repeat_rows(staging, slug_map)
+    cleared = set()  # (kind, row) the owner marked "Not a repeat"
 
     for kind, (title, header, rows) in staging.items():
         config = TABS[kind]
@@ -1137,6 +1218,8 @@ def build(dry_run=False, limit=None, only=None):
                      "date": row.get(config["date_col"], "")}
             print(f"[{kind}] row {sheet_row_number}: {ident['company']} "
                   f"{ident['date']}")
+            if is_cleared_repeat(row.get("Archive Status")):
+                cleared.add((kind, sheet_row_number))
 
             problems, parsed = validate_row(kind, row)
             if problems:
@@ -1155,6 +1238,17 @@ def build(dry_run=False, limit=None, only=None):
                                               kind, row, parsed),
                                           "link": row.get("Archive Link", "")})
                 continue
+
+            if (kind, sheet_row_number) not in cleared:
+                repeat = find_repeat(
+                    kind, resolve_company_slug(row["Company"], slug_map),
+                    parsed, files, pending)
+                if repeat:
+                    note = repeat_note(repeat)
+                    print(f"  -> {note}")
+                    plan["stamps"].append({**ident, "status": note,
+                                           "link": ""})
+                    continue
 
             # --- capture (job rows only) -----------------------------
             capture = {"ok": True, "title": "", "published": "",
@@ -1341,6 +1435,12 @@ def build(dry_run=False, limit=None, only=None):
         meta_text, meta = load_json(META_PATH)
         meta["dataLastUpdated"] = today.isoformat()
         save_json_like(META_PATH, meta_text, meta)
+
+    # Stamps overwrite Archive Status, so a row held for another reason
+    # keeps the owner's "Not a repeat" in front of the new note.
+    for stamp in plan["stamps"]:
+        if (stamp["kind"], stamp["row"]) in cleared:
+            stamp["status"] = f"{NOT_A_REPEAT}; {stamp['status']}"
 
     plan["new_companies"] = registry_added
     os.makedirs(os.path.dirname(PLAN_PATH), exist_ok=True)

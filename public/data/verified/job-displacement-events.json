@@ -1862,33 +1862,6 @@
     ]
   },
   {
-    "id": "evt-065",
-    "company": "meta",
-    "companyName": "Meta",
-    "date": "2026-03-13",
-    "jobsCut": 15800,
-    "jobTypes": [
-      "hr-recruiting",
-      "sales-marketing",
-      "operations"
-    ],
-    "industry": "Technology",
-    "region": "North America",
-    "country": "US",
-    "aiReplacement": true,
-    "reasonGiven": "Funding AI Infrastructure: Part of a broader restructuring to offset multi-billion dollar investments in AI models (Llama) and data center projects.",
-    "description": "Meta cut 15,800 jobs across recruiting, sales, operations, and reality labs. Funding AI Infrastructure: Part of a broader restructuring to offset multi-billion dollar investments in AI models (Llama) and data center projects.",
-    "sources": [
-      {
-        "url": "https://www.reuters.com/business/world-at-work/meta-planning-sweeping-layoffs-ai-costs-mount-2026-03-14/",
-        "title": "Meta layoffs",
-        "publisher": "News Source",
-        "date": "2026-03-13"
-      }
-    ],
-    "verificationStatus": "verified"
-  },
-  {
     "id": "evt-066",
     "company": "messari",
     "companyName": "Messari",

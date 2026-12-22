@@ -360,13 +360,8 @@ class TestArchive:
             assert json_dump_like(text, json.loads(text)) == text
 
 
-def test_build_advances_company_ids_offline(monkeypatch, tmp_path, capsys):
-    """
-    The build loop on AI Advances rows, with copies of the data files
-    and a made-up staging tab: known spellings land on existing IDs, a
-    new company gets one line in the reference file, and an unlisted
-    joint name is held and adds nothing.
-    """
+def offline_build_env(monkeypatch, tmp_path):
+    """Point build() at copies of the data files, with no network or keys."""
     import shutil
 
     verified = tmp_path / "verified"
@@ -386,6 +381,18 @@ def test_build_advances_company_ids_offline(monkeypatch, tmp_path, capsys):
     monkeypatch.setenv("SHEET_STAGING_ID", "offline-test")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.setattr(publish, "get_sheets_service", lambda: None)
+    return verified
+
+
+def test_build_advances_company_ids_offline(monkeypatch, tmp_path, capsys):
+    """
+    The build loop on AI Advances rows, with copies of the data files
+    and a made-up staging tab: known spellings land on existing IDs, a
+    new company gets one line in the reference file, and an unlisted
+    joint name is held and adds nothing.
+    """
+    verified = offline_build_env(monkeypatch, tmp_path)
+    registry_path = tmp_path / "company-registry.json"
 
     header = ["Date", "Company", "Type", "Name", "Description", "Category",
               "Significance", "Source Link", "Confidence", "Attribution",
@@ -445,3 +452,129 @@ def test_build_advances_company_ids_offline(monkeypatch, tmp_path, capsys):
     assert "company id: mistral" in log
     assert "NEW company added to the reference file: acme-robotics" in log
     assert log.count("NEW company added") == 2
+
+
+# ------------------------------------------------------------
+# Repeat check across Layoffs, Planned and Jobs Never Created
+# ------------------------------------------------------------
+PLANNED_HEADER = ["Date Announced", "Company", "Jobs Announced/Planned",
+                  "Jobs Already Cut", "Reason Given", "Source Link",
+                  "Approval", "Archive Link", "Archive Status", "Category",
+                  "Mode"]
+NEVER_HEADER = ["Date", "Company", "Jobs Never Created", "Estimate Basis",
+                "Context", "Mode", "Source Link", "Approval",
+                "Archive Status", "Archive Link", "Future Estimate"]
+
+
+def planned_cells(date, company, count, status=""):
+    return [date, company, count, "", "Reason.",
+            f"https://example.com/planned/{company}", "Approved", "", status,
+            "company-wide", "software"]
+
+
+def never_cells(date, company, count, status=""):
+    return [date, company, count, "CEO-stated", "Context.", "software",
+            f"https://example.com/never/{company}", "Approved", status, "",
+            "no"]
+
+
+def run_repeat_build(monkeypatch, tmp_path, planned=(), never=(),
+                     drop_never=(), only=None):
+    """Build on staged rows; returns ({(tab kind, company): stamp}, ids)."""
+    verified = offline_build_env(monkeypatch, tmp_path)
+    if drop_never:
+        path = verified / "jobs-never-created.json"
+        entries = json.loads(path.read_text(encoding="utf-8"))
+        path.write_text(json.dumps(
+            [e for e in entries if e["id"] not in drop_never], indent=2),
+            encoding="utf-8")
+
+    def fake_capture(url, png_path):
+        with open(png_path, "wb") as handle:
+            handle.write(b"png")
+        return {"ok": True, "title": "T", "published": "",
+                "paragraphs": [], "text": ""}
+    monkeypatch.setattr(publish, "capture_source", fake_capture)
+    monkeypatch.setattr(publish, "read_staging", lambda service, sheet_id: {
+        "planned": ("Planned", PLANNED_HEADER, [PLANNED_HEADER, *planned]),
+        "never": ("Never", NEVER_HEADER, [NEVER_HEADER, *never])})
+    publish.build(dry_run=True, only=only)
+    plan = json.loads((tmp_path / "plan.json").read_text(encoding="utf-8"))
+    return ({(s["kind"], s["company"]): s["status"] for s in plan["stamps"]},
+            [(p["kind"], p["company"]) for p in plan["published"]])
+
+
+def test_repeat_staged_twice_holds_both(monkeypatch, tmp_path):
+    # The two real cases of 2026-12-21, as they were staged.
+    stamps, published = run_repeat_build(
+        monkeypatch, tmp_path, drop_never=("never-004", "never-005"),
+        planned=[planned_cells("2026-12-15", "ServiceNow", "about 9,500 "
+                               "(headcount growth avoided)"),
+                 planned_cells("2026-12-15", "Waste Management",
+                               "1,200 (hard-to-fill roles)")],
+        never=[never_cells("2026-12-15", "ServiceNow", "9,500"),
+               never_cells("2026-12-16", "Waste Management", "1,200")])
+    assert published == []
+    assert len(stamps) == 4
+    assert all(s.startswith("Possible repeat of staging row ")
+               for s in stamps.values())
+    assert "in Jobs Never Created" in stamps[("planned", "ServiceNow")]
+    assert "in Planned" in stamps[("never", "Waste Management")]
+
+
+def test_repeat_of_published_entry_is_held(monkeypatch, tmp_path):
+    # 139 days from never-004, but the same number.
+    stamps, _ = run_repeat_build(monkeypatch, tmp_path, planned=[
+        planned_cells("2026-12-15", "Waste Management", "1,200")])
+    note = stamps[("planned", "Waste Management")]
+    assert note.startswith("Possible repeat of never-004 in Jobs Never")
+    assert "Not a repeat" in note and len(note) <= 300
+    # The note itself must not count as the owner's go-ahead.
+    assert not publish.is_cleared_repeat(note)
+
+
+def test_repeat_only_still_sees_other_rows(monkeypatch, tmp_path):
+    stamps, published = run_repeat_build(
+        monkeypatch, tmp_path, only="acme",
+        planned=[planned_cells("2031-01-02", "Acme", "500")],
+        never=[never_cells("2031-01-09", "Acme", "700"),
+               never_cells("2031-01-09", "Other Co", "700")])
+    assert published == []
+    assert set(stamps) == {("planned", "Acme"), ("never", "Acme")}
+
+
+def test_not_a_repeat_publishes_and_survives_another_hold(monkeypatch,
+                                                          tmp_path):
+    stamps, published = run_repeat_build(
+        monkeypatch, tmp_path,
+        planned=[planned_cells("2031-01-02", "Acme", "500", "not a repeat")],
+        never=[never_cells("2031-01-09", "Acme", "700", "Not a repeat")])
+    assert ("never", "Acme") in published
+    # No model key offline, so the planned row is held for that reason;
+    # the owner's words stay in front for the next run.
+    note = stamps[("planned", "Acme")]
+    assert note.startswith("Not a repeat; Retry next run")
+    assert publish.is_cleared_repeat(note)
+
+
+def test_unrelated_rows_are_not_held_as_repeats(monkeypatch, tmp_path):
+    stamps, published = run_repeat_build(
+        monkeypatch, tmp_path,
+        planned=[planned_cells("2031-01-02", "Acme", "500")],
+        never=[never_cells("2031-03-09", "Acme", "700"),
+               never_cells("2031-01-03", "Other Co", "500")])
+    assert len(published) == 2
+    assert stamps[("planned", "Acme")].startswith("Retry next run")
+
+
+def test_find_repeat_ignores_zero_and_same_category():
+    entry = {"id": "plan-900", "company": "acme", "date": "2030-06-01",
+             "jobsCut": 0}
+    files = {"losses": ("", []), "planned": ("", [entry]), "never": ("", [])}
+    parsed = {"date": "2031-01-02", "count": None}
+    assert publish.find_repeat("losses", "acme", parsed, files, []) is None
+    near = {"date": "2030-06-10", "count": 5}
+    assert publish.find_repeat("losses", "acme", near, files,
+                               [])["ref"] == "plan-900"
+    assert publish.find_repeat("planned", "acme", near, files, []) is None
+    assert publish.find_repeat("created", "acme", near, files, []) is None

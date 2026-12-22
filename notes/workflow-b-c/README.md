@@ -306,6 +306,15 @@ Each company page was re-read from raw page text the same evening (curl for anth
 - Source check (owner: "Yes, correct both"): ServiceNow is 6,000 (the CEO's 9,500 includes 3,500 acquired employees, per CTech and ITPro; the interview itself was not watched). Waste Management's 1,200 is in the July 29 call transcript; speaker unconfirmed (WSJ says COO Tara Hemmer, the transcript labels CFO David Reed), so it is attributed to the company. The company said "automation", not AI; kept under the robotics ruling.
 - Lesson: a CEO's "headcount avoided" figure can include acquired staff. Check what the number is made of before publishing. The archive folder dates for these two differ from the entry dates on purpose.
 
+## Repeat check in publish; Meta 15,800 removed (2026-12-21, owner: "Yes, both")
+- Problem: one story could be approved in two job categories; `already_in_json` only looks inside one category.
+- Fix: `find_repeat` in `publish.py` (rule and owner steps in automation/README.md). `pending_repeat_rows` runs before the loop because planned rows publish before Jobs Never Created rows, so the wrong copy would otherwise win.
+- Stamps overwrite Archive Status, so "Not a repeat" is put back in front of any later hold note.
+- Rule tried on existing data: caught ServiceNow, Waste Management, Meta 15,800 and ASML 1,700; one false alarm (Meta 1,500 against plan-007).
+- UNTESTED: a real sheet row being held (offline tests only).
+- Removed evt-065. The `2026-03-13-meta` archive page was going to be deleted with it, but it is the Planned page for plan-007's Reuters source, so only its listing changed.
+- Open: plan-007 is dated 2026-01-13 but its source is from 2026-03-13; the `2026-01-13-meta-planned` page is about Reality Labs (1,100), while its listing says 15,800. ASML is in Layoffs (evt-055) and Planned (plan-012).
+
 ## Deploy to GitHub Pages failing (2026-12-08, open)
 - Three failures in a row after 22:00 UTC (run 48173625836 and its re-run, then 48183440426), on top of two earlier today. githubstatus.com showed Actions, Pages and API operational at the time.
 - Each time `actions/deploy-pages@v4` looked for the `github-pages` artifact about 6 seconds after the upload step finished and found 0; the re-run then found 2. So the upload works and the publish step asks before the artifact is listed.
