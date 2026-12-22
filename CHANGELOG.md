@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased] - 2026-12-22 — Meta planned date and archive errors corrected (owner: "Yes, fix them")
+
+### Data
+- `plan-007` Meta (15,800, Planned): date 2026-01-13 → 2026-03-13, the date of its Reuters report. Same change in the tracker. No totals changed.
+- Archive listing `2026-01-13-meta-planned` now matches its page: 1,100 Reality Labs jobs, Economic Times source (it repeated the 15,800 Reuters details).
+- Page descriptions of four Meta archive pages (2022-11-09, 2023-05-24, 2026-01-27, 2026-04-04) wrongly said 15,800; each now states its own number and category.
+
+### Docs
+- PRD section 5 counts refreshed (98 layoffs, 317,366 jobs, 5 Jobs Never Created, 517 milestones, 141 archive pages).
+
 ## [Unreleased] - 2026-12-21 — Meta 15,800 removed from layoffs; repeat check added to publish (owner: "Yes, both")
 
 ### Data

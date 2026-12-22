@@ -322,6 +322,12 @@ Each company page was re-read from raw page text the same evening (curl for anth
 - Not fixed. Candidate fix, needs owner approval: split deploy.yml into a build job and a deploy job (GitHub's standard layout). UNTESTED.
 - The next push deployed fine (run 48185940438, fbf1cf5), so the failure is intermittent: 3 of the last 14 deploy runs failed (counted 2026-12-08 23:30 UTC), plus one failed re-run. When it fails the live site stays on the last good deploy. Workflow B's publish depends on this deploy.
 
+## Meta planned date and archive cleanup (2026-12-22, owner: "Yes, fix them")
+- `plan-007` moved from 2026-01-13 to 2026-03-13 (its Reuters report's date); tracker payload `tracker-2026-12-22-meta-planned-date.json`.
+- Archive listing `2026-01-13-meta-planned` rewritten from its own page (1,100 Reality Labs jobs). Four other Meta pages had the 15,800 text in their description tag; each now has its own number.
+- Found, not changed: `2026-01-13-meta-planned` description tag says 1500 while its page says 1,100, and it looks like the same story as `evt-053` (1,500); `evt-053` cites an article about cuts that started March 25; `2026-04-04-meta` shows a Guardian 2023 link as its source; tracker Planned/Announced has Vodafone Germany twice; ASML 1,700 is in Layoffs and Planned.
+- Lesson: an archive folder name does not say which entry it serves. Open the page before changing or removing it.
+
 ## Next Steps
 0. AI Advances staging: first pass done 2026-12-09 (45 Approved, 12 Rejected, 30 for the owner). Company IDs fixed and pushed the same day (9f6a6df). Next: owner rules on the 30 and on the corrections to rows 2, 6, 12, 13; company reference file built (not pushed); Workflow B dry run done twice 2026-12-09 (70 would publish, 2 held); reference file pushed and live (`ad612bd`); limited live run done 2026-12-09 (3 Mistral rows live); deploy and publish fixes pushed (`74310f6`), four clean deploys, dry run clean; full live run done 2026-12-09 (487 milestones live, Kroger live, deploy built the publish commit); open: Vodafone Germany needs a manual capture or a better link, 30 blank rows, American Express, SAP SE (confirm the live data changes, and that the deploy built the publish commit) on AI Advances (read the company-ID lines in its log); a live run limited to a few rows; check the live site; then the rest. Owner to decide on the missing Source link first.
 1. Monday 2026-12-14: first scheduled runs on the new code (Research 11:00 UTC, AI Advances 12:00 UTC). Read both digests: coverage line, any INCOMPLETE marker, cost line.

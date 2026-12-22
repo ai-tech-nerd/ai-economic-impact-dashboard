@@ -164,17 +164,17 @@ Every displacement event links to an excerpt-format archive page (see 3.2), chai
 
 ## 5. Data Products
 
-Five datasets, published as static JSON in the repo and fetched at runtime. Counts as of 2026-12-10:
+Five datasets, published as static JSON in the repo and fetched at runtime. Counts as of 2026-12-22:
 
 | Dataset | Count | Contents |
 |---|---|---|
-| Displacement events | **99** | Verified AI-attributed job cuts: 333,166 jobs across 82 companies, each with source link and archive page; 2 entries tagged `displacementMode: "robotics"` |
+| Displacement events | **98** | Verified AI-attributed job cuts: 317,366 jobs across 82 companies, each with source link and archive page; 2 entries tagged `displacementMode: "robotics"` |
 | Planned / announced | **20** | Announced-but-not-executed reductions and restructurings attributed to AI (158,185 planned jobs; not counted in the headline). A company's own multi-year reduction plan is filed here, not as a layoff (Vodafone Germany, 2026-12-09). Where a company states only a percentage, the count is estimated from a company-stated or reported headcount and the method is written into the entry (e.g. FICO 15% of 3,811; BMW 20% of ~65 SVPs) |
 | Job creation | **16** | AI-driven hiring, each tagged `creationCategory` (adoption vs support), with a numeric `jobsCreated` field (undisclosed counts excluded from totals) |
-| Jobs Never Created | **3** | Work given to AI/robots instead of new hires (IBM, Klarna, DBS), each with the stated basis and math; 1,200 realized and counted, 11,800 future estimates not counted |
-| AI milestones | **486** | Model releases, company launches, acquisitions, partnerships, funding, regulations, and breakthroughs through 2026-12-08 (pre-2022 historical backfill included); one company per entry, names from the company reference file (`src/data/company-registry.json`; Google, Google DeepMind and DeepMind are one company); some carry multiple types (e.g. OpenAI Dots is both a company launch and a model release); 33 entries carry the `publicRelease` badge flag |
+| Jobs Never Created | **5** | Work given to AI/robots instead of new hires (IBM, Klarna, DBS, Waste Management, ServiceNow), each with the stated basis and math; 8,400 realized and counted, 11,800 future estimates not counted |
+| AI milestones | **517** | Model releases, company launches, acquisitions, partnerships, funding, regulations, and breakthroughs through 2026-12-21 (pre-2022 historical backfill included); one company per entry, names from the company reference file (`src/data/company-registry.json`; Google, Google DeepMind and DeepMind are one company); some carry multiple types (e.g. OpenAI Dots is both a company launch and a model release); 33 entries carry the `publicRelease` badge flag |
 
-Supporting data: company profiles and predictions (**9** predictions across four timeframes, re-grounded "As of Aug 2026"), the archive manifest (139 pages: 99 layoffs, 20 planned, 16 created, 4 never created), and `meta.json` (`dataLastUpdated`, the "Data updated" indicator contract).
+Supporting data: company profiles and predictions (**9** predictions across four timeframes, re-grounded "As of Aug 2026"), the archive manifest (141 pages: 98 layoffs, 21 planned, 16 created, 6 never created), and `meta.json` (`dataLastUpdated`, the "Data updated" indicator contract).
 
 The owner's tracker spreadsheet is the curation source of truth; the dashboard JSON is the published form and the two are kept in sync at publish time.
 
